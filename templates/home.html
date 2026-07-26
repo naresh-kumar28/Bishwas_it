@@ -1,0 +1,552 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Bishwas IT Solution — E-Commerce & Repair Services | Purnea, Bihar{% endblock %}
+
+{% block content %}
+
+<!-- ========== MOBILE VERSION (visible below md) ========== -->
+<section class="md:hidden bg-white px-4 pt-4 pb-6" x-data="{ mSlide: 0 }">
+    <!-- Promo Card -->
+    <div class="relative bg-gradient-to-br from-[var(--color-promo-from)] to-[var(--color-promo-to)] rounded-2xl p-5 overflow-hidden">
+        <div class="relative z-10 max-w-[60%]">
+            <h2 class="text-lg font-extrabold text-gray-900 font-outfit leading-snug">
+                Best Quality <span class="block">Accessories</span> At Best Prices
+            </h2>
+            <a href="{% url 'shop' %}"
+                class="inline-flex items-center gap-1.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold px-4 py-2 rounded-xl mt-3 transition">
+                Shop Now
+            </a>
+        </div>
+
+        <!-- Product Image -->
+        <img src="{% static 'images/phone/headphones.png' %}" alt="Best accessories"
+            class="absolute right-2 top-1/2 -translate-y-1/2 w-36 h-36 object-contain drop-shadow-xl" />
+
+        <!-- Carousel Dots -->
+        <div class="relative z-10 flex items-center gap-1.5 mt-4">
+            <button @click="mSlide = 0" :class="mSlide === 0 ? 'bg-[var(--color-primary)] w-4' : 'bg-blue-200 w-1.5'"
+                class="h-1.5 rounded-full transition-all"></button>
+            <button @click="mSlide = 1" :class="mSlide === 1 ? 'bg-[var(--color-primary)] w-4' : 'bg-blue-200 w-1.5'"
+                class="h-1.5 rounded-full transition-all"></button>
+            <button @click="mSlide = 2" :class="mSlide === 2 ? 'bg-[var(--color-primary)] w-4' : 'bg-blue-200 w-1.5'"
+                class="h-1.5 rounded-full transition-all"></button>
+        </div>
+    </div>
+
+    <!-- Category Icon Row -->
+    <div class="grid grid-cols-4 gap-2 mt-5">
+        <a href="{% url 'shop' %}?cat=laptop-accessories" class="flex flex-col items-center gap-2 group">
+            <div
+                class="w-14 h-14 rounded-2xl bg-[var(--color-background)] border border-gray-100 flex items-center justify-center text-[var(--color-primary)] group-active:scale-95 transition-transform">
+                <i data-lucide="laptop" class="w-6 h-6"></i>
+            </div>
+            <span class="text-[10.5px] font-semibold text-gray-700 text-center leading-tight">Laptop Access.</span>
+        </a>
+        <a href="{% url 'shop' %}?cat=printer-accessories" class="flex flex-col items-center gap-2 group">
+            <div
+                class="w-14 h-14 rounded-2xl bg-[var(--color-background)] border border-gray-100 flex items-center justify-center text-[var(--color-primary)] group-active:scale-95 transition-transform">
+                <i data-lucide="printer" class="w-6 h-6"></i>
+            </div>
+            <span class="text-[10.5px] font-semibold text-gray-700 text-center leading-tight">Printer Access.</span>
+        </a>
+        <a href="{% url 'shop' %}?cat=printer-accessories" class="flex flex-col items-center gap-2 group">
+            <div
+                class="w-14 h-14 rounded-2xl bg-[var(--color-background)] border border-gray-100 flex items-center justify-center text-[var(--color-primary)] group-active:scale-95 transition-transform">
+                <i data-lucide="printer" class="w-6 h-6"></i>
+            </div>
+            <span class="text-[10.5px] font-semibold text-gray-700 text-center leading-tight">CCTV Access.</span>
+        </a>
+        <a href="{% url 'shop' %}?cat=printer-accessories" class="flex flex-col items-center gap-2 group">
+            <div
+                class="w-14 h-14 rounded-2xl bg-[var(--color-background)] border border-gray-100 flex items-center justify-center text-[var(--color-primary)] group-active:scale-95 transition-transform">
+                <i data-lucide="printer" class="w-6 h-6"></i>
+            </div>
+            <span class="text-[10.5px] font-semibold text-gray-700 text-center leading-tight">Second-Hand Tablet.</span>
+        </a>
+        <a href="{% url 'shop' %}?cat=cctv" class="flex flex-col items-center gap-2 group">
+            <div
+                class="w-14 h-14 rounded-2xl bg-[var(--color-background)] border border-gray-100 flex items-center justify-center text-[var(--color-primary)] group-active:scale-95 transition-transform">
+                <i data-lucide="video" class="w-6 h-6"></i>
+            </div>
+            <span class="text-[10.5px] font-semibold text-gray-700 text-center leading-tight">CCTV Products</span>
+        </a>
+
+        <a href="{% url 'shop' %}?cat=cctv" class="flex flex-col items-center gap-2 group">
+            <div
+                class="w-14 h-14 rounded-2xl bg-[var(--color-background)] border border-gray-100 flex items-center justify-center text-[var(--color-primary)] group-active:scale-95 transition-transform">
+                <i data-lucide="video" class="w-6 h-6"></i>
+            </div>
+            <span class="text-[10.5px] font-semibold text-gray-700 text-center leading-tight">Second-Hand Laptop</span>
+        </a>
+
+
+        <a href="{% url 'services' %}" class="flex flex-col items-center gap-2 group">
+            <div
+                class="w-14 h-14 rounded-2xl bg-[var(--color-background)] border border-gray-100 flex items-center justify-center text-[var(--color-primary)] group-active:scale-95 transition-transform">
+                <i data-lucide="wrench" class="w-6 h-6"></i>
+            </div>
+            <span class="text-[10.5px] font-semibold text-gray-700 text-center leading-tight">Repair Services</span>
+        </a>
+    </div>
+</section>
+
+<!-- ========== DESKTOP VERSION (visible md and up) ========== -->
+<section class="hidden md:block relative bg-white overflow-hidden py-12 lg:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center" x-data="{ slide: 0 }"
+            x-init="setInterval(() => slide = (slide + 1) % 3, 4000)">
+
+            <!-- Left: Text Content -->
+            <div class="lg:col-span-6 space-y-5">
+                <h1
+                    class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold font-outfit tracking-tight leading-[1.15] text-gray-900">
+                    One Stop Solution for
+                    <span class="text-[var(--color-primary)] ">Laptop, Printer</span> &amp;
+                    CCTV Needs
+                </h1>
+
+                <p class="text-gray-500 text-sm sm:text-base max-w-md leading-relaxed">
+                    Shop the best accessories, get expert repair services and professional CCTV installation.
+                </p>
+
+                <!-- Hero Action CTAs -->
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <a href="{% url 'shop' %}"
+                        class="bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white px-6 py-3 rounded-xl font-bold text-sm shadow-lg shadow-blue-600/20 transition-all">
+                        Shop Now
+                    </a>
+                    <a href="{% url 'services' %}"
+                        class="bg-white hover:bg-gray-50 text-gray-900 border border-gray-300 px-6 py-3 rounded-xl font-bold text-sm transition">
+                        Book a Service
+                    </a>
+                </div>
+
+                <!-- Trust Badges Bar -->
+                <div class="pt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                    <div class="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2.5">
+                        <i data-lucide="shield-check" class="w-5 h-5 text-[var(--color-primary)] shrink-0"></i>
+                        <span class="text-gray-700 font-medium leading-tight">100% Genuine<br>Products</span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2.5">
+                        <i data-lucide="truck" class="w-5 h-5 text-[var(--color-primary)] shrink-0"></i>
+                        <span class="text-gray-700 font-medium leading-tight">COD<br>Available</span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2.5">
+                        <i data-lucide="badge-check" class="w-5 h-5 text-[var(--color-primary)] shrink-0"></i>
+                        <span class="text-gray-700 font-medium leading-tight">1 Year<br>Warranty</span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2.5">
+                        <i data-lucide="lock" class="w-5 h-5 text-[var(--color-primary)] shrink-0"></i>
+                        <span class="text-gray-700 font-medium leading-tight">Secure<br>Payment</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Product Illustration -->
+            <div class="lg:col-span-6 relative flex justify-center items-center min-h-[280px] sm:min-h-[360px]">
+
+                <!-- Product Images (Slide 0: Laptop+Printer+CCTV combo) -->
+                <div x-show="slide === 0" x-transition
+                    class="relative z-10 flex items-center justify-center gap-2 sm:gap-4 px-4">
+                    <img src="{% static 'images/home/home-1-banner.png' %}" alt="Laptop"
+                        class=" rounded-2xl drop-shadow-2xl w-full max-w-md" />
+                </div>
+
+                <!-- Slide 1: Placeholder for future banner -->
+                <div x-show="slide === 1" x-transition class="relative z-10 px-4">
+                    <img src="https://nuwara.in/wp-content/uploads/2025/06/Second-hand-laptop-Ahmedabad2.jpg?text=Second-hand+Laptops&font=poppins"
+                        alt="Second-hand Laptops" class="rounded-2xl drop-shadow-2xl w-full max-w-md" />
+                </div>
+
+                <!-- Slide 2: Placeholder for future banner -->
+                <div x-show="slide === 2" x-transition class="relative z-10 px-4">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS4LBjzyjwZ2i5Opsg4WKvbPAaMf4IS0_YMEyd0HtiHVQ&s=10?text=CCTV+Installation&font=poppins"
+                        alt="CCTV Installation" class="rounded-2xl drop-shadow-2xl w-full max-w-md" />
+                </div>
+
+                <!-- Carousel Dots -->
+                <div class="absolute bottom-0 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
+                    <button @click="slide = 0" :class="slide === 0 ? 'bg-[var(--color-primary)] w-5' : 'bg-gray-300 w-1.5'"
+                        class="h-1.5 rounded-full transition-all"></button>
+                    <button @click="slide = 1" :class="slide === 1 ? 'bg-[var(--color-primary)] w-5' : 'bg-gray-300 w-1.5'"
+                        class="h-1.5 rounded-full transition-all"></button>
+                    <button @click="slide = 2" :class="slide === 2 ? 'bg-[var(--color-primary)] w-5' : 'bg-gray-300 w-1.5'"
+                        class="h-1.5 rounded-full transition-all"></button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ========== CATEGORY GRID (Desktop only — full 7-card version) ========== -->
+<section class="hidden md:block py-14 bg-white border-t border-gray-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900 font-outfit">Shop by Category</h2>
+            <a href="{% url 'categories' %}"
+                class="text-xs font-bold text-[var(--color-primary)] hover:text-[var(--color-primary-hover)] flex items-center gap-1">
+                View All <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </a>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-4 ">
+
+            <a href="{% url 'shop' %}?cat=laptop-accessories"
+                class="group bg-white border border-gray-200 rounded-2xl p-4 hover:border-[var(--color-primary)] hover:shadow-md transition-all duration-300 flex flex-col items-center text-center">
+                <div
+                    class="w-full aspect-square rounded-xl bg-gray-50 flex items-center justify-center mb-3 overflow-hidden">
+                    <img src="{% static 'images/category/laptop-accessories.jpg' %}" alt="Laptop Accessories"
+                        class="object-cover w-full h-full group-hover:scale-105 transition-transform" />
+                </div>
+                <h3 class="text-sm font-bold text-gray-900 font-outfit">Laptop Accessories</h3>
+                <p class="text-[11px] text-gray-500 mt-0.5">120+ Products</p>
+            </a>
+
+            <a href="{% url 'shop' %}?cat=printer-accessories"
+                class="group bg-white border border-gray-200 rounded-2xl p-4 hover:border-[var(--color-primary)] hover:shadow-md transition-all duration-300 flex flex-col items-center text-center">
+                <div
+                    class="w-full aspect-square rounded-xl bg-gray-50 flex items-center justify-center mb-3 overflow-hidden">
+                    <img src="{% static 'images/category/printer-accessories.png' %}" alt="Printer Accessories"
+                        class="object-contain w-full h-full group-hover:scale-105 transition-transform" />
+                </div>
+                <h3 class="text-sm font-bold text-gray-900 font-outfit">Printer Accessories</h3>
+                <p class="text-[11px] text-gray-500 mt-0.5">85+ Products</p>
+            </a>
+
+            <a href="{% url 'shop' %}?cat=printer-accessories"
+                class="group bg-white border border-gray-200 rounded-2xl p-4 hover:border-[var(--color-primary)] hover:shadow-md transition-all duration-300 flex flex-col items-center text-center">
+                <div
+                    class="w-full aspect-square rounded-xl bg-gray-50 flex items-center justify-center mb-3 overflow-hidden">
+                    <img src="{% static 'images/category/cctv-accessories.jpg' %}" alt="CCTV Accessories"
+                        class="object-cover w-full h-full group-hover:scale-105 transition-transform" />
+                </div>
+                <h3 class="text-sm font-bold text-gray-900 font-outfit">CCTV Accessories</h3>
+                <p class="text-[11px] text-gray-500 mt-0.5">85+ Products</p>
+            </a>
+
+            <a href="{% url 'shop' %}?cat=cctv"
+                class="group bg-white border border-gray-200 rounded-2xl p-4 hover:border-[var(--color-primary)] hover:shadow-md transition-all duration-300 flex flex-col items-center text-center">
+                <div
+                    class="w-full aspect-square rounded-xl bg-gray-50 flex items-center justify-center mb-3 overflow-hidden">
+                    <img src="{% static 'images/category/cctv-products.png' %}" alt="CCTV Products"
+                        class="object-cover w-full h-full group-hover:scale-105 transition-transform" />
+                </div>
+                <h3 class="text-sm font-bold text-gray-900 font-outfit">CCTV Products</h3>
+                <p class="text-[11px] text-gray-500 mt-0.5">150+ Products</p>
+            </a>
+
+            <a href="{% url 'shop' %}?cat=second-hand-laptops"
+                class="group bg-white border border-gray-200 rounded-2xl p-4 hover:border-[var(--color-primary)] hover:shadow-md transition-all duration-300 flex flex-col items-center text-center">
+                <div
+                    class="w-full aspect-square rounded-xl bg-gray-50 flex items-center justify-center mb-3 overflow-hidden">
+                    <img src="{% static 'images/category/second-hand-laptop.jpg' %}" alt="Second-hand Laptops"
+                        class="object-contain w-full h-full group-hover:scale-105 transition-transform" />
+                </div>
+                <h3 class="text-sm font-bold text-gray-900 font-outfit">Second-hand Laptops</h3>
+                <p class="text-[11px] text-gray-500 mt-0.5">60+ Products</p>
+            </a>
+
+            <a href="{% url 'shop' %}?cat=second-hand-laptops"
+                class="group bg-white border border-gray-200 rounded-2xl p-4 hover:border-[var(--color-primary)] hover:shadow-md transition-all duration-300 flex flex-col items-center text-center">
+                <div
+                    class="w-full aspect-square rounded-xl bg-gray-50 flex items-center justify-center mb-3 overflow-hidden">
+                    <img src="{% static 'images/category/second-hand-tablet.jpg' %}" alt="Second-hand Tablets"
+                        class="object-contain w-full h-full group-hover:scale-105 transition-transform" />
+                </div>
+                <h3 class="text-sm font-bold text-gray-900 font-outfit">Second-hand Tablets</h3>
+                <p class="text-[11px] text-gray-500 mt-0.5">60+ Products</p>
+            </a>
+
+            <a href="{% url 'services' %}?type=laptop-repair"
+                class="group bg-white border border-gray-200 rounded-2xl p-4 hover:border-[var(--color-primary)] hover:shadow-md transition-all duration-300 flex flex-col items-center text-center">
+                <div
+                    class="w-full aspect-square rounded-xl bg-gray-50 flex items-center justify-center mb-3 overflow-hidden">
+                    <img src="{% static 'images/category/reparing.jpg' %}" alt="Laptop Repair"
+                        class=" object-cover w-full h-full group-hover:scale-105 transition-transform" />
+                </div>
+                <h3 class="text-sm font-bold text-gray-900 font-outfit">Repair Services</h3>
+                <p class="text-[11px] text-gray-500 mt-0.5">Expert Service</p>
+            </a>
+
+        </div>
+
+    </div>
+</section>
+
+<!-- Recently Viewed Products Section -->
+<section class="py-14 bg-[var(--color-background)] border-t border-gray-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <span class="text-[var(--color-primary)] text-xs font-bold uppercase tracking-wider">Your History</span>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900 font-outfit mt-1">Recently Viewed</h2>
+            </div>
+            <a href="{% url 'shop' %}"
+                class="text-xs font-bold text-[var(--color-primary)] hover:text-[var(--color-primary-hover)] flex items-center gap-1">
+                Explore More <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </a>
+        </div>
+
+        <!-- Products Row/Grid -->
+        <div
+            class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-thin sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 sm:overflow-visible sm:pb-0">
+            <!-- Card 1 -->
+            <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
+                {% include 'partials/product_card.html' with title="Dell Latitude 5400 i5 8th Gen Refurbished Laptop" price="22,999" old_price="34,999" discount_percent="34" is_sale=True stock_status="in_stock" image_icon="laptop" sku="BIT-LAP-5400" category_name="Second-hand Laptop" brand="Dell" rating="4.9" reviews_count="48" %}
+            </div>
+
+            <!-- Card 2 -->
+            <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
+                {% include 'partials/product_card.html' with title="CP Plus 4 Channel Full HD CCTV Camera Security Kit" price="11,499" old_price="14,999" discount_percent="23" is_sale=True stock_status="low_stock" stock_qty="4" image_icon="camera" sku="BIT-CCTV-004" category_name="CCTV Products" brand="CP Plus" rating="4.8" reviews_count="29" %}
+            </div>
+
+            <!-- Card 3 -->
+            <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
+                {% include 'partials/product_card.html' with title="Kingston 512GB NVMe M.2 High-Speed SSD Upgrade" price="3,499" old_price="4,500" discount_percent="22" is_sale=True stock_status="in_stock" image_icon="hard-drive" sku="BIT-ACC-SSD512" category_name="Laptop Accessories" brand="Kingston" rating="5.0" reviews_count="62" %}
+            </div>
+
+            <!-- Card 4 -->
+            <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
+                {% include 'partials/product_card.html' with title="HP LaserJet Original Black Toner Cartridge (12A)" price="1,850" stock_status="out_of_stock" image_icon="printer" sku="BIT-PRN-12A" category_name="Printer Accessories" brand="HP" rating="4.7" reviews_count="18" %}
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- Featured Products Showcase with HTMX Loading Simulation -->
+<section class="py-16 bg-white border-y border-gray-200" x-data="{ activeTab: 'featured', loading: false }">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
+            <div>
+                <span class="text-[var(--color-primary)] text-xs font-bold uppercase tracking-wider">Store Catalog</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 font-outfit mt-1">Trending & Popular Items
+                </h2>
+            </div>
+
+            <!-- Tab Switcher -->
+            <div class="flex items-center gap-2 p-1.5 bg-[var(--color-background)] border border-gray-200 rounded-xl">
+                <button @click="activeTab = 'featured'; loading = true; setTimeout(() => loading = false, 400)"
+                    class="px-4 py-2 rounded-lg text-xs font-bold transition"
+                    :class="activeTab === 'featured' ? 'bg-[var(--color-primary)] text-white shadow-sm' : 'text-gray-600 hover:text-gray-900'">
+                    Featured Products
+                </button>
+                <button @click="activeTab = 'new'; loading = true; setTimeout(() => loading = false, 400)"
+                    class="px-4 py-2 rounded-lg text-xs font-bold transition"
+                    :class="activeTab === 'new' ? 'bg-[var(--color-primary)] text-white shadow-sm' : 'text-gray-600 hover:text-gray-900'">
+                    New Arrivals
+                </button>
+                <button @click="activeTab = 'best'; loading = true; setTimeout(() => loading = false, 400)"
+                    class="px-4 py-2 rounded-lg text-xs font-bold transition"
+                    :class="activeTab === 'best' ? 'bg-[var(--color-primary)] text-white shadow-sm' : 'text-gray-600 hover:text-gray-900'">
+                    Best Sellers
+                </button>
+            </div>
+        </div>
+
+        <!-- Skeleton Loading Placeholder Grid (Simulated Shimmer) -->
+        <template x-if="loading">
+            <div
+                class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-thin sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 sm:overflow-visible sm:pb-0">
+                <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
+                    {% include 'partials/skeleton_product_card.html' %}
+                </div>
+                <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
+                    {% include 'partials/skeleton_product_card.html' %}
+                </div>
+                <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
+                    {% include 'partials/skeleton_product_card.html' %}
+                </div>
+                <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
+                    {% include 'partials/skeleton_product_card.html' %}
+                </div>
+            </div>
+        </template>
+
+        <!-- Actual Products Grid -->
+        <template x-if="!loading">
+            <div
+                class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-thin sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 sm:overflow-visible sm:pb-0">
+                <!-- Product 1 -->
+                <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
+                    {% include 'partials/product_card.html' with title="Dell Latitude 5400 i5 8th Gen Refurbished Laptop" price="22,999" old_price="34,999" discount_percent="34" is_sale=True stock_status="in_stock" image_icon="laptop" sku="BIT-LAP-5400" category_name="Second-hand Laptop" brand="Dell" rating="4.9" reviews_count="48" %}
+                </div>
+
+                <!-- Product 2 -->
+                <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
+                    {% include 'partials/product_card.html' with title="CP Plus 4 Channel Full HD CCTV Camera Security Kit" price="11,499" old_price="14,999" discount_percent="23" is_sale=True stock_status="low_stock" stock_qty="4" image_icon="camera" sku="BIT-CCTV-004" category_name="CCTV Products" brand="CP Plus" rating="4.8" reviews_count="29" %}
+                </div>
+
+                <!-- Product 3 -->
+                <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
+                    {% include 'partials/product_card.html' with title="Kingston 512GB NVMe M.2 High-Speed SSD Upgrade" price="3,499" old_price="4,500" discount_percent="22" is_sale=True stock_status="in_stock" image_icon="hard-drive" sku="BIT-ACC-SSD512" category_name="Laptop Accessories" brand="Kingston" rating="5.0" reviews_count="62" %}
+                </div>
+
+                <!-- Product 4 -->
+                <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
+                    {% include 'partials/product_card.html' with title="HP LaserJet Original Black Toner Cartridge (12A)" price="1,850" stock_status="out_of_stock" image_icon="printer" sku="BIT-PRN-12A" category_name="Printer Accessories" brand="HP" rating="4.7" reviews_count="18" %}
+                </div>
+            </div>
+        </template>
+
+        <div class="mt-12 text-center">
+            <a href="{% url 'shop' %}"
+                class="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl border border-gray-300 bg-white text-gray-800 font-bold text-xs hover:bg-[var(--color-primary)] hover:text-white hover:border-[var(--color-primary)] transition shadow-sm">
+                View All Store Products <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- ============================================================
+     SERVICES STRIP SECTION
+     ============================================================ -->
+<section class="bg-white py-6 md:py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- Desktop: 3-column row | Mobile: stacked -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+            <a href="{% url 'services' %}?type=printer-repair"
+                class="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-gradient-from)] to-[var(--color-gradient-to)] min-h-[110px] md:min-h-[130px] flex items-center justify-between px-5 py-4">
+                <div class="relative z-10">
+                    <h3 class="text-gray-900 text-base sm:text-lg font-extrabold font-outfit leading-tight">Laptop
+                        Repair</h3>
+                    <p class="text-gray-500 text-xs mt-1">Fast &amp; Reliable Service</p>
+                    <span
+                        class="inline-flex items-center gap-1 text-[var(--color-primary)] text-xs font-bold mt-3 group-hover:gap-2 transition-all">
+                        Book Now <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </span>
+                </div>
+                <img src="https://pngfre.com/wp-content/uploads/laptop-png-from-pngfre-22.png?text=Laptop&font=poppins"
+                    alt="Laptop Repair Technician"
+                    class="w-20 sm:w-24 object-contain shrink-0 drop-shadow-lg group-hover:scale-110 transition-transform duration-500" />
+            </a>
+
+            <!-- Card 2: Printer Repair (Light, image right) -->
+            <a href="{% url 'services' %}?type=printer-repair"
+                class="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-gradient-from)] to-[var(--color-gradient-to)] min-h-[110px] md:min-h-[130px] flex items-center justify-between px-5 py-4">
+                <div class="relative z-10">
+                    <h3 class="text-gray-900 text-base sm:text-lg font-extrabold font-outfit leading-tight">Printer
+                        Repair</h3>
+                    <p class="text-gray-500 text-xs mt-1">On-site Repair Service</p>
+                    <span
+                        class="inline-flex items-center gap-1 text-[var(--color-primary)] text-xs font-bold mt-3 group-hover:gap-2 transition-all">
+                        Book Now <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </span>
+                </div>
+                <img src="https://freepngimg.com/download/technology/51330-5-colored-printer-free-transparent-image-hq.png?text=Printer&font=poppins"
+                    alt="Printer Repair"
+                    class="w-20 sm:w-24 object-contain shrink-0 drop-shadow-lg group-hover:scale-110 transition-transform duration-500" />
+            </a>
+
+            <!-- Card 3: CCTV Installation (Light, image right) -->
+            <a href="{% url 'services' %}?type=cctv-installation"
+                class="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--color-gradient-from)] to-[var(--color-gradient-to)] min-h-[110px] md:min-h-[130px] flex items-center justify-between px-5 py-4">
+                <div class="relative z-10">
+                    <h3 class="text-gray-900 text-base sm:text-lg font-extrabold font-outfit leading-tight">CCTV
+                        Installation</h3>
+                    <p class="text-gray-500 text-xs mt-1">Secure Your Business</p>
+                    <span
+                        class="inline-flex items-center gap-1 text-[var(--color-primary)] text-xs font-bold mt-3 group-hover:gap-2 transition-all">
+                        Book Now <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </span>
+                </div>
+                <img src="https://cpplusworld.com/prodassets/product/small/3bb4cb29-7f7f-4eeb-beac-ab5995b5935c.png?text=CCTV&font=poppins"
+                    alt="CCTV Installation"
+                    class="w-16 sm:w-20 object-contain shrink-0 drop-shadow-lg group-hover:scale-110 transition-transform duration-500" />
+            </a>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- Customer Reviews Section -->
+<section class="py-16 bg-white border-t border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-[var(--color-primary)] text-xs font-bold uppercase tracking-wider">Customer Trust</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 font-outfit mt-1">What Our Clients Say</h2>
+            <p class="text-xs text-gray-500 mt-2">Serving customers in Purnea, Bihar with 10+ years of dedicated service
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-[var(--color-background)] p-6 rounded-2xl border border-gray-200 space-y-4">
+                <div class="flex items-center gap-1 text-amber-500">
+                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                </div>
+                <p class="text-xs text-gray-700 leading-relaxed italic">
+                    "Got my HP laptop screen replaced within 3 hours at Bishwas IT Solution. Best repair service shop
+                    near Zila School Road, Purnea!"
+                </p>
+                <div class="flex items-center gap-3 pt-2 border-t border-gray-200/60">
+                    <div
+                        class="w-8 h-8 rounded-full bg-blue-100 text-[var(--color-primary)] font-bold text-xs flex items-center justify-center">
+                        AK</div>
+                    <div>
+                        <div class="text-xs font-bold text-gray-900">Amit Kumar</div>
+                        <div class="text-[10px] text-gray-500">Purnea Resident</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-[var(--color-background)] p-6 rounded-2xl border border-gray-200 space-y-4">
+                <div class="flex items-center gap-1 text-amber-500">
+                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                </div>
+                <p class="text-xs text-gray-700 leading-relaxed italic">
+                    "Bought a refurbished Dell Latitude laptop for my office work. Battery backup and condition is like
+                    brand new. Very reasonable prices."
+                </p>
+                <div class="flex items-center gap-3 pt-2 border-t border-gray-200/60">
+                    <div
+                        class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center">
+                        RS</div>
+                    <div>
+                        <div class="text-xs font-bold text-gray-900">Rajesh Singh</div>
+                        <div class="text-[10px] text-gray-500">Verified Buyer</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-[var(--color-background)] p-6 rounded-2xl border border-gray-200 space-y-4">
+                <div class="flex items-center gap-1 text-amber-500">
+                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                </div>
+                <p class="text-xs text-gray-700 leading-relaxed italic">
+                    "Installed 8 CCTV cameras for our showroom in Purnea. Clean wiring, remote mobile view setup, and
+                    excellent post-sales support."
+                </p>
+                <div class="flex items-center gap-3 pt-2 border-t border-gray-200/60">
+                    <div
+                        class="w-8 h-8 rounded-full bg-purple-100 text-purple-700 font-bold text-xs flex items-center justify-center">
+                        MD</div>
+                    <div>
+                        <div class="text-xs font-bold text-gray-900">Md. Farhan</div>
+                        <div class="text-[10px] text-gray-500">Business Client</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
