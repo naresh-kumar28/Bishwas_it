@@ -89,14 +89,18 @@
     <!-- Footer -->
     {% include 'partials/footer.html' %}
 
-    <!-- Re-initialize Lucide Icons after DOM & HTMX Swap -->
+    <!-- Re-initialize Lucide Icons after DOM, Alpine, and HTMX updates -->
     <script>
         function refreshIcons() {
-            if (window.lucide) {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
                 window.lucide.createIcons();
             }
         }
+        window.refreshIcons = refreshIcons;
         document.addEventListener('DOMContentLoaded', refreshIcons);
+        window.addEventListener('load', refreshIcons);
+        document.addEventListener('alpine:init', refreshIcons);
+        document.addEventListener('alpine:initialized', refreshIcons);
         document.addEventListener('htmx:afterSettle', refreshIcons);
     </script>
     {% block extra_js %}{% endblock %}

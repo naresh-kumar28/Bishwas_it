@@ -1,11 +1,24 @@
 from django.shortcuts import render
 from apps.categories.models import Category
+from apps.store.models import Product
 
 # --- User-Facing Frontend Views ---
 
 def home(request):
     categories = Category.objects.filter(is_active=True)[:7]
-    return render(request, 'home.html', {'categories': categories})
+    featured_products = Product.objects.filter(is_featured=True, is_active=True)[:4]
+    new_arrivals = Product.objects.filter(is_new_arrival=True, is_active=True)[:4]
+    best_sellers = Product.objects.filter(is_best_seller=True, is_active=True)[:4]
+    recently_viewed = Product.objects.filter(is_active=True).order_by('-created_at')[:4]
+    
+    context = {
+        'categories': categories,
+        'featured_products': featured_products,
+        'new_arrivals': new_arrivals,
+        'best_sellers': best_sellers,
+        'recently_viewed': recently_viewed,
+    }
+    return render(request, 'home.html', context)
 
 def about(request):
     return render(request, 'about.html')

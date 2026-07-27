@@ -54,21 +54,21 @@
             </div>
             <span class="text-[10.5px] font-semibold text-gray-700 text-center leading-tight">Printer Access.</span>
         </a>
-        <a href="{% url 'shop' %}?cat=printer-accessories" class="flex flex-col items-center gap-2 group">
+        <a href="{% url 'shop' %}?cat=cctv-accessories" class="flex flex-col items-center gap-2 group">
             <div
                 class="w-14 h-14 rounded-2xl bg-[var(--color-background)] border border-gray-100 flex items-center justify-center text-[var(--color-primary)] group-active:scale-95 transition-transform">
-                <i data-lucide="printer" class="w-6 h-6"></i>
+                <i data-lucide="shield" class="w-6 h-6"></i>
             </div>
             <span class="text-[10.5px] font-semibold text-gray-700 text-center leading-tight">CCTV Access.</span>
         </a>
-        <a href="{% url 'shop' %}?cat=printer-accessories" class="flex flex-col items-center gap-2 group">
+        <a href="{% url 'shop' %}?cat=second-hand-tablets" class="flex flex-col items-center gap-2 group">
             <div
                 class="w-14 h-14 rounded-2xl bg-[var(--color-background)] border border-gray-100 flex items-center justify-center text-[var(--color-primary)] group-active:scale-95 transition-transform">
-                <i data-lucide="printer" class="w-6 h-6"></i>
+                <i data-lucide="tablet" class="w-6 h-6"></i>
             </div>
             <span class="text-[10.5px] font-semibold text-gray-700 text-center leading-tight">Second-Hand Tablet.</span>
         </a>
-        <a href="{% url 'shop' %}?cat=cctv" class="flex flex-col items-center gap-2 group">
+        <a href="{% url 'shop' %}?cat=cctv-products" class="flex flex-col items-center gap-2 group">
             <div
                 class="w-14 h-14 rounded-2xl bg-[var(--color-background)] border border-gray-100 flex items-center justify-center text-[var(--color-primary)] group-active:scale-95 transition-transform">
                 <i data-lucide="video" class="w-6 h-6"></i>
@@ -76,10 +76,10 @@
             <span class="text-[10.5px] font-semibold text-gray-700 text-center leading-tight">CCTV Products</span>
         </a>
 
-        <a href="{% url 'shop' %}?cat=cctv" class="flex flex-col items-center gap-2 group">
+        <a href="{% url 'shop' %}?cat=second-hand-laptops" class="flex flex-col items-center gap-2 group">
             <div
                 class="w-14 h-14 rounded-2xl bg-[var(--color-background)] border border-gray-100 flex items-center justify-center text-[var(--color-primary)] group-active:scale-95 transition-transform">
-                <i data-lucide="video" class="w-6 h-6"></i>
+                <i data-lucide="laptop" class="w-6 h-6"></i>
             </div>
             <span class="text-[10.5px] font-semibold text-gray-700 text-center leading-tight">Second-Hand Laptop</span>
         </a>
@@ -198,15 +198,19 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-4 ">
             {% for cat in categories %}
-            <a href="{% url 'shop' %}?cat=laptop-accessories"
+            <a href="{% url 'shop' %}?cat={{ cat.slug }}"
                 class="group bg-white border border-gray-200 rounded-2xl p-4 hover:border-[var(--color-primary)] hover:shadow-md transition-all duration-300 flex flex-col items-center text-center">
                 <div
                     class="w-full aspect-square rounded-xl bg-gray-50 flex items-center justify-center mb-3 overflow-hidden">
-                    <img src="{% if cat.image %}{{ cat.image.url }}{% endif %}" alt="{{ cat.name }}"
+                    {% if cat.image %}
+                    <img src="{{ cat.image.url }}" alt="{{ cat.name }}"
                         class="object-contain w-full h-full group-hover:scale-105 transition-transform" />
+                    {% else %}
+                    <i data-lucide="folder" class="w-12 h-12 text-gray-300"></i>
+                    {% endif %}
                 </div>
                 <h3 class="text-sm font-bold text-gray-900 font-outfit">{{ cat.name }}</h3>
-                <p class="text-[11px] text-gray-500 mt-0.5">85+ Products</p>
+                <p class="text-[11px] text-gray-500 mt-0.5">{{ cat.products.count }} Products</p>
             </a>
             {% endfor %}
 
@@ -232,32 +236,20 @@
         <!-- Products Row/Grid -->
         <div
             class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-thin sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 sm:overflow-visible sm:pb-0">
-            <!-- Card 1 -->
+            {% for product in recently_viewed %}
             <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
-                {% include 'partials/product_card.html' with title="Dell Latitude 5400 i5 8th Gen Refurbished Laptop" price="22,999" old_price="34,999" discount_percent="34" is_sale=True stock_status="in_stock" image_icon="laptop" sku="BIT-LAP-5400" category_name="Second-hand Laptop" brand="Dell" rating="4.9" reviews_count="48" %}
+                {% include 'partials/product_card.html' with product=product %}
             </div>
-
-            <!-- Card 2 -->
-            <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
-                {% include 'partials/product_card.html' with title="CP Plus 4 Channel Full HD CCTV Camera Security Kit" price="11,499" old_price="14,999" discount_percent="23" is_sale=True stock_status="low_stock" stock_qty="4" image_icon="camera" sku="BIT-CCTV-004" category_name="CCTV Products" brand="CP Plus" rating="4.8" reviews_count="29" %}
-            </div>
-
-            <!-- Card 3 -->
-            <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
-                {% include 'partials/product_card.html' with title="Kingston 512GB NVMe M.2 High-Speed SSD Upgrade" price="3,499" old_price="4,500" discount_percent="22" is_sale=True stock_status="in_stock" image_icon="hard-drive" sku="BIT-ACC-SSD512" category_name="Laptop Accessories" brand="Kingston" rating="5.0" reviews_count="62" %}
-            </div>
-
-            <!-- Card 4 -->
-            <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
-                {% include 'partials/product_card.html' with title="HP LaserJet Original Black Toner Cartridge (12A)" price="1,850" stock_status="out_of_stock" image_icon="printer" sku="BIT-PRN-12A" category_name="Printer Accessories" brand="HP" rating="4.7" reviews_count="18" %}
-            </div>
+            {% empty %}
+            <p class="text-gray-500 text-sm py-8 col-span-full text-center">No products recently viewed</p>
+            {% endfor %}
         </div>
     </div>
 </section>
 
 
 <!-- Featured Products Showcase with HTMX Loading Simulation -->
-<section class="py-16 bg-white border-y border-gray-200" x-data="{ activeTab: 'featured', loading: false }">
+<section class="py-16 bg-white border-y border-gray-200" x-data="{ activeTab: 'featured', loading: false }" x-init="$nextTick(() => refreshIcons())" x-effect="$nextTick(() => refreshIcons())">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
@@ -269,17 +261,17 @@
 
             <!-- Tab Switcher -->
             <div class="flex items-center gap-2 p-1.5 bg-[var(--color-background)] border border-gray-200 rounded-xl">
-                <button @click="activeTab = 'featured'; loading = true; setTimeout(() => loading = false, 400)"
+                <button @click="activeTab = 'featured'; loading = true; setTimeout(() => { loading = false; $nextTick(() => refreshIcons()) }, 400)"
                     class="px-4 py-2 rounded-lg text-xs font-bold transition"
                     :class="activeTab === 'featured' ? 'bg-[var(--color-primary)] text-white shadow-sm' : 'text-gray-600 hover:text-gray-900'">
                     Featured Products
                 </button>
-                <button @click="activeTab = 'new'; loading = true; setTimeout(() => loading = false, 400)"
+                <button @click="activeTab = 'new'; loading = true; setTimeout(() => { loading = false; $nextTick(() => refreshIcons()) }, 400)"
                     class="px-4 py-2 rounded-lg text-xs font-bold transition"
                     :class="activeTab === 'new' ? 'bg-[var(--color-primary)] text-white shadow-sm' : 'text-gray-600 hover:text-gray-900'">
                     New Arrivals
                 </button>
-                <button @click="activeTab = 'best'; loading = true; setTimeout(() => loading = false, 400)"
+                <button @click="activeTab = 'best'; loading = true; setTimeout(() => { loading = false; $nextTick(() => refreshIcons()) }, 400)"
                     class="px-4 py-2 rounded-lg text-xs font-bold transition"
                     :class="activeTab === 'best' ? 'bg-[var(--color-primary)] text-white shadow-sm' : 'text-gray-600 hover:text-gray-900'">
                     Best Sellers
@@ -308,26 +300,38 @@
 
         <!-- Actual Products Grid -->
         <template x-if="!loading">
-            <div
-                class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-thin sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 sm:overflow-visible sm:pb-0">
-                <!-- Product 1 -->
-                <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
-                    {% include 'partials/product_card.html' with title="Dell Latitude 5400 i5 8th Gen Refurbished Laptop" price="22,999" old_price="34,999" discount_percent="34" is_sale=True stock_status="in_stock" image_icon="laptop" sku="BIT-LAP-5400" category_name="Second-hand Laptop" brand="Dell" rating="4.9" reviews_count="48" %}
+            <div>
+                <!-- Featured Products Tab -->
+                <div x-show="activeTab === 'featured'" class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-thin sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 sm:overflow-visible sm:pb-0">
+                    {% for product in featured_products %}
+                    <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
+                        {% include 'partials/product_card.html' with product=product %}
+                    </div>
+                    {% empty %}
+                    <p class="text-gray-500 text-sm py-8 col-span-full text-center">No featured products available</p>
+                    {% endfor %}
                 </div>
 
-                <!-- Product 2 -->
-                <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
-                    {% include 'partials/product_card.html' with title="CP Plus 4 Channel Full HD CCTV Camera Security Kit" price="11,499" old_price="14,999" discount_percent="23" is_sale=True stock_status="low_stock" stock_qty="4" image_icon="camera" sku="BIT-CCTV-004" category_name="CCTV Products" brand="CP Plus" rating="4.8" reviews_count="29" %}
+                <!-- New Arrivals Tab -->
+                <div x-show="activeTab === 'new'" class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-thin sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 sm:overflow-visible sm:pb-0" style="display: none;">
+                    {% for product in new_arrivals %}
+                    <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
+                        {% include 'partials/product_card.html' with product=product %}
+                    </div>
+                    {% empty %}
+                    <p class="text-gray-500 text-sm py-8 col-span-full text-center">No new arrivals available</p>
+                    {% endfor %}
                 </div>
 
-                <!-- Product 3 -->
-                <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
-                    {% include 'partials/product_card.html' with title="Kingston 512GB NVMe M.2 High-Speed SSD Upgrade" price="3,499" old_price="4,500" discount_percent="22" is_sale=True stock_status="in_stock" image_icon="hard-drive" sku="BIT-ACC-SSD512" category_name="Laptop Accessories" brand="Kingston" rating="5.0" reviews_count="62" %}
-                </div>
-
-                <!-- Product 4 -->
-                <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
-                    {% include 'partials/product_card.html' with title="HP LaserJet Original Black Toner Cartridge (12A)" price="1,850" stock_status="out_of_stock" image_icon="printer" sku="BIT-PRN-12A" category_name="Printer Accessories" brand="HP" rating="4.7" reviews_count="18" %}
+                <!-- Best Sellers Tab -->
+                <div x-show="activeTab === 'best'" class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-thin sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 sm:overflow-visible sm:pb-0" style="display: none;">
+                    {% for product in best_sellers %}
+                    <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
+                        {% include 'partials/product_card.html' with product=product %}
+                    </div>
+                    {% empty %}
+                    <p class="text-gray-500 text-sm py-8 col-span-full text-center">No best selling products available</p>
+                    {% endfor %}
                 </div>
             </div>
         </template>

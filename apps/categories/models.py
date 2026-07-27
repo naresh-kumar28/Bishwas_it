@@ -13,7 +13,6 @@ class Category(models.Model):
 
     class Meta:
         verbose_name_plural = 'Categories'
-        ordering = ['name', '-created_at']
 
     def __str__(self):
         return self.name

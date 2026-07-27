@@ -1,3 +1,76 @@
+from decimal import Decimal
 from django.db import models
+from apps.categories.models import Category
 
-# Create your models here.
+
+class Product(models.Model):
+    category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name='products')
+    title = models.CharField(max_length=255)
+    slug = models.SlugField(max_length=350, unique=True, blank=True)
+    sku = models.CharField(max_length=100, unique=True)
+    barcode = models.CharField(max_length=100, blank=True, null=True)
+    brand = models.CharField(max_length=120)
+    short_description = models.CharField(max_length=255, blank=True)
+    description = models.TextField(blank=True)
+    original_price = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True)
+    selling_price = models.DecimalField(max_digits=12, decimal_places=2)
+    is_sale = models.BooleanField(default=False)
+    discount_percent = models.PositiveSmallIntegerField(blank=True, null=True)
+    stock_qty = models.PositiveIntegerField(default=0)
+    image = models.ImageField(upload_to='store_products/%Y-%m-%d', blank=True, null=True)
+    # image_icon = models.CharField(max_length=50, blank=True)
+    processor = models.CharField(max_length=120, blank=True)
+    ram = models.CharField(max_length=120, blank=True)
+    storage = models.CharField(max_length=120, blank=True)
+    graphics = models.CharField(max_length=120, blank=True)
+    display = models.CharField(max_length=120, blank=True)
+    battery = models.CharField(max_length=120, blank=True)
+    warranty = models.CharField(max_length=120, blank=True)
+    rating = models.DecimalField(max_digits=3, decimal_places=2, default=0)
+    reviews_count = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    is_featured = models.BooleanField(default=False)
+    is_new_arrival = models.BooleanField(default=False)
+    is_best_seller = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name_plural = 'Products'
+
+    def __str__(self):
+        return self.title
+
+    def save(self, *args, **kwargs):
+        # agar original price available hai aur positive hai,
+        # toh discount percent nikal lo aur sale flag set kar do
+        if self.original_price and self.original_price > Decimal('0'):
+            self.discount_percent = int(
+                round(
+                    (self.original_price - self.selling_price) / self.original_price * 100
+                )
+            )
+            self.is_sale = self.discount_percent > 0
+        else:
+            # original price nahi hai ya zero hai, iska matlab sale nahi hai
+            self.discount_percent = None
+            self.is_sale = False
+
+        super().save(*args, **kwargs)
+
+    @property
+    def stock_status(self):
+        if self.stock_qty <= 0:
+            return 'out_of_stock'
+        if self.stock_qty <= 5:
+            return 'low_stock'
+        return 'in_stock'
+
+    @property
+    def is_in_stock(self):
+        return self.stock_qty > 0
+
+    @property
+    def final_price(self):
+        return self.price
