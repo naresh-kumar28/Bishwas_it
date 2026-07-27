@@ -26,17 +26,24 @@ def about(request):
 def services(request):
     return render(request, 'services.html')
 
-def shop(request):
-    return render(request, 'shop.html')
 
 def product_detail(request):
     return render(request, 'product_detail.html')
 
 def categories(request):
     return render(request, 'categories.html')
-
 def search(request):
-    return render(request, 'search.html')
+    from django.db.models import Q
+    q = request.GET.get('q', '').strip()
+    products = []
+    if q:
+        products = Product.objects.filter(
+            Q(title__icontains=q) |
+            Q(brand__icontains=q) |
+            Q(sku__icontains=q),
+            is_active=True
+        )[:5]
+    return render(request, 'partials/search_preview_fragment.html', {'products': products, 'query': q})
 
 def cart(request):
     return render(request, 'cart.html')

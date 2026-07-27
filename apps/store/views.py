@@ -1,3 +1,124 @@
 from django.shortcuts import render
+from django.db.models import Q, Count
+from django.core.paginator import Paginator
+from apps.categories.models import Category
+from .models import Product
 
-# Create your views here.
+def shop(request):
+    # Fetch all active products
+    queryset = Product.objects.filter(is_active=True)
+
+    # 1. Search filter
+    q = request.GET.get('q', '').strip()
+    if q:
+        queryset = queryset.filter(
+            Q(title__icontains=q) |
+            Q(description__icontains=q) |
+            Q(brand__icontains=q) |
+            Q(sku__icontains=q)
+        )
+
+    # 2. Category filter (can handle multiple selected categories)
+    selected_cats = request.GET.getlist('cat')
+    # If a single cat is passed via query string from home page (e.g. ?cat=laptop-accessories)
+    single_cat = request.GET.get('cat')
+    if single_cat and single_cat not in selected_cats:
+        selected_cats.append(single_cat)
+        
+    if selected_cats:
+        queryset = queryset.filter(category__slug__in=selected_cats)
+
+    # 3. Brand filter (multiple)
+    selected_brands = request.GET.getlist('brand')
+    if selected_brands:
+        queryset = queryset.filter(brand__in=selected_brands)
+
+    # 4. Price range filter
+    min_price = request.GET.get('min_price', '').strip()
+    max_price = request.GET.get('max_price', '').strip()
+    if min_price:
+        try:
+            queryset = queryset.filter(selling_price__gte=float(min_price))
+        except ValueError:
+            pass
+    if max_price:
+        try:
+            queryset = queryset.filter(selling_price__lte=float(max_price))
+        except ValueError:
+            pass
+
+    # 5. Availability/Stock filter
+    selected_stock = request.GET.getlist('stock')
+    if selected_stock:
+        stock_queries = Q()
+        if 'in_stock' in selected_stock:
+            stock_queries |= Q(stock_qty__gt=3)
+        if 'low_stock' in selected_stock:
+            stock_queries |= Q(stock_qty__gt=0, stock_qty__lte=3)
+        if 'out_of_stock' in selected_stock:
+            stock_queries |= Q(stock_qty=0)
+        queryset = queryset.filter(stock_queries)
+
+    # 6. Sorting & Collection Filtering
+    sort = request.GET.get('sort', '').strip()
+    if sort == 'featured':
+        queryset = queryset.filter(is_featured=True).order_by('-created_at')
+    elif sort == 'new_arrivals':
+        queryset = queryset.filter(is_new_arrival=True).order_by('-created_at')
+    elif sort == 'best_sellers':
+        queryset = queryset.filter(is_best_seller=True).order_by('-created_at')
+    elif sort == 'price_asc':
+        queryset = queryset.order_by('selling_price')
+    elif sort == 'price_desc':
+        queryset = queryset.order_by('-selling_price')
+    elif sort == 'newest':
+        queryset = queryset.order_by('-created_at')
+    elif sort == 'rating':
+        queryset = queryset.order_by('-rating')
+    else:
+        # Default: featured first, then newest
+        queryset = queryset.order_by('-is_featured', '-created_at')
+
+    # Get dynamic categories with product count annotation
+    categories = Category.objects.filter(is_active=True).annotate(
+        product_count=Count('products', filter=Q(products__is_active=True))
+    ).order_by('name')
+
+    # Get dynamic brands from active products
+    brands = Product.objects.filter(is_active=True).values_list('brand', flat=True).distinct().order_by('brand')
+
+    # Pagination
+    paginator = Paginator(queryset, 12)  # 12 products per page
+    page_number = request.GET.get('page', 1)
+    page_obj = paginator.get_page(page_number)
+
+    # Build query string for pagination links (preserves other params)
+    query_params = request.GET.copy()
+    if 'page' in query_params:
+        del query_params['page']
+    url_params = query_params.urlencode()
+
+    # Build current filters dictionary to pass to template
+    current_filters = {
+        'q': q,
+        'selected_cats': selected_cats,
+        'selected_brands': selected_brands,
+        'min_price': min_price,
+        'max_price': max_price,
+        'selected_stock': selected_stock,
+        'sort': sort,
+    }
+
+    context = {
+        'page_obj': page_obj,
+        'categories': categories,
+        'brands': brands,
+        'current_filters': current_filters,
+        'url_params': url_params,
+        'total_products': queryset.count(),
+    }
+
+    if request.headers.get('HX-Request'):
+        return render(request, 'partials/product_list_fragment.html', context)
+
+    return render(request, 'shop.html', context)

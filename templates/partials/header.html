@@ -1,7 +1,7 @@
 {% load static %}
 
 <!-- ============ BISHWAS IT SOLUTION — WORKING HEADER ============ -->
-<div class="w-full bg-white border-b border-gray-200 shadow-sm sticky top-0 z-50 font-poppins" x-data="{ mobileMenuOpen: false, searchFocused: false, userDropdownOpen: false, categoryOpen: false, darkMode: document.documentElement.classList.contains('dark') }">
+<div class="w-full bg-white border-b border-gray-200 shadow-sm sticky top-0 z-50 font-poppins" x-data="{ mobileMenuOpen: false, searchFocused: false, searchQuery: '', userDropdownOpen: false, categoryOpen: false, darkMode: document.documentElement.classList.contains('dark') }">
 
     <!-- Top Notification Bar -->
     <div class="bg-[var(--color-primary)] text-white text-[13px] py-2.5">
@@ -53,67 +53,40 @@
 
                 <!-- Brand Logo -->
                 <a href="{% url 'home' %}" class="flex items-center gap-2 group shrink-0">
-                    {% comment %} <div class="w-10 h-12 md:w-12 md:h-14 flex items-center justify-center text-[var(--color-primary)]">
-                        <i data-lucide="shield-check" class="w-full h-full stroke-[1.5]"></i>
-                    </div> {% endcomment %}
                     <img src="{% static 'images/home/brand_logos.png' %}" class="h-12 md:h-16 w-auto object-contain" alt="Bishwas IT Solution">
-                    {% comment %} <div class="flex flex-col">
-                        <div class="flex items-center gap-1">
-                            <span class="text-xl md:text-2xl font-black tracking-tight text-[var(--color-primary)]">BISHWAS</span>
-                        </div>
-                        <span class="text-[11px] md:text-xs font-bold text-gray-700 tracking-[0.1em]">IT SOLUTION</span>
-                    </div> {% endcomment %}
                 </a>
 
                 <!-- Combined Search Bar -->
                 <div class="hidden md:flex flex-1 max-w-3xl relative">
-                    <div class="flex w-full border-2 border-gray-100 rounded-lg focus-within:border-[var(--color-primary)]/40 transition-colors">
-
-                        <!-- Category Dropdown -->
-                        {% comment %} <div class="relative shrink-0" @click.away="categoryOpen = false">
-                            <button @click="categoryOpen = !categoryOpen" type="button" class="flex items-center gap-2 px-4 py-2.5 bg-gray-50/50 border-r border-gray-100 text-sm text-gray-600 hover:bg-gray-100 transition whitespace-nowrap h-full">
-                                All Categories
-                                <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
-                            </button>
-
-                            <div x-show="categoryOpen" x-transition class="absolute left-0 top-full mt-2 w-56 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50">
-                                <a href="{% url 'categories' %}?c=laptop-accessories" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)]">Laptop Accessories</a>
-                                <a href="{% url 'categories' %}?c=printer-accessories" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)]">Printer Accessories</a>
-                                <a href="{% url 'categories' %}?c=cctv" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)]">CCTV Products & Systems</a>
-                                <a href="{% url 'categories' %}?c=used-laptops" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)]">Second-hand Laptops</a>
-                            </div>
-                        </div> {% endcomment %}
+                    <form action="{% url 'shop' %}" method="get" class="flex w-full border-2 border-gray-100 rounded-lg focus-within:border-[var(--color-primary)]/40 transition-colors">
 
                         <!-- Search Input -->
                         <div class="relative flex-1">
-                            <form action="{% url 'search' %}" method="get" class="h-full">
-                                <input
-                                    type="text"
-                                    name="q"
-                                    placeholder="Search for products, brands and more..."
-                                    class="w-full h-full px-4 py-2.5 text-sm text-gray-700 bg-transparent focus:outline-none"
-                                    @focus="searchFocused = true"
-                                    @click.away="searchFocused = false"
-                                />
-                            </form>
+                            <input
+                                type="text"
+                                name="q"
+                                x-model="searchQuery"
+                                placeholder="Search for products, brands and more..."
+                                class="w-full h-full px-4 py-2.5 text-sm text-gray-700 bg-transparent focus:outline-none"
+                                @focus="searchFocused = true"
+                                @click.away="searchFocused = false"
+                                hx-get="{% url 'search' %}"
+                                hx-trigger="keyup changed delay:300ms, search"
+                                hx-target="#search-results-preview"
+                            />
 
                             <!-- Search Dropdown Preview -->
-                            <div x-cloak x-show="searchFocused" x-transition class="absolute top-full left-0 right-0 mt-3 bg-white rounded-xl shadow-xl border border-gray-100 p-4 z-50">
-                                <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Suggested</div>
-                                <div class="flex flex-wrap gap-2">
-                                    <a href="{% url 'shop' %}?q=cctv" class="text-xs bg-gray-100 hover:bg-blue-50 hover:text-[var(--color-primary)] px-3 py-1 rounded-full transition">CCTV Camera</a>
-                                    <a href="{% url 'shop' %}?q=hp-laptop" class="text-xs bg-gray-100 hover:bg-blue-50 hover:text-[var(--color-primary)] px-3 py-1 rounded-full transition">HP Refurbished</a>
-                                    <a href="{% url 'shop' %}?q=printer-cartridge" class="text-xs bg-gray-100 hover:bg-blue-50 hover:text-[var(--color-primary)] px-3 py-1 rounded-full transition">Canon Cartridge</a>
-                                    <a href="{% url 'services' %}" class="text-xs bg-amber-50 text-amber-700 hover:bg-amber-100 px-3 py-1 rounded-full transition">Laptop Screen Repair</a>
-                                </div>
+                            <div x-cloak x-show="searchFocused && searchQuery.trim().length > 0" x-transition class="absolute top-full left-0 right-0 mt-3 bg-white rounded-xl shadow-xl border border-gray-100 p-4 z-50">
+                                <!-- Live HTMX Search Results Container -->
+                                <div id="search-results-preview"></div>
                             </div>
                         </div>
 
                         <!-- Search Button -->
-                        <button type="submit" form="" class="bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white px-8 py-2.5 text-sm font-semibold transition shrink-0">
+                        <button type="submit" class="bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white px-8 py-2.5 text-sm font-semibold transition shrink-0">
                             Search
                         </button>
-                    </div>
+                    </form>
                 </div>
 
                 <!-- Action Tools -->
@@ -184,53 +157,9 @@
                             </a>
                         </div>
                     </div>
-
-                    <!-- Mobile Menu Trigger -->
-                    {% comment %} <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden flex flex-col items-center gap-1 text-gray-600">
-                        <i data-lucide="menu" class="w-6 h-6 stroke-[1.5]" x-show="!mobileMenuOpen"></i>
-                        <i data-lucide="x" class="w-6 h-6 stroke-[1.5]" x-show="mobileMenuOpen"></i>
-                    </button> {% endcomment %}
                 </div>
             </div>
         </div>
-
-        {% comment %} <!-- Secondary Category Navigation Bar (Bottom) -->
-        <div class="hidden md:block border-t border-gray-100">
-            <div class="max-w-7xl mx-auto px-4 md:px-6 py-3 flex items-center gap-8 text-[13px] font-medium text-gray-600">
-
-                <!-- Shop by Category Trigger -->
-                <div class="relative" @click.away="categoryOpen = false">
-                    
-                    <button @click="categoryOpen = !categoryOpen" class="flex items-center gap-2 text-[var(--color-primary)] font-semibold hover:text-[var(--color-primary-hover)] transition">
-                        <i data-lucide="menu" class="w-4 h-4"></i>
-                        Shop by Category
-                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 ml-1"></i>
-                    </button>
-
-                    <div x-show="categoryOpen" x-transition class="absolute left-0 top-full mt-3 w-64 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50">
-                        <a href="{% url 'categories' %}?c=laptop-accessories" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)]">Laptop Accessories</a>
-                        <a href="{% url 'categories' %}?c=printer-accessories" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)]">Printer Accessories</a>
-                        <a href="{% url 'categories' %}?c=cctv" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)]">CCTV Products & Systems</a>
-                        <a href="{% url 'categories' %}?c=used-laptops" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)]">Second-hand Laptops</a>
-                    </div>
-                </div>
-
-                <div class="w-px h-4 bg-gray-200"></div>
-
-                <a href="{% url 'services' %}?type=laptop-repair" class="hover:text-[var(--color-primary)] transition">Laptop Repair</a>
-                <a href="{% url 'services' %}?type=printer-repair" class="hover:text-[var(--color-primary)] transition">Printer Repair</a>
-                <a href="{% url 'services' %}?type=cctv-installation" class="hover:text-[var(--color-primary)] transition">CCTV Installation</a>
-                <div class="flex items-center gap-2">
-                    <a href="{% url 'categories' %}" class="hover:text-[var(--color-primary)] transition">Accessories</a>
-                    <span class="bg-[var(--color-danger)] text-white text-[9px] font-bold px-1.5 py-0.5 rounded leading-none uppercase tracking-wider">Hot</span>
-                </div>
-
-                <div class="flex-1 flex justify-end gap-6">
-                    <a href="{% url 'about' %}" class="hover:text-[var(--color-primary)] transition">About Us</a>
-                    <a href="{% url 'contact' %}" class="hover:text-[var(--color-primary)] transition">Contact Us</a>
-                </div>
-            </div>
-        </div> {% endcomment %}
 
         <!-- Mobile Search (Visible only on small screens) -->
         <div class="md:hidden px-4 pb-4">
@@ -242,22 +171,5 @@
             </form>
         </div>
 
-        <!-- Mobile Drawer Navigation -->
-        {% comment %} <div x-show="mobileMenuOpen" x-transition class="md:hidden border-t border-gray-100 bg-white px-4 py-4 space-y-2">
-            <a href="{% url 'home' %}" class="block px-3 py-2.5 rounded-lg text-sm text-gray-700 hover:bg-gray-50">Home</a>
-            <a href="{% url 'shop' %}" class="block px-3 py-2.5 rounded-lg text-sm text-gray-700 hover:bg-gray-50">Shop Categories</a>
-            <a href="{% url 'services' %}?type=laptop-repair" class="block px-3 py-2.5 rounded-lg text-sm text-gray-700 hover:bg-gray-50">Laptop Repair</a>
-            <a href="{% url 'services' %}?type=printer-repair" class="block px-3 py-2.5 rounded-lg text-sm text-gray-700 hover:bg-gray-50">Printer Repair</a>
-            <a href="{% url 'services' %}?type=cctv-installation" class="block px-3 py-2.5 rounded-lg text-sm text-gray-700 hover:bg-gray-50">CCTV Installation</a>
-            <a href="{% url 'categories' %}" class="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm text-gray-700 hover:bg-gray-50">
-                Accessories <span class="bg-[var(--color-danger)] text-white text-[9px] font-bold px-1.5 py-0.5 rounded uppercase">Hot</span>
-            </a>
-            <a href="{% url 'about' %}" class="block px-3 py-2.5 rounded-lg text-sm text-gray-700 hover:bg-gray-50">About Us</a>
-            <a href="{% url 'contact' %}" class="block px-3 py-2.5 rounded-lg text-sm text-gray-700 hover:bg-gray-50">Contact Us</a>
-            <div class="border-t border-gray-100 my-2"></div>
-            <a href="{% url 'dashboard' %}" class="block px-3 py-2.5 rounded-lg text-sm text-gray-700 hover:bg-gray-50">My Dashboard</a>
-            <a href="{% url 'admin_dashboard' %}" class="block px-3 py-2.5 rounded-lg text-sm text-amber-800 bg-amber-50 font-semibold">Admin Panel</a>
-            <a href="{% url 'login' %}" class="block px-3 py-2.5 rounded-lg text-sm text-[var(--color-danger)] hover:bg-red-50">Logout</a>
-        </div> {% endcomment %}
     </header>
 </div>
