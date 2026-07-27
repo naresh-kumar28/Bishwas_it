@@ -220,6 +220,7 @@
 </section>
 
 <!-- Recently Viewed Products Section -->
+{% if recently_viewed %}
 <section class="py-14 bg-[var(--color-background)] border-t border-gray-100">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center mb-8">
@@ -227,7 +228,7 @@
                 <span class="text-[var(--color-primary)] text-xs font-bold uppercase tracking-wider">Your History</span>
                 <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900 font-outfit mt-1">Recently Viewed</h2>
             </div>
-            <a href="{% url 'shop' %}"
+            <a href="{% url 'shop' %}?sort=recently_viewed"
                 class="text-xs font-bold text-[var(--color-primary)] hover:text-[var(--color-primary-hover)] flex items-center gap-1">
                 Explore More <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
             </a>
@@ -246,6 +247,7 @@
         </div>
     </div>
 </section>
+{% endif %}
 
 
 <!-- Featured Products Showcase with HTMX Loading Simulation -->
@@ -337,7 +339,7 @@
         </template>
 
         <div class="mt-12 text-center">
-            <a href="{% url 'shop' %}"
+            <a x-bind:href="activeTab === 'featured' ? `{% url 'shop' %}?sort=featured` : activeTab === 'new' ? `{% url 'shop' %}?sort=new_arrivals` : activeTab === 'best' ? `{% url 'shop' %}?sort=best_sellers` : `{% url 'shop' %}`"
                 class="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl border border-gray-300 bg-white text-gray-800 font-bold text-xs hover:bg-[var(--color-primary)] hover:text-white hover:border-[var(--color-primary)] transition shadow-sm">
                 View All Store Products <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </a>

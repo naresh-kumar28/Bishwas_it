@@ -67,6 +67,31 @@ def shop(request):
         queryset = queryset.filter(is_new_arrival=True).order_by('-created_at')
     elif sort == 'best_sellers':
         queryset = queryset.filter(is_best_seller=True).order_by('-created_at')
+    elif sort == 'recently_viewed':
+        from django.utils import timezone
+        from datetime import timedelta
+        from django.db.models import Case, When
+        cutoff = timezone.now() - timedelta(days=30)
+        if request.user.is_authenticated:
+            from .models import RecentlyViewedProduct
+            product_ids = list(
+                RecentlyViewedProduct.objects
+                .filter(user=request.user, viewed_at__gte=cutoff)
+                .order_by('-viewed_at')
+                .values_list('product_id', flat=True)[:20]
+            )
+        else:
+            import time
+            viewed_list = request.session.get('recently_viewed', [])
+            cutoff_ts = int(time.time()) - (30 * 24 * 3600)
+            product_ids = [v['id'] for v in viewed_list if v.get('ts', 0) >= cutoff_ts][:20]
+
+        if product_ids:
+            queryset = queryset.filter(id__in=product_ids)
+            preserved_order = Case(*[When(pk=pk, then=pos) for pos, pk in enumerate(product_ids)])
+            queryset = queryset.order_by(preserved_order)
+        else:
+            queryset = queryset.none()
     elif sort == 'price_asc':
         queryset = queryset.order_by('selling_price')
     elif sort == 'price_desc':
@@ -126,8 +151,45 @@ def shop(request):
 
 def product_detail(request, slug):
     from django.shortcuts import get_object_or_404
+    from django.utils import timezone
+    from .models import RecentlyViewedProduct
+
     product = get_object_or_404(Product, slug=slug, is_active=True)
     related_products = Product.objects.filter(category=product.category, is_active=True).exclude(id=product.id)[:4]
+
+    # --- Track Recently Viewed ---
+    if request.user.is_authenticated:
+        # Logged-in: save to database (update_or_create handles duplicates)
+        RecentlyViewedProduct.objects.update_or_create(
+            user=request.user,
+            product=product,
+            defaults={'viewed_at': timezone.now()},
+        )
+        # Trim: keep only the latest 20 entries per user
+        old_ids = (
+            RecentlyViewedProduct.objects
+            .filter(user=request.user)
+            .order_by('-viewed_at')
+            .values_list('id', flat=True)[20:]
+        )
+        if old_ids:
+            RecentlyViewedProduct.objects.filter(id__in=list(old_ids)).delete()
+    else:
+        # Guest: save to session
+        import time
+        viewed_list = request.session.get('recently_viewed', [])
+
+        # Remove existing entry for this product (to move it to the top)
+        viewed_list = [v for v in viewed_list if v['id'] != product.id]
+
+        # Prepend new view
+        viewed_list.insert(0, {'id': product.id, 'ts': int(time.time())})
+
+        # Keep only latest 20
+        viewed_list = viewed_list[:20]
+
+        request.session['recently_viewed'] = viewed_list
+        request.session.modified = True
 
     highlights = [
         {"label": "Processor", "value": product.processor_short, "icon": "cpu"},

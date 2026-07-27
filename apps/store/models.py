@@ -1,5 +1,6 @@
 from decimal import Decimal
 from django.db import models
+from django.conf import settings
 from apps.categories.models import Category
 
 class Product(models.Model):
@@ -96,3 +97,26 @@ class Product(models.Model):
     @property
     def final_price(self):
         return self.price
+
+
+class RecentlyViewedProduct(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='recently_viewed_products',
+    )
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name='viewed_by',
+    )
+    viewed_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ('user', 'product')
+        ordering = ['-viewed_at']
+        verbose_name_plural = 'Recently Viewed Products'
+
+    def __str__(self):
+        return f"{self.user} → {self.product.title}"
+
