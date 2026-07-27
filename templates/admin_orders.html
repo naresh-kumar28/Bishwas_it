@@ -1,0 +1,151 @@
+{% extends 'admin_base.html' %}
+
+{% block title %}Orders & Shipments — Bishwas Admin Panel{% endblock %}
+{% block header_title %}Orders & Dispatch Control{% endblock %}
+
+{% block content %}
+<div class="space-y-6" x-data="{ selectedOrder: null, statusFilter: 'all' }">
+    
+    <!-- Top Action Bar & Filter Pills -->
+    <div class="bg-white p-6 rounded-3xl border border-gray-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div class="flex items-center gap-2 flex-wrap text-xs font-bold">
+            <button @click="statusFilter = 'all'" class="px-4 py-2 rounded-xl transition" :class="statusFilter === 'all' ? 'bg-[var(--color-primary)] text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'">
+                All Orders (142)
+            </button>
+            <button @click="statusFilter = 'processing'" class="px-4 py-2 rounded-xl transition" :class="statusFilter === 'processing' ? 'bg-[var(--color-primary)] text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'">
+                Processing (12)
+            </button>
+            <button @click="statusFilter = 'shipped'" class="px-4 py-2 rounded-xl transition" :class="statusFilter === 'shipped' ? 'bg-[var(--color-primary)] text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'">
+                Shipped (28)
+            </button>
+            <button @click="statusFilter = 'delivered'" class="px-4 py-2 rounded-xl transition" :class="statusFilter === 'delivered' ? 'bg-[var(--color-primary)] text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'">
+                Delivered (98)
+            </button>
+        </div>
+
+        
+    </div>
+
+    <!-- Orders Table -->
+    <div class="bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-gray-50 text-gray-500 font-bold uppercase tracking-wider border-b border-gray-200">
+                    <tr>
+                        <th class="p-4">Order ID & Date</th>
+                        <th class="p-4">Customer Details</th>
+                        <th class="p-4">Items Included</th>
+                        <th class="p-4">Amount & Payment</th>
+                        <th class="p-4">Order Status</th>
+                        <th class="p-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100 text-gray-700">
+                    
+                    <!-- Row 1 -->
+                    <tr class="hover:bg-blue-50/30 transition">
+                        <td class="p-4">
+                            <div class="font-extrabold text-gray-900 font-outfit text-sm">#BIT-ORD-89201</div>
+                            <div class="text-[10px] text-gray-400">21 Jul 2026 • 02:45 PM</div>
+                        </td>
+                        <td class="p-4">
+                            <div class="font-bold text-gray-900">Navratan Kumar</div>
+                            <div class="text-[10px] text-gray-500">7992368659 • Line Bazar, Purnea</div>
+                        </td>
+                        <td class="p-4">
+                            <div class="font-semibold text-gray-800">Dell Latitude 5400 (x1)</div>
+                            <div class="text-[10px] text-gray-400">+ Dell 65W Original Charger (x1)</div>
+                        </td>
+                        <td class="p-4">
+                            <div class="font-bold text-gray-900 font-outfit text-sm">₹24,498</div>
+                            <span class="bg-blue-50 text-[var(--color-primary)] text-[10px] font-bold px-2 py-0.5 rounded-full">Razorpay Online</span>
+                        </td>
+                        <td class="p-4">
+                            <select class="px-3 py-1.5 bg-blue-50 border border-blue-200 text-[var(--color-primary)] font-bold text-xs rounded-xl focus:outline-none">
+                                <option value="processing" selected>Processing</option>
+                                <option value="shipped">Shipped</option>
+                                <option value="delivered">Delivered</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </td>
+                        <td class="p-4 text-right whitespace-nowrap space-x-2">
+                            <button @click="selectedOrder = '#BIT-ORD-89201'" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 rounded-xl font-bold text-gray-700 transition">View</button>
+                            <button onclick="window.print()" class="px-3 py-1.5 bg-blue-50 text-[var(--color-primary)] hover:bg-blue-100 rounded-xl font-bold transition">Invoice</button>
+                        </td>
+                    </tr>
+
+                    <!-- Row 2 -->
+                    <tr class="hover:bg-blue-50/30 transition">
+                        <td class="p-4">
+                            <div class="font-extrabold text-gray-900 font-outfit text-sm">#BIT-ORD-77109</div>
+                            <div class="text-[10px] text-gray-400">14 Jul 2026 • 11:20 AM</div>
+                        </td>
+                        <td class="p-4">
+                            <div class="font-bold text-gray-900">Md. Farhan</div>
+                            <div class="text-[10px] text-gray-500">9801234567 • Gulabbagh, Purnea</div>
+                        </td>
+                        <td class="p-4">
+                            <div class="font-semibold text-gray-800">CP Plus 4 Camera CCTV Kit (x1)</div>
+                        </td>
+                        <td class="p-4">
+                            <div class="font-bold text-gray-900 font-outfit text-sm">₹11,499</div>
+                            <span class="bg-amber-50 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full">Cash on Delivery</span>
+                        </td>
+                        <td class="p-4">
+                            <select class="px-3 py-1.5 bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-xs rounded-xl focus:outline-none">
+                                <option value="processing">Processing</option>
+                                <option value="shipped">Shipped</option>
+                                <option value="delivered" selected>Delivered</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </td>
+                        <td class="p-4 text-right whitespace-nowrap space-x-2">
+                            <button @click="selectedOrder = '#BIT-ORD-77109'" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 rounded-xl font-bold text-gray-700 transition">View</button>
+                            <button onclick="window.print()" class="px-3 py-1.5 bg-blue-50 text-[var(--color-primary)] hover:bg-blue-100 rounded-xl font-bold transition">Invoice</button>
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Order Detail Lightbox Modal (Alpine.js) -->
+    <div x-show="selectedOrder" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-2xl rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-gray-100 pb-3">
+                <h3 class="font-bold text-gray-900 text-base font-outfit">Order Details <span x-text="selectedOrder" class="text-[var(--color-primary)]"></span></h3>
+                <button @click="selectedOrder = null" class="text-gray-400 hover:text-gray-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            
+            <div class="space-y-4 text-xs text-gray-700">
+                <div class="grid grid-cols-2 gap-4 bg-[var(--color-background)] p-4 rounded-2xl">
+                    <div>
+                        <div class="text-gray-400 font-semibold">Customer Information</div>
+                        <div class="font-bold text-gray-900 mt-1">Navratan Kumar</div>
+                        <div>Phone: 7992368659</div>
+                        <div>Address: Line Bazar, Purnea, Bihar - 854301</div>
+                    </div>
+                    <div>
+                        <div class="text-gray-400 font-semibold">Payment & Dispatch</div>
+                        <div class="font-bold text-emerald-600 mt-1">Razorpay Online (Verified)</div>
+                        <div>Courier: BlueDart Express</div>
+                        <div>Tracking AWB: #BLU-8920199</div>
+                    </div>
+                </div>
+
+                <div class="border-t border-gray-100 pt-3 flex justify-between items-center font-bold text-sm">
+                    <span>Total Amount Payable</span>
+                    <span class="text-[var(--color-primary)] font-outfit text-xl">₹24,498</span>
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="window.print()" class="flex-1 bg-[var(--color-primary)] text-white font-bold py-3 rounded-xl text-xs">Print Official Invoice</button>
+                <button @click="selectedOrder = null" class="flex-1 bg-gray-100 text-gray-700 font-bold py-3 rounded-xl text-xs">Close Preview</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

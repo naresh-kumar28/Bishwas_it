@@ -1,0 +1,113 @@
+from django.shortcuts import render
+from apps.categories.models import Category
+
+# --- User-Facing Frontend Views ---
+
+def home(request):
+    categories = Category.objects.filter(is_active=True)[:7]
+    return render(request, 'home.html', {'categories': categories})
+
+def about(request):
+    return render(request, 'about.html')
+
+def services(request):
+    return render(request, 'services.html')
+
+def shop(request):
+    return render(request, 'shop.html')
+
+def product_detail(request):
+    return render(request, 'product_detail.html')
+
+def categories(request):
+    return render(request, 'categories.html')
+
+def search(request):
+    return render(request, 'search.html')
+
+def cart(request):
+    return render(request, 'cart.html')
+
+def checkout(request):
+    return render(request, 'checkout.html')
+
+def order_success(request):
+    return render(request, 'order_success.html')
+
+def account_orders(request):
+    return render(request, 'orders.html')
+
+def wishlist(request):
+    return render(request, 'wishlist.html')
+
+def profile(request):
+    return render(request, 'profile.html')
+
+def addresses(request):
+    return render(request, 'addresses.html')
+
+def change_password(request):
+    return render(request, 'change_password.html')
+
+def login(request):
+    return render(request, 'login.html')
+
+def register(request):
+    return render(request, 'register.html')
+
+def forgot_password(request):
+    return render(request, 'forgot_password.html')
+
+def dashboard(request):
+    return render(request, 'dashboard.html')
+
+def contact(request):
+    return render(request, 'contact.html')
+
+def privacy_policy(request):
+    return render(request, 'privacy_policy.html')
+
+def terms(request):
+    return render(request, 'terms.html')
+
+def refund_policy(request):
+    return render(request, 'refund_policy.html')
+
+def page_not_found_view(request, exception=None):
+    return render(request, '404.html', status=404)
+
+def server_error_view(request):
+    return render(request, '500.html', status=500)
+
+
+# --- Custom Backend / Admin Panel Views ---
+
+def admin_dashboard(request):
+    return render(request, 'admin_dashboard.html')
+
+def admin_orders(request):
+    return render(request, 'admin_orders.html')
+
+def admin_products(request):
+    return render(request, 'admin_products.html')
+
+def admin_categories(request):
+    return render(request, 'admin_categories.html')
+
+def admin_inventory(request):
+    return render(request, 'admin_inventory.html')
+
+def admin_customers(request):
+    return render(request, 'admin_customers.html')
+
+def admin_returns(request):
+    return render(request, 'admin_returns.html')
+
+def admin_coupons(request):
+    return render(request, 'admin_coupons.html')
+
+def admin_services(request):
+    return render(request, 'admin_services.html')
+
+def admin_reports(request):
+    return render(request, 'admin_reports.html')

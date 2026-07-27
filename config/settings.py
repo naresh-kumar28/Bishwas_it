@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'apps.cart.apps.CartConfig',
     'apps.categories.apps.CategoriesConfig',
     'apps.store.apps.StoreConfig',
+    'apps.core.apps.CoreConfig',
     # Third party apps
     'django_htmx',
 ]
@@ -60,6 +61,7 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'config.urls'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+AUTH_USER_MODEL = 'accounts.CustomUser'
 
 TEMPLATES = [
     {
@@ -128,3 +130,9 @@ STATIC_URL = '/static/'
 
 STATIC_ROOT = BASE_DIR / 'static'
 STATICFILES_DIRS = [BASE_DIR / 'config/static']
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+# Media files (User-uploaded content)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'

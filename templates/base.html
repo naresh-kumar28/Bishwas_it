@@ -16,10 +16,6 @@
         }
     </script>
 
-    <!-- Static Files: HTMX & Alpine.js -->
-    <script defer src="{% static 'js/htmx.min.js' %}"></script>
-    <script defer src="{% static 'js/alpine.min.js' %}"></script>
-
     <!-- Google Fonts: Inter & Outfit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,9 +26,6 @@
     <link rel="stylesheet" href="{% static 'css/base.css' %}">
     <link rel="stylesheet" href="{% static 'css/components.css' %}">
     <link rel="stylesheet" href="{% static 'css/utilities.css' %}">
-
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
 
     <!-- Tailwind CSS v3 CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -72,13 +65,21 @@
             }
         }
     </script>
+    
+    <!-- HTMX CDN -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    
+    <!-- Alpine.js CDN -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
     {% block extra_head %}{% endblock %}
 </head>
 <body class="flex flex-col min-h-full font-sans bg-[var(--color-background)] text-[var(--color-text-primary)]">
     
     <!-- Header -->
-    {% include 'includes/header.html' %}
+    {% include 'partials/header.html' %}
 
     <!-- Main Content Area -->
     <main class="flex-grow">
@@ -86,7 +87,7 @@
     </main>
 
     <!-- Footer -->
-    {% include 'includes/footer.html' %}
+    {% include 'partials/footer.html' %}
 
     <!-- Re-initialize Lucide Icons after DOM & HTMX Swap -->
     <script>

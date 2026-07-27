@@ -1,0 +1,244 @@
+{% extends 'admin_base.html' %}
+
+{% block title %}Dashboard Overview — Bishwas Admin Panel{% endblock %}
+{% block header_title %}Admin Pannel{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    
+    <!-- Top KPI Analytics Widgets -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        
+        <!-- Widget 1: Revenue -->
+        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-2">
+            <div class="flex justify-between items-center text-gray-400">
+                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Total Sales Revenue</span>
+                <div class="w-9 h-9 rounded-xl bg-blue-50 text-[var(--color-primary)] flex items-center justify-center">
+                    <i data-lucide="indian-rupee" class="w-5 h-5"></i>
+                </div>
+            </div>
+            <div class="text-2xl font-extrabold text-gray-900 font-outfit">₹4,28,950</div>
+            <div class="text-xs text-emerald-600 font-bold flex items-center gap-1">
+                <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> +18.4% from last month
+            </div>
+        </div>
+
+        <!-- Widget 2: Orders -->
+        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-2">
+            <div class="flex justify-between items-center text-gray-400">
+                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Orders Processed</span>
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                </div>
+            </div>
+            <div class="text-2xl font-extrabold text-gray-900 font-outfit">142 Orders</div>
+            <div class="text-xs text-emerald-600 font-bold flex items-center gap-1">
+                <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> 12 Pending Dispatch
+            </div>
+        </div>
+
+        <!-- Widget 3: Low Stock Alerts -->
+        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-2">
+            <div class="flex justify-between items-center text-gray-400">
+                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Low Stock Items</span>
+                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+            </div>
+            <div class="text-2xl font-extrabold text-amber-600 font-outfit">3 Products</div>
+            <div class="text-xs text-amber-700 font-bold">Needs stock replenishment</div>
+        </div>
+
+        <!-- Widget 4: Repair Leads -->
+        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-2">
+            <div class="flex justify-between items-center text-gray-400">
+                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Service Leads</span>
+                <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                    <i data-lucide="wrench" class="w-5 h-5"></i>
+                </div>
+            </div>
+            <div class="text-2xl font-extrabold text-gray-900 font-outfit">28 Leads</div>
+            <div class="text-xs text-purple-600 font-bold">5 New calls pending</div>
+        </div>
+
+    </div>
+
+    <!-- Charts & Low Stock Alerts Split Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Sales Overview Chart Visualizer -->
+        <div class="lg:col-span-8 bg-white p-6 sm:p-8 rounded-3xl border border-gray-200 shadow-sm space-y-6">
+            <div class="flex justify-between items-center border-b border-gray-100 pb-4">
+                <div>
+                    <h3 class="font-bold text-gray-900 text-base font-outfit">Monthly Revenue Analytics</h3>
+                    <p class="text-xs text-gray-400">Sales performance across Laptop, CCTV & Repair divisions</p>
+                </div>
+                <span class="text-xs font-bold bg-blue-50 text-[var(--color-primary)] px-3 py-1 rounded-full">2026 YTD</span>
+            </div>
+
+            <!-- Simulated Bar Chart Graphic -->
+            <div class="h-64 flex items-end justify-between gap-3 pt-6 px-4 border-b border-gray-100">
+                <div class="w-full flex flex-col items-center gap-2">
+                    <div class="w-full bg-blue-200 hover:bg-[var(--color-primary)] rounded-t-xl transition-all" style="height: 45%;"></div>
+                    <span class="text-[10px] font-bold text-gray-400">Jan</span>
+                </div>
+                <div class="w-full flex flex-col items-center gap-2">
+                    <div class="w-full bg-blue-200 hover:bg-[var(--color-primary)] rounded-t-xl transition-all" style="height: 55%;"></div>
+                    <span class="text-[10px] font-bold text-gray-400">Feb</span>
+                </div>
+                <div class="w-full flex flex-col items-center gap-2">
+                    <div class="w-full bg-blue-200 hover:bg-[var(--color-primary)] rounded-t-xl transition-all" style="height: 70%;"></div>
+                    <span class="text-[10px] font-bold text-gray-400">Mar</span>
+                </div>
+                <div class="w-full flex flex-col items-center gap-2">
+                    <div class="w-full bg-blue-200 hover:bg-[var(--color-primary)] rounded-t-xl transition-all" style="height: 60%;"></div>
+                    <span class="text-[10px] font-bold text-gray-400">Apr</span>
+                </div>
+                <div class="w-full flex flex-col items-center gap-2">
+                    <div class="w-full bg-blue-200 hover:bg-[var(--color-primary)] rounded-t-xl transition-all" style="height: 85%;"></div>
+                    <span class="text-[10px] font-bold text-gray-400">May</span>
+                </div>
+                <div class="w-full flex flex-col items-center gap-2">
+                    <div class="w-full bg-[var(--color-primary)] rounded-t-xl shadow-md" style="height: 95%;"></div>
+                    <span class="text-[10px] font-bold text-[var(--color-primary)]">Jun</span>
+                </div>
+                <div class="w-full flex flex-col items-center gap-2">
+                    <div class="w-full bg-blue-300 rounded-t-xl" style="height: 78%;"></div>
+                    <span class="text-[10px] font-bold text-gray-400">Jul</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Low Stock Alerts Panel -->
+        <div class="lg:col-span-4 bg-white p-6 rounded-3xl border border-gray-200 shadow-sm space-y-4">
+            <div class="flex justify-between items-center border-b border-gray-100 pb-3">
+                <h3 class="font-bold text-gray-900 text-base font-outfit flex items-center gap-2">
+                    <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500"></i> Low Stock Panel
+                </h3>
+                <a href="{% url 'admin_inventory' %}" class="text-xs font-bold text-[var(--color-primary)] hover:underline">Manage</a>
+            </div>
+
+            <div class="space-y-3">
+                <div class="p-3.5 bg-amber-50/60 border border-amber-200 rounded-2xl flex items-center justify-between text-xs">
+                    <div>
+                        <div class="font-bold text-gray-900">HP ProBook 440 G6</div>
+                        <div class="text-[10px] text-amber-800 font-semibold">SKU: BIT-LAP-HP440</div>
+                    </div>
+                    <span class="bg-amber-500 text-white font-bold px-2.5 py-0.5 rounded-full text-[10px]">
+                        2 Left
+                    </span>
+                </div>
+
+                <div class="p-3.5 bg-amber-50/60 border border-amber-200 rounded-2xl flex items-center justify-between text-xs">
+                    <div>
+                        <div class="font-bold text-gray-900">Dell Keyboard (Non-Backlit)</div>
+                        <div class="text-[10px] text-amber-800 font-semibold">SKU: BIT-ACC-KBD</div>
+                    </div>
+                    <span class="bg-amber-500 text-white font-bold px-2.5 py-0.5 rounded-full text-[10px]">
+                        3 Left
+                    </span>
+                </div>
+
+                <div class="p-3.5 bg-red-50 border border-red-200 rounded-2xl flex items-center justify-between text-xs">
+                    <div>
+                        <div class="font-bold text-gray-900">HP LaserJet 12A Toner</div>
+                        <div class="text-[10px] text-red-800 font-semibold">SKU: BIT-PRN-12A</div>
+                    </div>
+                    <span class="bg-red-600 text-white font-bold px-2.5 py-0.5 rounded-full text-[10px]">
+                        OUT OF STOCK
+                    </span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Recent Service Leads & Top Selling Products -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Recent Repair Leads Table -->
+        <div class="lg:col-span-6 bg-white p-6 rounded-3xl border border-gray-200 shadow-sm space-y-4">
+            <div class="flex justify-between items-center border-b border-gray-100 pb-3">
+                <h3 class="font-bold text-gray-900 text-base font-outfit">Recent Repair & CCTV Leads</h3>
+                <a href="{% url 'admin_services' %}" class="text-xs font-bold text-[var(--color-primary)] hover:underline">View All</a>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead>
+                        <tr class="text-gray-400 border-b border-gray-100">
+                            <th class="py-2">Client</th>
+                            <th class="py-2">Service</th>
+                            <th class="py-2">Status</th>
+                            <th class="py-2 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-gray-700">
+                        <tr>
+                            <td class="py-3">
+                                <div class="font-bold text-gray-900">Rajesh Sharma</div>
+                                <div class="text-[10px] text-gray-400">7992368659</div>
+                            </td>
+                            <td class="py-3 font-semibold">Laptop Display Replace</td>
+                            <td class="py-3"><span class="bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full text-[10px]">New Lead</span></td>
+                            <td class="py-3 text-right"><a href="tel:7992368659" class="text-[var(--color-primary)] font-bold">Call</a></td>
+                        </tr>
+                        <tr>
+                            <td class="py-3">
+                                <div class="font-bold text-gray-900">Md. Farhan</div>
+                                <div class="text-[10px] text-gray-400">9801234567</div>
+                            </td>
+                            <td class="py-3 font-semibold">8 Cam CCTV Installation</td>
+                            <td class="py-3"><span class="bg-blue-100 text-[var(--color-primary)] font-bold px-2 py-0.5 rounded-full text-[10px]">Contacted</span></td>
+                            <td class="py-3 text-right"><a href="tel:9801234567" class="text-[var(--color-primary)] font-bold">Call</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Top Selling Products -->
+        <div class="lg:col-span-6 bg-white p-6 rounded-3xl border border-gray-200 shadow-sm space-y-4">
+            <div class="flex justify-between items-center border-b border-gray-100 pb-3">
+                <h3 class="font-bold text-gray-900 text-base font-outfit">Top Selling Catalog Products</h3>
+                <a href="{% url 'admin_products' %}" class="text-xs font-bold text-[var(--color-primary)] hover:underline">Manage Catalog</a>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div class="flex items-center justify-between p-3 bg-[var(--color-background)] rounded-2xl">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-blue-100 text-[var(--color-primary)] flex items-center justify-center font-bold">
+                            <i data-lucide="laptop" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-gray-900">Dell Latitude 5400 i5</div>
+                            <div class="text-gray-400">Category: Certified Laptop</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-bold text-gray-900">38 Units Sold</div>
+                        <div class="text-[10px] text-emerald-600 font-semibold">₹8,73,962 Total</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between p-3 bg-[var(--color-background)] rounded-2xl">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold">
+                            <i data-lucide="camera" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-gray-900">CP Plus 4 Camera CCTV Kit</div>
+                            <div class="text-gray-400">Category: CCTV Security</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-bold text-gray-900">24 Kits Sold</div>
+                        <div class="text-[10px] text-emerald-600 font-semibold">₹2,75,976 Total</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

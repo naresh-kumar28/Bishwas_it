@@ -5,6 +5,10 @@
 
 {% block content %}
 
+<!-- ============================================================
+     HERO + CATEGORY SECTION (Responsive: Mobile Promo / Desktop Full)
+     ============================================================ -->
+
 <!-- ========== MOBILE VERSION (visible below md) ========== -->
 <section class="md:hidden bg-white px-4 pt-4 pb-6" x-data="{ mSlide: 0 }">
     <!-- Promo Card -->
@@ -151,6 +155,7 @@
                     class="relative z-10 flex items-center justify-center gap-2 sm:gap-4 px-4">
                     <img src="{% static 'images/home/home-1-banner.png' %}" alt="Laptop"
                         class=" rounded-2xl drop-shadow-2xl w-full max-w-md" />
+                    
                 </div>
 
                 <!-- Slide 1: Placeholder for future banner -->
@@ -192,83 +197,18 @@
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-4 ">
-
+            {% for cat in categories %}
             <a href="{% url 'shop' %}?cat=laptop-accessories"
                 class="group bg-white border border-gray-200 rounded-2xl p-4 hover:border-[var(--color-primary)] hover:shadow-md transition-all duration-300 flex flex-col items-center text-center">
                 <div
                     class="w-full aspect-square rounded-xl bg-gray-50 flex items-center justify-center mb-3 overflow-hidden">
-                    <img src="{% static 'images/category/laptop-accessories.jpg' %}" alt="Laptop Accessories"
-                        class="object-cover w-full h-full group-hover:scale-105 transition-transform" />
-                </div>
-                <h3 class="text-sm font-bold text-gray-900 font-outfit">Laptop Accessories</h3>
-                <p class="text-[11px] text-gray-500 mt-0.5">120+ Products</p>
-            </a>
-
-            <a href="{% url 'shop' %}?cat=printer-accessories"
-                class="group bg-white border border-gray-200 rounded-2xl p-4 hover:border-[var(--color-primary)] hover:shadow-md transition-all duration-300 flex flex-col items-center text-center">
-                <div
-                    class="w-full aspect-square rounded-xl bg-gray-50 flex items-center justify-center mb-3 overflow-hidden">
-                    <img src="{% static 'images/category/printer-accessories.png' %}" alt="Printer Accessories"
+                    <img src="{% if cat.image %}{{ cat.image.url }}{% endif %}" alt="{{ cat.name }}"
                         class="object-contain w-full h-full group-hover:scale-105 transition-transform" />
                 </div>
-                <h3 class="text-sm font-bold text-gray-900 font-outfit">Printer Accessories</h3>
+                <h3 class="text-sm font-bold text-gray-900 font-outfit">{{ cat.name }}</h3>
                 <p class="text-[11px] text-gray-500 mt-0.5">85+ Products</p>
             </a>
-
-            <a href="{% url 'shop' %}?cat=printer-accessories"
-                class="group bg-white border border-gray-200 rounded-2xl p-4 hover:border-[var(--color-primary)] hover:shadow-md transition-all duration-300 flex flex-col items-center text-center">
-                <div
-                    class="w-full aspect-square rounded-xl bg-gray-50 flex items-center justify-center mb-3 overflow-hidden">
-                    <img src="{% static 'images/category/cctv-accessories.jpg' %}" alt="CCTV Accessories"
-                        class="object-cover w-full h-full group-hover:scale-105 transition-transform" />
-                </div>
-                <h3 class="text-sm font-bold text-gray-900 font-outfit">CCTV Accessories</h3>
-                <p class="text-[11px] text-gray-500 mt-0.5">85+ Products</p>
-            </a>
-
-            <a href="{% url 'shop' %}?cat=cctv"
-                class="group bg-white border border-gray-200 rounded-2xl p-4 hover:border-[var(--color-primary)] hover:shadow-md transition-all duration-300 flex flex-col items-center text-center">
-                <div
-                    class="w-full aspect-square rounded-xl bg-gray-50 flex items-center justify-center mb-3 overflow-hidden">
-                    <img src="{% static 'images/category/cctv-products.png' %}" alt="CCTV Products"
-                        class="object-cover w-full h-full group-hover:scale-105 transition-transform" />
-                </div>
-                <h3 class="text-sm font-bold text-gray-900 font-outfit">CCTV Products</h3>
-                <p class="text-[11px] text-gray-500 mt-0.5">150+ Products</p>
-            </a>
-
-            <a href="{% url 'shop' %}?cat=second-hand-laptops"
-                class="group bg-white border border-gray-200 rounded-2xl p-4 hover:border-[var(--color-primary)] hover:shadow-md transition-all duration-300 flex flex-col items-center text-center">
-                <div
-                    class="w-full aspect-square rounded-xl bg-gray-50 flex items-center justify-center mb-3 overflow-hidden">
-                    <img src="{% static 'images/category/second-hand-laptop.jpg' %}" alt="Second-hand Laptops"
-                        class="object-contain w-full h-full group-hover:scale-105 transition-transform" />
-                </div>
-                <h3 class="text-sm font-bold text-gray-900 font-outfit">Second-hand Laptops</h3>
-                <p class="text-[11px] text-gray-500 mt-0.5">60+ Products</p>
-            </a>
-
-            <a href="{% url 'shop' %}?cat=second-hand-laptops"
-                class="group bg-white border border-gray-200 rounded-2xl p-4 hover:border-[var(--color-primary)] hover:shadow-md transition-all duration-300 flex flex-col items-center text-center">
-                <div
-                    class="w-full aspect-square rounded-xl bg-gray-50 flex items-center justify-center mb-3 overflow-hidden">
-                    <img src="{% static 'images/category/second-hand-tablet.jpg' %}" alt="Second-hand Tablets"
-                        class="object-contain w-full h-full group-hover:scale-105 transition-transform" />
-                </div>
-                <h3 class="text-sm font-bold text-gray-900 font-outfit">Second-hand Tablets</h3>
-                <p class="text-[11px] text-gray-500 mt-0.5">60+ Products</p>
-            </a>
-
-            <a href="{% url 'services' %}?type=laptop-repair"
-                class="group bg-white border border-gray-200 rounded-2xl p-4 hover:border-[var(--color-primary)] hover:shadow-md transition-all duration-300 flex flex-col items-center text-center">
-                <div
-                    class="w-full aspect-square rounded-xl bg-gray-50 flex items-center justify-center mb-3 overflow-hidden">
-                    <img src="{% static 'images/category/reparing.jpg' %}" alt="Laptop Repair"
-                        class=" object-cover w-full h-full group-hover:scale-105 transition-transform" />
-                </div>
-                <h3 class="text-sm font-bold text-gray-900 font-outfit">Repair Services</h3>
-                <p class="text-[11px] text-gray-500 mt-0.5">Expert Service</p>
-            </a>
+            {% endfor %}
 
         </div>
 

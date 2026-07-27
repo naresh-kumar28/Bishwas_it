@@ -1,0 +1,503 @@
+<div class="py-12 pb-24 sm:pb-12 bg-[var(--color-background)]"
+    x-data="{ activeTab: 'description', activeImage: 0, wishlistActive: false, quantity: 1 }">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+
+        <!-- Main Product Section -->
+        <!-- CHANGE 1: 'md:sticky md:top-36' hataya gaya aur 'items-start relative' add kiya gaya taaki left side stretch na ho -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 bg-white p-6 sm:p-10 rounded-3xl border border-gray-200 shadow-sm items-start relative">
+
+            <!-- Left: Gallery & Zoom Preview -->
+            <!-- CHANGE 2: 'sticky top-24 self-start max-h-[85vh] overflow-y-auto' add kiya gaya sticky aur scrollable banane ke liye -->
+            <div class="lg:col-span-6 flex flex-col md:flex-row gap-4 sticky top-24 self-start max-h-[85vh] overflow-y-auto no-scrollbar pb-4">
+
+                <!-- Gallery Thumbnails -->
+                <div class="grid grid-cols-4 md:grid-cols-1 gap-3 order-2 md:order-1 md:w-20 shrink-0 self-start">
+                    <button @click="activeImage = 0"
+                        class="aspect-square bg-[var(--color-background)] rounded-xl border-2 p-2 flex items-center justify-center transition"
+                        :class="activeImage === 0 ? 'border-[var(--color-primary)]' : 'border-gray-200 hover:border-gray-300'">
+                        <i data-lucide="laptop" class="w-8 h-8 text-gray-600"></i>
+                    </button>
+                    <button @click="activeImage = 1"
+                        class="aspect-square bg-[var(--color-background)] rounded-xl border-2 p-2 flex items-center justify-center transition"
+                        :class="activeImage === 1 ? 'border-[var(--color-primary)]' : 'border-gray-200 hover:border-gray-300'">
+                        <i data-lucide="cpu" class="w-8 h-8 text-gray-600"></i>
+                    </button>
+                    <button @click="activeImage = 2"
+                        class="aspect-square bg-[var(--color-background)] rounded-xl border-2 p-2 flex items-center justify-center transition"
+                        :class="activeImage === 2 ? 'border-[var(--color-primary)]' : 'border-gray-200 hover:border-gray-300'">
+                        <i data-lucide="hard-drive" class="w-8 h-8 text-gray-600"></i>
+                    </button>
+                    <button @click="activeImage = 3"
+                        class="aspect-square bg-[var(--color-background)] rounded-xl border-2 p-2 flex items-center justify-center transition"
+                        :class="activeImage === 3 ? 'border-[var(--color-primary)]' : 'border-gray-200 hover:border-gray-300'">
+                        <i data-lucide="shield-check" class="w-8 h-8 text-gray-600"></i>
+                    </button>
+                </div>
+
+                <!-- Main Image Display Box -->
+                <div class="relative flex-1 aspect-square bg-[var(--color-background)] rounded-2xl overflow-hidden border border-gray-200 flex items-center justify-center p-8 group order-1 md:order-2">
+                    <span class="absolute top-4 left-4 bg-[var(--color-success)] text-white text-xs font-bold px-3 py-1 rounded-full z-10">
+                        Save 34% OFF
+                    </span>
+
+                    <button @click="wishlistActive = !wishlistActive"
+                        class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white shadow border border-gray-200 flex items-center justify-center text-gray-400 hover:text-[var(--color-danger)] transition z-10"
+                        :class="{ 'text-[var(--color-danger)] bg-red-50': wishlistActive }">
+                        <i data-lucide="heart" class="w-5 h-5" :class="{ 'fill-current': wishlistActive }"></i>
+                    </button>
+
+                    <!-- Switchable Image Icon Views -->
+                    <template x-if="activeImage === 0">
+                        <i data-lucide="laptop" class="w-48 h-48 text-[var(--color-primary)] transition-transform duration-300 group-hover:scale-105"></i>
+                    </template>
+                    <template x-if="activeImage === 1">
+                        <i data-lucide="cpu" class="w-48 h-48 text-indigo-600 transition-transform duration-300 group-hover:scale-105"></i>
+                    </template>
+                    <template x-if="activeImage === 2">
+                        <i data-lucide="hard-drive" class="w-48 h-48 text-emerald-600 transition-transform duration-300 group-hover:scale-105"></i>
+                    </template>
+                    <template x-if="activeImage === 3">
+                        <i data-lucide="shield-check" class="w-48 h-48 text-amber-600 transition-transform duration-300 group-hover:scale-105"></i>
+                    </template>
+                </div>
+
+            </div>
+
+            <!-- Right: Product Overview & Buy Box -->
+            <div class="lg:col-span-6 space-y-6 relative">
+
+                <!-- In Stock / SKU -->
+                <div>
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-0.5 rounded-full">
+                            In Stock (8 Available)
+                        </span>
+                        <span class="text-xs text-gray-400 font-semibold">• SKU: BIT-LAP-5400</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 font-outfit leading-tight">
+                        Dell Latitude 5400 i5 8th Gen (16GB RAM / 512GB NVMe SSD / 14" FHD) Refurbished Laptop
+                    </h1>
+                    <!-- Ratings (Omitted long HTML for brevity, keep your existing HTML here) -->
+                </div>
+
+                <!-- Price Box -->
+                <div class="bg-[var(--color-background)] p-4 rounded-2xl border border-gray-200/80 flex items-baseline gap-3">
+                    <span class="text-3xl font-extrabold text-gray-900 font-outfit">₹22,999</span>
+                    <span class="text-sm text-gray-400 line-through font-medium">₹34,999</span>
+                    <span class="text-xs font-bold text-emerald-600 bg-emerald-100/80 px-2.5 py-0.5 rounded-full">
+                        You Save ₹12,000
+                    </span>
+                </div>
+
+                <!-- Highlights Strip & Features (Keep your existing HTML here) -->
+                <div class="pt-2">
+                    <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Highlights</h4>
+                    <div class="flex items-start gap-5 overflow-x-auto no-scrollbar pb-1">
+
+                        <div class="flex flex-col items-center min-w-[64px] text-center shrink-0">
+                            <div
+                                class="w-10 h-10 mb-2 flex items-center justify-center bg-[var(--color-background)] rounded-xl border border-gray-200">
+                                <i data-lucide="cpu" class="w-5 h-5 text-[var(--color-primary)]"></i>
+                            </div>
+                            <p class="text-[11px] font-bold text-gray-800 leading-tight">i5 8th Gen</p>
+                            <p class="text-[10px] text-gray-400 font-medium">Processor</p>
+                        </div>
+
+                        <div class="flex flex-col items-center min-w-[64px] text-center shrink-0">
+                            <div
+                                class="w-10 h-10 mb-2 flex items-center justify-center bg-[var(--color-background)] rounded-xl border border-gray-200">
+                                <i data-lucide="memory-stick" class="w-5 h-5 text-[var(--color-primary)]"></i>
+                            </div>
+                            <p class="text-[11px] font-bold text-gray-800 leading-tight">16GB</p>
+                            <p class="text-[10px] text-gray-400 font-medium">RAM</p>
+                        </div>
+
+                        <div class="flex flex-col items-center min-w-[64px] text-center shrink-0">
+                            <div
+                                class="w-10 h-10 mb-2 flex items-center justify-center bg-[var(--color-background)] rounded-xl border border-gray-200">
+                                <i data-lucide="hard-drive" class="w-5 h-5 text-[var(--color-primary)]"></i>
+                            </div>
+                            <p class="text-[11px] font-bold text-gray-800 leading-tight">512GB SSD</p>
+                            <p class="text-[10px] text-gray-400 font-medium">Storage</p>
+                        </div>
+
+                        <div class="flex flex-col items-center min-w-[64px] text-center shrink-0">
+                            <div
+                                class="w-10 h-10 mb-2 flex items-center justify-center bg-[var(--color-background)] rounded-xl border border-gray-200">
+                                <i data-lucide="monitor" class="w-5 h-5 text-[var(--color-primary)]"></i>
+                            </div>
+                            <p class="text-[11px] font-bold text-gray-800 leading-tight">14" FHD</p>
+                            <p class="text-[10px] text-gray-400 font-medium">Display</p>
+                        </div>
+
+                        <div class="flex flex-col items-center min-w-[64px] text-center shrink-0">
+                            <div
+                                class="w-10 h-10 mb-2 flex items-center justify-center bg-[var(--color-background)] rounded-xl border border-gray-200">
+                                <i data-lucide="battery" class="w-5 h-5 text-[var(--color-primary)]"></i>
+                            </div>
+                            <p class="text-[11px] font-bold text-gray-800 leading-tight">3-4 Hrs</p>
+                            <p class="text-[10px] text-gray-400 font-medium">Battery</p>
+                        </div>
+
+                        <div class="flex flex-col items-center min-w-[64px] text-center shrink-0">
+                            <div
+                                class="w-10 h-10 mb-2 flex items-center justify-center bg-[var(--color-background)] rounded-xl border border-gray-200">
+                                <i data-lucide="shield-check" class="w-5 h-5 text-[var(--color-primary)]"></i>
+                            </div>
+                            <p class="text-[11px] font-bold text-gray-800 leading-tight">6 Months</p>
+                            <p class="text-[10px] text-gray-400 font-medium">Warranty</p>
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <!-- Quantity Control & Action Buttons -->
+                <div class="space-y-4 pt-4 border-t border-gray-100">
+
+                    <div class="flex items-center gap-4">
+                        <span class="text-xs font-bold text-gray-700">Quantity:</span>
+                        <div class="flex items-center border border-gray-200 rounded-xl bg-[var(--color-background)] overflow-hidden">
+                            <button @click="if (quantity > 1) quantity--" class="px-3 py-2 text-gray-600 hover:bg-gray-200 text-xs font-bold">-</button>
+                            <span x-text="quantity" class="px-4 text-xs font-bold text-gray-900"></span>
+                            <button @click="quantity++" class="px-3 py-2 text-gray-600 hover:bg-gray-200 text-xs font-bold">+</button>
+                        </div>
+                    </div>
+
+                    <!-- CHANGE 3: Button container me 'sticky bottom-0 bg-white py-4 z-40' lagaya gaya hai desktop aur mobile dono me sticky karne ke liye -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sticky bottom-0 bg-white py-4 z-40 max-sm:fixed max-sm:bottom-0 max-sm:left-0 max-sm:right-0 max-sm:border-t max-sm:border-gray-200 max-sm:p-4 max-sm:shadow-[0_-4px_12px_rgba(0,0,0,0.08)] max-sm:gap-3">
+                        <a href="{% url 'cart' %}" class="py-3.5 px-6 rounded-xl border-2 border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-blue-50 font-bold text-sm text-center transition flex items-center justify-center gap-2 max-sm:py-3 max-sm:text-xs">
+                            <i data-lucide="shopping-cart" class="w-4 h-4"></i> Add to Cart
+                        </a>
+                        <a href="{% url 'checkout' %}" class="py-3.5 px-6 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white font-bold text-sm text-center transition shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 max-sm:py-3 max-sm:text-xs">
+                            <i data-lucide="zap" class="w-4 h-4"></i> Buy Now
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Trust Badges Section -->
+            <div class="lg:col-span-12 grid grid-cols-2 lg:grid-cols-4 gap-4 pt-6 border-t border-gray-100 mt-2">
+                <!-- Badge 1: COD Available -->
+                <div class="bg-white p-3 sm:p-4 rounded-xl border border-gray-200 shadow-sm flex items-center gap-3">
+                    <i data-lucide="truck" class="w-6 h-6 text-[var(--color-primary)] shrink-0 stroke-[1.75]"></i>
+                    <div>
+                        <h4 class="text-xs font-bold text-gray-900 font-outfit leading-tight">COD Available</h4>
+                        <p class="text-[10px] text-gray-500 mt-0.5">Pay on Delivery</p>
+                    </div>
+                </div>
+
+                <!-- Badge 2: 7 Days Return -->
+                <div class="bg-white p-3 sm:p-4 rounded-xl border border-gray-200 shadow-sm flex items-center gap-3">
+                    <i data-lucide="rotate-ccw" class="w-6 h-6 text-[var(--color-primary)] shrink-0 stroke-[1.75]"></i>
+                    <div>
+                        <h4 class="text-xs font-bold text-gray-900 font-outfit leading-tight">7 Days Return</h4>
+                        <p class="text-[10px] text-gray-500 mt-0.5">Easy Returns</p>
+                    </div>
+                </div>
+
+                <!-- Badge 3: 1 Year Warranty -->
+                <div class="bg-white p-3 sm:p-4 rounded-xl border border-gray-200 shadow-sm flex items-center gap-3">
+                    <i data-lucide="shield-check" class="w-6 h-6 text-[var(--color-primary)] shrink-0 stroke-[1.75]"></i>
+                    <div>
+                        <h4 class="text-xs font-bold text-gray-900 font-outfit leading-tight">1 Year Warranty</h4>
+                        <p class="text-[10px] text-gray-500 mt-0.5">Warranty on Product</p>
+                    </div>
+                </div>
+
+                <!-- Badge 4: Secure Payment -->
+                <div class="bg-white p-3 sm:p-4 rounded-xl border border-gray-200 shadow-sm flex items-center gap-3">
+                    <i data-lucide="credit-card" class="w-6 h-6 text-[var(--color-primary)] shrink-0 stroke-[1.75]"></i>
+                    <div>
+                        <h4 class="text-xs font-bold text-gray-900 font-outfit leading-tight">Secure Payment</h4>
+                        <p class="text-[10px] text-gray-500 mt-0.5">100% Protected</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        
+        <!-- Description & Specifications Tabs -->
+        <<!-- Description & Specifications Tabs -->
+        <div class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-10 shadow-sm space-y-6">
+
+            <!-- Tab Headers -->
+            <div class="flex border-b border-gray-200 gap-6 text-sm font-bold">
+                <button @click="activeTab = 'description'" class="pb-3 border-b-2 transition"
+                    :class="activeTab === 'description' ? 'border-[var(--color-primary)] text-[var(--color-primary)]' : 'border-transparent text-gray-500 hover:text-gray-800'">
+                    Full Description
+                </button>
+                <button @click="activeTab = 'specs'" class="pb-3 border-b-2 transition"
+                    :class="activeTab === 'specs' ? 'border-[var(--color-primary)] text-[var(--color-primary)]' : 'border-transparent text-gray-500 hover:text-gray-800'">
+                    Technical Specifications
+                </button>
+                <button @click="activeTab = 'warranty'" class="pb-3 border-b-2 transition"
+                    :class="activeTab === 'warranty' ? 'border-[var(--color-primary)] text-[var(--color-primary)]' : 'border-transparent text-gray-500 hover:text-gray-800'">
+                    Warranty & Returns
+                </button>
+            </div>
+
+            <!-- Tab 1: Full Description -->
+            <div x-show="activeTab === 'description'"
+                class="space-y-4 text-xs sm:text-sm text-gray-600 leading-relaxed">
+                <p>
+                    The <strong>Dell Latitude 5400</strong> is an enterprise-grade 14-inch laptop engineered for high
+                    performance, reliability, and security. Certified and tested by <strong>Bishwas IT
+                        Solution</strong>'s expert technicians in Purnea, Bihar, this unit undergoes a rigorous 25-point
+                    hardware inspection.
+                </p>
+                <h4 class="font-bold text-gray-900 text-sm font-outfit">Highlights:</h4>
+                <ul class="list-disc pl-5 space-y-1.5">
+                    <li>Grade-A cosmetic condition with negligible signs of wear.</li>
+                    <li>Powered by Intel Core i5 8th Generation processor for seamless multitasking.</li>
+                    <li>Pre-installed with genuine Windows 11 Pro and essential utility software.</li>
+                    <li>Dual SSD & RAM expansion slots for future upgrades.</li>
+                </ul>
+            </div>
+
+            <!-- Tab 2: Specifications Table -->
+            <div x-show="activeTab === 'specs'" x-cloak class="space-y-3">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    <div class="flex justify-between p-3 bg-[var(--color-background)] rounded-xl"><span
+                            class="font-semibold text-gray-500">Processor</span><span
+                            class="font-bold text-gray-900">Intel Core i5-8365U @ 1.60GHz</span></div>
+                    <div class="flex justify-between p-3 bg-[var(--color-background)] rounded-xl"><span
+                            class="font-semibold text-gray-500">RAM</span><span class="font-bold text-gray-900">16GB
+                            DDR4 (Expandable to 32GB)</span></div>
+                    <div class="flex justify-between p-3 bg-[var(--color-background)] rounded-xl"><span
+                            class="font-semibold text-gray-500">Storage</span><span
+                            class="font-bold text-gray-900">512GB M.2 NVMe SSD</span></div>
+                    <div class="flex justify-between p-3 bg-[var(--color-background)] rounded-xl"><span
+                            class="font-semibold text-gray-500">Display</span><span class="font-bold text-gray-900">14"
+                            Full HD (1920 x 1080) Anti-Glare</span></div>
+                    <div class="flex justify-between p-3 bg-[var(--color-background)] rounded-xl"><span
+                            class="font-semibold text-gray-500">Graphics</span><span
+                            class="font-bold text-gray-900">Intel UHD Graphics 620</span></div>
+                    <div class="flex justify-between p-3 bg-[var(--color-background)] rounded-xl"><span
+                            class="font-semibold text-gray-500">Battery Life</span><span
+                            class="font-bold text-gray-900">3-4 Hours Tested Backup</span></div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Warranty & Returns -->
+            <div x-show="activeTab === 'warranty'" x-cloak class="space-y-4 text-xs text-gray-700">
+                <div class="bg-blue-50 border border-blue-200 p-4 rounded-2xl text-blue-900">
+                    <h4 class="font-bold text-sm mb-1 font-outfit">Bishwas Store Warranty</h4>
+                    <p>Includes 6 Months Store Warranty covering motherboard, RAM, SSD, and screen defects. 7-Day
+                        Hassle-Free Replacement Policy applies if any hardware issue is detected upon unboxing.</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Ratings & Reviews Section -->
+        <div id="reviews" class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-10 shadow-sm space-y-8">
+
+            <!-- Section Header -->
+            <div>
+                <span class="text-[var(--color-primary)] text-xs font-bold uppercase tracking-wider font-poppins">Customer
+                    Feedback</span>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900 font-outfit mt-1">Ratings & Reviews</h2>
+            </div>
+
+            <!-- Overview Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center pb-8 border-b border-gray-100">
+
+                <!-- Average Rating Card -->
+                <div class="md:col-span-4 text-center space-y-2 md:border-r md:border-gray-100 md:pr-8">
+                    <div class="text-5xl font-black text-gray-900 font-outfit">4.9</div>
+                    <div class="flex items-center justify-center gap-1 text-amber-500">
+                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                    </div>
+                    <p class="text-xs text-gray-500 font-semibold">Based on 95 verified reviews</p>
+                </div>
+
+                <!-- Rating Progress Bars -->
+                <div class="md:col-span-5 space-y-2.5">
+                    <!-- 5 Star -->
+                    <div class="flex items-center gap-3 text-xs">
+                        <span class="w-12 text-gray-500 font-bold">5 Stars</span>
+                        <div class="flex-1 h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-amber-500 rounded-full" style="width: 88%"></div>
+                        </div>
+                        <span class="w-8 text-right text-gray-900 font-bold">88%</span>
+                    </div>
+                    <!-- 4 Star -->
+                    <div class="flex items-center gap-3 text-xs">
+                        <span class="w-12 text-gray-500 font-bold">4 Stars</span>
+                        <div class="flex-1 h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-amber-500 rounded-full" style="width: 9%"></div>
+                        </div>
+                        <span class="w-8 text-right text-gray-900 font-bold">9%</span>
+                    </div>
+                    <!-- 3 Star -->
+                    <div class="flex items-center gap-3 text-xs">
+                        <span class="w-12 text-gray-500 font-bold">3 Stars</span>
+                        <div class="flex-1 h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-amber-500 rounded-full" style="width: 2%"></div>
+                        </div>
+                        <span class="w-8 text-right text-gray-900 font-bold">2%</span>
+                    </div>
+                    <!-- 2 Star -->
+                    <div class="flex items-center gap-3 text-xs">
+                        <span class="w-12 text-gray-500 font-bold">2 Stars</span>
+                        <div class="flex-1 h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-amber-500 rounded-full" style="width: 1%"></div>
+                        </div>
+                        <span class="w-8 text-right text-gray-900 font-bold">1%</span>
+                    </div>
+                    <!-- 1 Star -->
+                    <div class="flex items-center gap-3 text-xs">
+                        <span class="w-12 text-gray-500 font-bold">1 Star</span>
+                        <div class="flex-1 h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-amber-500 rounded-full" style="width: 0%"></div>
+                        </div>
+                        <span class="w-8 text-right text-gray-900 font-bold">0%</span>
+                    </div>
+                </div>
+
+                <!-- Write Review CTA -->
+                <div
+                    class="md:col-span-3 flex flex-col items-center justify-center md:pl-8 md:border-l md:border-gray-100/60">
+                    <p class="text-xs text-gray-500 text-center mb-3">Share your thoughts with other customers</p>
+                    <button
+                        class="w-full py-3 px-4 rounded-xl border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-blue-50 font-bold text-xs text-center transition flex items-center justify-center gap-2">
+                        <i data-lucide="edit-3" class="w-4 h-4"></i> Write a Review
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Review Cards List -->
+            <div class="space-y-6">
+
+                <!-- Review 1 -->
+                <div class="bg-[var(--color-background)] p-5 sm:p-6 rounded-2xl border border-gray-200/80 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-9 h-9 rounded-full bg-blue-100 text-[var(--color-primary)] font-bold text-xs flex items-center justify-center">
+                                AK</div>
+                            <div>
+                                <div class="text-xs font-bold text-gray-900 flex items-center gap-1.5 font-outfit">
+                                    <span>Amit Kumar</span>
+                                    <span
+                                        class="inline-flex items-center gap-0.5 text-[9px] text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded-full font-bold">
+                                        <i data-lucide="shield-check" class="w-2.5 h-2.5"></i> Verified Buyer
+                                    </span>
+                                </div>
+                                <span class="text-[10px] text-gray-400">Reviewed 3 days ago</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-0.5 text-amber-500">
+                            <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                            <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                            <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                            <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                            <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                        </div>
+                    </div>
+
+                    <h4 class="text-xs sm:text-sm font-bold text-gray-900 font-outfit">Excellent performance and value!
+                    </h4>
+                    <p class="text-xs text-gray-600 leading-relaxed">
+                        I bought this Dell Latitude 5400 for my coding projects and daily use. The boot time is under 10
+                        seconds and battery life easily lasts around 4 hours. Cosmetic condition is Grade-A with almost
+                        no visible signs of wear. Special thanks to Bishwas IT Solution team for fast delivery in
+                        Purnea.
+                    </p>
+                </div>
+
+                <!-- Review 2 -->
+                <div class="bg-[var(--color-background)] p-5 sm:p-6 rounded-2xl border border-gray-200/80 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center">
+                                RS</div>
+                            <div>
+                                <div class="text-xs font-bold text-gray-900 flex items-center gap-1.5 font-outfit">
+                                    <span>Rajesh Singh</span>
+                                    <span
+                                        class="inline-flex items-center gap-0.5 text-[9px] text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded-full font-bold">
+                                        <i data-lucide="shield-check" class="w-2.5 h-2.5"></i> Verified Buyer
+                                    </span>
+                                </div>
+                                <span class="text-[10px] text-gray-400">Reviewed 2 weeks ago</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-0.5 text-amber-500">
+                            <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                            <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                            <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                            <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                            <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                        </div>
+                    </div>
+
+                    <h4 class="text-xs sm:text-sm font-bold text-gray-900 font-outfit">Like brand new condition!</h4>
+                    <p class="text-xs text-gray-600 leading-relaxed">
+                        Very satisfied with the cosmetic condition of the refurbished laptop. Hard to find any
+                        scratches. All ports, webcam, and keyboard are working perfectly. Great warranty support too.
+                        Will buy again!
+                    </p>
+                </div>
+
+                <!-- Review 3 -->
+                <div class="bg-[var(--color-background)] p-5 sm:p-6 rounded-2xl border border-gray-200/80 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-9 h-9 rounded-full bg-purple-100 text-purple-700 font-bold text-xs flex items-center justify-center">
+                                MF</div>
+                            <div>
+                                <div class="text-xs font-bold text-gray-900 flex items-center gap-1.5 font-outfit">
+                                    <span>Md. Farhan</span>
+                                    <span
+                                        class="inline-flex items-center gap-0.5 text-[9px] text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded-full font-bold">
+                                        <i data-lucide="shield-check" class="w-2.5 h-2.5"></i> Verified Buyer
+                                    </span>
+                                </div>
+                                <span class="text-[10px] text-gray-400">Reviewed 1 month ago</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-0.5 text-amber-500">
+                            <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                            <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                            <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                            <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                            <i data-lucide="star" class="w-3.5 h-3.5 text-gray-300"></i>
+                        </div>
+                    </div>
+
+                    <h4 class="text-xs sm:text-sm font-bold text-gray-900 font-outfit">Great budget laptop for office
+                        work</h4>
+                    <p class="text-xs text-gray-600 leading-relaxed">
+                        Very good performance for office tasks and web browsing. The display is bright and anti-glare
+                        works well. Minor wear on the trackpad but negligible at this price range. Recommended for
+                        students and office workers!
+                    </p>
+                </div>
+
+                <!-- Show All Reviews Button -->
+                <div class="pt-4 text-center">
+                    <button
+                        class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border border-gray-300 bg-white text-gray-800 font-bold text-xs hover:bg-[var(--color-primary)] hover:text-white hover:border-[var(--color-primary)] transition shadow-sm">
+                        Show All 95 Reviews <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Results — Bishwas IT Solution{% endblock %}
+
+{% block content %}
+<div class="py-10 bg-[var(--color-background)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        
+        <!-- Search Query Header Box -->
+        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-gray-200 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <span class="text-xs text-[var(--color-primary)] font-bold uppercase tracking-wider">Search Results For</span>
+                    <h1 class="text-2xl font-extrabold text-gray-900 font-outfit mt-0.5">"Dell Laptop Charger & Accessories"</h1>
+                    <p class="text-xs text-gray-500 mt-1">Found <span class="font-bold text-gray-900">8 matching products</span> and services</p>
+                </div>
+
+                <!-- Active Filter Tags -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="bg-blue-50 text-[var(--color-primary)] text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5 border border-blue-200">
+                        Category: Laptop Accessories <i data-lucide="x" class="w-3 h-3 cursor-pointer"></i>
+                    </span>
+                    <span class="bg-blue-50 text-[var(--color-primary)] text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5 border border-blue-200">
+                        Brand: Dell <i data-lucide="x" class="w-3 h-3 cursor-pointer"></i>
+                    </span>
+                </div>
+            </div>
+
+            <!-- HTMX Search Input Field -->
+            <div class="relative max-w-2xl">
+                <input 
+                    type="text" 
+                    value="Dell Laptop Charger & Accessories"
+                    placeholder="Search catalog by keyword or SKU..."
+                    class="w-full pl-11 pr-28 py-3 bg-[var(--color-background)] border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[var(--color-primary)] focus:bg-white transition"
+                >
+                <i data-lucide="search" class="w-5 h-5 text-gray-400 absolute left-3.5 top-3.5"></i>
+                <button class="absolute right-2 top-1.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white px-4 py-2 rounded-lg font-bold text-xs transition">
+                    Search
+                </button>
+            </div>
+        </div>
+
+        <!-- Search Results Product Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% include 'partials/product_card.html' with title="Dell Original 65W Type-C Laptop Adapter Charger" price="1,499" old_price="2,100" discount_percent="28" is_sale=True stock_status="in_stock" image_icon="zap" sku="BIT-ACC-CHG65" category_name="Laptop Accessories" brand="Dell" rating="4.9" reviews_count="41" %}
+            
+            {% include 'partials/product_card.html' with title="Dell Latitude 5400 i5 8th Gen Refurbished Laptop" price="22,999" old_price="34,999" discount_percent="34" is_sale=True stock_status="in_stock" image_icon="laptop" sku="BIT-LAP-5400" category_name="Second-hand Laptop" brand="Dell" rating="4.9" reviews_count="48" %}
+
+            {% include 'partials/product_card.html' with title="Dell Latitude Replacement Keyboard (Non-Backlit)" price="850" old_price="1,200" discount_percent="29" is_sale=True stock_status="low_stock" stock_qty="3" image_icon="keyboard" sku="BIT-ACC-KBD" category_name="Laptop Accessories" brand="Dell" rating="4.6" reviews_count="12" %}
+
+            {% include 'partials/product_card.html' with title="Dell 3-Cell 42Wh Original Replacement Battery" price="2,299" old_price="3,100" discount_percent="25" is_sale=True stock_status="in_stock" image_icon="battery-charging" sku="BIT-ACC-BAT" category_name="Laptop Accessories" brand="Dell" rating="4.8" reviews_count="24" %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

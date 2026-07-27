@@ -1,0 +1,269 @@
+{% extends 'admin_base.html' %}
+
+{% block title %}Products Catalog — Bishwas Admin Panel{% endblock %}
+{% block header_title %}Products & Catalog Management{% endblock %}
+
+{% block content %}
+<div class="space-y-6" x-data="{ showProductModal: false }">
+    
+    <!-- Header Bar & Add Product Trigger -->
+    <div class="bg-white p-6 rounded-3xl border border-gray-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+            <h2 class="text-base font-bold text-gray-900 font-outfit">Catalog Inventory (50 Products)</h2>
+            <p class="text-xs text-gray-500">Manage laptops, accessories, printer toners & CCTV products</p>
+        </div>
+
+        <button @click="showProductModal = true" class="bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-md transition flex items-center gap-2">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add New Product
+        </button>
+    </div>
+
+    <!-- Filters & Search Bar (Reference Image Style) -->
+    <div class="bg-white p-4 rounded-3xl border border-gray-200 shadow-sm flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4" x-data="{ currentFilter: 'all' }">
+        <!-- Status Pill Filters -->
+        <div class="flex flex-wrap gap-2">
+            <button @click="currentFilter = 'all'" 
+                    class="px-4 py-2 text-xs font-bold rounded-xl transition duration-200"
+                    :class="currentFilter === 'all' ? 'bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'">
+                All Products (50)
+            </button>
+            <button @click="currentFilter = 'featured'" 
+                    class="px-4 py-2 text-xs font-bold rounded-xl transition duration-200"
+                    :class="currentFilter === 'featured' ? 'bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'">
+                Featured (12)
+            </button>
+            <button @click="currentFilter = 'bestseller'" 
+                    class="px-4 py-2 text-xs font-bold rounded-xl transition duration-200"
+                    :class="currentFilter === 'bestseller' ? 'bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'">
+                Best Seller (8)
+            </button>
+            <button @click="currentFilter = 'newarrival'" 
+                    class="px-4 py-2 text-xs font-bold rounded-xl transition duration-200"
+                    :class="currentFilter === 'newarrival' ? 'bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'">
+                New Arrival (15)
+            </button>
+            <button @click="currentFilter = 'topsellers'" 
+                    class="px-4 py-2 text-xs font-bold rounded-xl transition duration-200"
+                    :class="currentFilter === 'topsellers' ? 'bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'">
+                Top Selling (6)
+            </button>
+            <button @click="currentFilter = 'slowmoving'" 
+                    class="px-4 py-2 text-xs font-bold rounded-xl transition duration-200"
+                    :class="currentFilter === 'slowmoving' ? 'bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'">
+                Slow Moving (4)
+            </button>
+            <button @click="currentFilter = 'unsold'" 
+                    class="px-4 py-2 text-xs font-bold rounded-xl transition duration-200"
+                    :class="currentFilter === 'unsold' ? 'bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'">
+                Non-Selling (5)
+            </button>
+        </div>
+        
+    </div>
+
+    <!-- Product Table -->
+    <div class="bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-gray-50 text-gray-500 font-bold uppercase tracking-wider border-b border-gray-200">
+                    <tr>
+                        <th class="p-4">Product Info & SKU</th>
+                        <th class="p-4">Category & Brand</th>
+                        <th class="p-4">Price & Discount</th>
+                        <th class="p-4">Stock Levels</th>
+                        <th class="p-4">Flags</th>
+                        <th class="p-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100 text-gray-700">
+                    
+                    <tr>
+                        <td class="p-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-[var(--color-background)] text-[var(--color-primary)] flex items-center justify-center font-bold shrink-0">
+                                    <i data-lucide="laptop" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <div class="font-bold text-gray-900">Dell Latitude 5400 i5 8th Gen</div>
+                                    <div class="text-[10px] text-gray-400">SKU: BIT-LAP-5400 • Barcode: 8901203001</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="p-4 font-semibold">
+                            <div class="text-gray-900">Second-hand Laptop</div>
+                            <div class="text-[10px] text-gray-400">Brand: Dell</div>
+                        </td>
+                        <td class="p-4">
+                            <div class="font-bold text-gray-900 font-outfit">₹22,999</div>
+                            <div class="text-[10px] text-gray-400 line-through">₹34,999 (Save 34%)</div>
+                        </td>
+                        <td class="p-4">
+                            <div class="font-bold text-emerald-600">8 Units Available</div>
+                            <div class="text-[10px] text-gray-400">Reserved: 2 • Total: 10</div>
+                        </td>
+                        <td class="p-4 flex flex-col gap-1 items-start whitespace-nowrap">
+                            <span class="bg-blue-50 text-[var(--color-primary)] text-[10px] font-bold px-2 py-0.5 rounded-full">Featured</span>
+                            <span class="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full">Best Seller</span>
+                        </td>
+                        <td class="p-4 text-right space-x-2">
+                            <button @click="showProductModal = true" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 rounded-xl font-bold text-gray-700">Edit</button>
+                            <button class="px-3 py-1.5 bg-red-50 text-red-600 hover:bg-red-100 rounded-xl font-bold">Delete</button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="p-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-[var(--color-background)] text-amber-500 flex items-center justify-center font-bold shrink-0">
+                                    <i data-lucide="camera" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <div class="font-bold text-gray-900">CP Plus 4 Camera HD CCTV Kit</div>
+                                    <div class="text-[10px] text-gray-400">SKU: BIT-CCTV-004 • Barcode: 8901203002</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="p-4 font-semibold">
+                            <div class="text-gray-900">CCTV Security</div>
+                            <div class="text-[10px] text-gray-400">Brand: CP Plus</div>
+                        </td>
+                        <td class="p-4">
+                            <div class="font-bold text-gray-900 font-outfit">₹11,499</div>
+                            <div class="text-[10px] text-gray-400 line-through">₹14,999 (Save 23%)</div>
+                        </td>
+                        <td class="p-4">
+                            <div class="font-bold text-amber-600">4 Units (Low Stock)</div>
+                            <div class="text-[10px] text-gray-400">Reserved: 1 • Total: 5</div>
+                        </td>
+                        <td class="p-4 space-x-1">
+                            <span class="bg-amber-50 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full">Trending</span>
+                        </td>
+                        <td class="p-4 text-right whitespace-nowrap space-x-2">
+                            <button @click="showProductModal = true" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 rounded-xl font-bold text-gray-700">Edit</button>
+                            <button class="px-3 py-1.5 bg-red-50 text-red-600 hover:bg-red-100 rounded-xl font-bold">Delete</button>
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal: Add / Edit Product Form Preview -->
+    <div x-show="showProductModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-3xl rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-gray-100 pb-3">
+                <h3 class="font-bold text-gray-900 text-base font-outfit">Add / Edit Product Details</h3>
+                <button @click="showProductModal = false" class="text-gray-400 hover:text-gray-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            
+            <form @submit.prevent="showProductModal = false" class="space-y-4 text-xs">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">Product Title *</label>
+                        <input type="text" required placeholder="e.g. Dell Latitude 5400 Laptop" class="w-full p-3 bg-[var(--color-background)] border rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">SKU Number *</label>
+                        <input type="text" required placeholder="BIT-LAP-5400" class="w-full p-3 bg-[var(--color-background)] border rounded-xl">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4">
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">Category *</label>
+                        <select class="w-full p-3 bg-[var(--color-background)] border rounded-xl font-semibold">
+                            <option>Laptop Accessories</option>
+                            <option>Printer Accessories</option>
+                            <option>CCTV Products</option>
+                            <option>Second-hand Laptop</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">Brand Name *</label>
+                        <input type="text" placeholder="Dell / HP / CP Plus" class="w-full p-3 bg-[var(--color-background)] border rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">Barcode (Future-ready)</label>
+                        <input type="text" placeholder="8901203001" class="w-full p-3 bg-[var(--color-background)] border rounded-xl">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4">
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">Selling Price (₹) *</label>
+                        <input type="number" required placeholder="22999" class="w-full p-3 bg-[var(--color-background)] border rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">MRP Original Price (₹)</label>
+                        <input type="number" placeholder="34999" class="w-full p-3 bg-[var(--color-background)] border rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">Stock Quantity *</label>
+                        <input type="number" required placeholder="10" class="w-full p-3 bg-[var(--color-background)] border rounded-xl">
+                    </div>
+                </div>
+
+                <!-- Specifications / Highlights Section -->
+                <div class="border-t border-gray-100 pt-3">
+                    <h4 class="font-extrabold text-gray-800 border-b border-gray-100 pb-2 mb-3 text-xs uppercase tracking-wider font-outfit">Product Highlights / Specifications</h4>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">Processor</label>
+                            <input type="text" placeholder="e.g. i5 8th Gen" class="w-full p-3 bg-[var(--color-background)] border rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">RAM</label>
+                            <input type="text" placeholder="e.g. 16GB" class="w-full p-3 bg-[var(--color-background)] border rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">Storage</label>
+                            <input type="text" placeholder="e.g. 512GB SSD" class="w-full p-3 bg-[var(--color-background)] border rounded-xl">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mt-4">
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">Graphics</label>
+                            <input type="text" placeholder="e.g. Intel HD 620" class="w-full p-3 bg-[var(--color-background)] border rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">Display</label>
+                            <input type="text" placeholder="e.g. 14&quot; FHD" class="w-full p-3 bg-[var(--color-background)] border rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">Battery Info</label>
+                            <input type="text" placeholder="e.g. 3-4 Hrs" class="w-full p-3 bg-[var(--color-background)] border rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">Warranty</label>
+                            <input type="text" placeholder="e.g. 6 Months" class="w-full p-3 bg-[var(--color-background)] border rounded-xl">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Full Description</label>
+                    <textarea rows="3" placeholder="Enter complete specifications and description..." class="w-full p-3 bg-[var(--color-background)] border rounded-xl"></textarea>
+                </div>
+
+                <div class="flex items-center gap-4 pt-2">
+                    <label class="flex items-center gap-2 font-bold text-gray-700">
+                        <input type="checkbox" checked class="rounded text-[var(--color-primary)]"> Featured Product
+                    </label>
+                    <label class="flex items-center gap-2 font-bold text-gray-700">
+                        <input type="checkbox" class="rounded text-[var(--color-primary)]"> New Arrivals
+                    </label>
+                    <label class="flex items-center gap-2 font-bold text-gray-700">
+                        <input type="checkbox" class="rounded text-[var(--color-primary)]"> Best Seller
+                    </label>
+                </div>
+
+                <button type="submit" class="w-full bg-[var(--color-primary)] text-white font-bold py-3.5 rounded-xl text-xs shadow-md">Save Product</button>
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
