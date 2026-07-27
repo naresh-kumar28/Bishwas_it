@@ -27,8 +27,8 @@ def services(request):
     return render(request, 'services.html')
 
 
-def product_detail(request):
-    return render(request, 'product_detail.html')
+# def product_detail(request):
+#     return render(request, 'product_detail.html')
 
 def categories(request):
     return render(request, 'categories.html')

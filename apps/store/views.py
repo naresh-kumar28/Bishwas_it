@@ -122,3 +122,28 @@ def shop(request):
         return render(request, 'partials/product_list_fragment.html', context)
 
     return render(request, 'shop.html', context)
+
+
+def product_detail(request, slug):
+    from django.shortcuts import get_object_or_404
+    product = get_object_or_404(Product, slug=slug, is_active=True)
+    related_products = Product.objects.filter(category=product.category, is_active=True).exclude(id=product.id)[:4]
+
+    highlights = [
+        {"label": "Processor", "value": product.processor_short, "icon": "cpu"},
+        {"label": "RAM", "value": product.ram_short, "icon": "memory-stick"},
+        {"label": "Storage", "value": product.storage_short, "icon": "hard-drive"},
+        {"label": "Graphics", "value": product.graphics_short, "icon": "component"},
+        {"label": "Display", "value": product.display_short, "icon": "monitor"},
+        {"label": "Battery", "value": product.battery_short, "icon": "battery"},
+        {"label": "Warranty", "value": product.warranty_short, "icon": "shield-check"},
+    ]
+
+    highlights = [item for item in highlights if item["value"]]
+    
+    context = {
+        'product': product,
+        'related_products': related_products,
+        'highlights': highlights,
+    }
+    return render(request, 'product_detail.html', context)

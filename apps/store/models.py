@@ -2,7 +2,6 @@ from decimal import Decimal
 from django.db import models
 from apps.categories.models import Category
 
-
 class Product(models.Model):
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name='products')
     title = models.CharField(max_length=255)
@@ -12,26 +11,51 @@ class Product(models.Model):
     brand = models.CharField(max_length=120)
     short_description = models.CharField(max_length=255, blank=True)
     description = models.TextField(blank=True)
+
     original_price = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True)
     selling_price = models.DecimalField(max_digits=12, decimal_places=2)
+
     is_sale = models.BooleanField(default=False)
     discount_percent = models.PositiveSmallIntegerField(blank=True, null=True)
+
     stock_qty = models.PositiveIntegerField(default=0)
+
     image = models.ImageField(upload_to='store_products/%Y-%m-%d', blank=True, null=True)
     # image_icon = models.CharField(max_length=50, blank=True)
+
+    # ==========================
+    # Technical Specifications
+    # ==========================
+
     processor = models.CharField(max_length=120, blank=True)
+    processor_short = models.CharField(max_length=80, blank=True, default="")
+
     ram = models.CharField(max_length=120, blank=True)
+    ram_short = models.CharField(max_length=80, blank=True, default="")
+
     storage = models.CharField(max_length=120, blank=True)
+    storage_short = models.CharField(max_length=80, blank=True, default="")
+
     graphics = models.CharField(max_length=120, blank=True)
+    graphics_short = models.CharField(max_length=80, blank=True, default="")
+
     display = models.CharField(max_length=120, blank=True)
+    display_short = models.CharField(max_length=80, blank=True, default="")
+
     battery = models.CharField(max_length=120, blank=True)
+    battery_short = models.CharField(max_length=80, blank=True, default="")
+
     warranty = models.CharField(max_length=120, blank=True)
+    warranty_short = models.CharField(max_length=80, blank=True, default="")
+
     rating = models.DecimalField(max_digits=3, decimal_places=2, default=0)
     reviews_count = models.PositiveIntegerField(default=0)
+
     is_active = models.BooleanField(default=True)
     is_featured = models.BooleanField(default=False)
     is_new_arrival = models.BooleanField(default=False)
     is_best_seller = models.BooleanField(default=False)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -43,17 +67,15 @@ class Product(models.Model):
         return self.title
 
     def save(self, *args, **kwargs):
-        # agar original price available hai aur positive hai,
-        # toh discount percent nikal lo aur sale flag set kar do
         if self.original_price and self.original_price > Decimal('0'):
             self.discount_percent = int(
                 round(
-                    (self.original_price - self.selling_price) / self.original_price * 100
+                    (self.original_price - self.selling_price)
+                    / self.original_price * 100
                 )
             )
             self.is_sale = self.discount_percent > 0
         else:
-            # original price nahi hai ya zero hai, iska matlab sale nahi hai
             self.discount_percent = None
             self.is_sale = False
 

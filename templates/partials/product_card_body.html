@@ -35,7 +35,7 @@
     </div>
 
     <!-- Product Thumbnail Container (aspect ratio 4:3, relative size) -->
-    <a href="{% url 'product_detail' %}" class="block relative w-full aspect-[4/3] bg-[var(--color-background)] rounded-xl overflow-hidden mb-2 group-hover:bg-blue-50/50 transition shrink-0">
+    <a href="{% url 'product_detail' card_slug|default:'dell-latitude-7490-refurbished' %}" class="block relative w-full aspect-[4/3] bg-[var(--color-background)] rounded-xl overflow-hidden mb-2 group-hover:bg-blue-50/50 transition shrink-0">
         <div class="absolute inset-0 flex items-center justify-center">
             {% if product.image %}
             <img src="{{ product.image.url }}" alt="{{ card_title }}" class="object-cover w-full h-full group-hover:scale-105 transition-all duration-300" />
@@ -57,7 +57,7 @@
         </div>
         
         <!-- Title (Fixed Space: 1 line exactly, height 20px) -->
-        <a href="{% url 'product_detail' %}" class="font-bold text-gray-900 text-sm hover:text-[var(--color-primary)] transition line-clamp-1 h-5 min-h-[1.25rem] mt-0.5 block leading-5">
+        <a href="{% url 'product_detail' card_slug|default:'dell-latitude-7490-refurbished' %}" class="font-bold text-gray-900 text-sm hover:text-[var(--color-primary)] transition line-clamp-1 h-5 min-h-[1.25rem] mt-0.5 block leading-5">
             {{ card_title|default:"High Performance Product Name" }}
         </a>
         
