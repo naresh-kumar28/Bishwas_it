@@ -178,15 +178,23 @@
                         </div>
                     </div>
 
-                    <!-- Sticky Buy Buttons -->
+                    <!-- Sticky Buy Buttons / Notify When Available (mobile) -->
+                    {% if product.stock_status != 'out_of_stock' %}
                     <div id="mobile-sticky-bar" class="grid grid-cols-2 sm:grid-cols-2 gap-3 sm:gap-4 fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-3 z-50 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] sm:sticky sm:bottom-0 sm:left-auto sm:right-auto sm:border-0 sm:p-0 sm:shadow-none sm:py-4 sm:z-40 transition-all duration-300 transform translate-y-0">
-                        <a href="{% url 'cart' %}" class="py-3.5 px-6 rounded-xl border-2 border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-blue-50 font-bold text-sm text-center transition flex items-center justify-center gap-2 max-sm:py-3 max-sm:text-xs">
+                        <a href="{% url 'add_cart' product.id %}" class="py-3.5 px-6 rounded-xl border-2 border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-blue-50 font-bold text-sm text-center transition flex items-center justify-center gap-2 max-sm:py-3 max-sm:text-xs">
                             <i data-lucide="shopping-cart" class="w-4 h-4"></i> Add to Cart
                         </a>
                         <a href="{% url 'checkout' %}" class="py-3.5 px-6 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white font-bold text-sm text-center transition shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 max-sm:py-3 max-sm:text-xs">
                             <i data-lucide="zap" class="w-4 h-4"></i> Buy Now
                         </a>
                     </div>
+                    {% else %}
+                    <div id="mobile-sticky-bar" class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-3 z-50 sm:sticky sm:bottom-0 sm:left-auto sm:right-auto sm:border-0 sm:p-0 sm:shadow-none sm:py-4 transition-all duration-300">
+                        <button type="button" class="w-full py-3.5 px-6 rounded-xl bg-gray-100 text-gray-600 font-bold text-sm text-center cursor-default flex items-center justify-center gap-2" disabled>
+                            <i data-lucide="bell" class="w-4 h-4"></i> Notify When Available
+                        </button>
+                    </div>
+                    {% endif %}
                 </div>
 
             </div>
@@ -282,6 +290,35 @@
             </div>
 
         </div>
+
+        <!-- Related Products Section -->
+        {% if related_products %}
+        <section id="related-products" class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-10 shadow-sm space-y-8">
+            
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6 pb-6 border-b border-gray-100">
+                <div>
+                    <span class="text-[var(--color-primary)] text-xs font-bold uppercase tracking-wider">From {{ product.category.name }}</span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900 font-outfit mt-1">Related Products</h2>
+                </div>
+            </div>
+
+            <!-- Related Products Grid -->
+            <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-thin sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 sm:overflow-visible sm:pb-0">
+                {% for related in related_products %}
+                <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
+                    {% include 'partials/product_card.html' with product=related %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="mt-8 text-center">
+                    <a href="{% url 'shop' %}?cat={{ product.category.slug }}" class="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl border border-gray-300 bg-white text-gray-800 font-bold text-xs hover:bg-[var(--color-primary)] hover:text-white hover:border-[var(--color-primary)] transition shadow-sm">
+                        View All Store Products <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+
+        </section>
+        {% endif %}
 
         <!-- Ratings & Reviews Section -->
         <div id="reviews" class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-10 shadow-sm space-y-8">
@@ -450,34 +487,7 @@
 
         </div>
 
-        <!-- Related Products Section -->
-        {% if related_products %}
-        <section id="related-products" class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-10 shadow-sm space-y-8">
-            
-            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6 pb-6 border-b border-gray-100">
-                <div>
-                    <span class="text-[var(--color-primary)] text-xs font-bold uppercase tracking-wider">From {{ product.category.name }}</span>
-                    <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900 font-outfit mt-1">Related Products</h2>
-                </div>
-            </div>
-
-            <!-- Related Products Grid -->
-            <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-thin sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 sm:overflow-visible sm:pb-0">
-                {% for related in related_products %}
-                <div class="min-w-[280px] w-[280px] sm:w-auto sm:min-w-0 snap-start">
-                    {% include 'partials/product_card.html' with product=related %}
-                </div>
-                {% endfor %}
-            </div>
-
-            <div class="mt-8 text-center">
-                    <a href="{% url 'shop' %}?cat={{ product.category.slug }}" class="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl border border-gray-300 bg-white text-gray-800 font-bold text-xs hover:bg-[var(--color-primary)] hover:text-white hover:border-[var(--color-primary)] transition shadow-sm">
-                        View All Store Products <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                    </a>
-                </div>
-
-        </section>
-        {% endif %}
+        
 
     </div>
 </div>

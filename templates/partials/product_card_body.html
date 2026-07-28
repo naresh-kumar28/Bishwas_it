@@ -87,7 +87,7 @@
         <div class="mt-auto pt-2 border-t border-gray-100">
             {% if card_stock_status != 'out_of_stock' %}
             <div class="grid grid-cols-2 gap-2">
-                <a href="{% url 'cart' %}" class="py-2.5 px-3 rounded-xl border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-blue-50 font-semibold text-xs text-center transition flex items-center justify-center gap-1.5">
+                <a href="{% if card_id %}{% url 'add_cart' card_id %}{% else %}{% url 'cart' %}{% endif %}" class="py-2.5 px-3 rounded-xl border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-blue-50 font-semibold text-xs text-center transition flex items-center justify-center gap-1.5">
                     <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i> Add
                 </a>
                 <a href="{% url 'checkout' %}" class="py-2.5 px-3 rounded-xl bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] font-semibold text-xs text-center transition shadow-sm flex items-center justify-center gap-1">

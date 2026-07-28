@@ -103,7 +103,7 @@
                     <a href="{% url 'cart' %}" class="relative flex flex-col items-center gap-1 text-gray-600 hover:text-[var(--color-primary)] transition">
                         <div class="relative">
                             <i data-lucide="shopping-cart" class="w-5 h-5 md:w-6 md:h-6 stroke-[1.5]"></i>
-                            <span class="absolute -top-1.5 -right-2 w-4 h-4 rounded-full bg-[var(--color-primary)] text-white text-[9px] font-bold flex items-center justify-center border-2 border-white">2</span>
+                            <span id="header-cart-badge" class="absolute -top-1.5 -right-2 w-4 h-4 rounded-full bg-[var(--color-primary)] text-white text-[9px] font-bold flex items-center justify-center border-2 border-white">{{ cart_count|default:0 }}</span>
                         </div>
                         <span class="text-[10px] md:text-xs font-medium">Cart</span>
                     </a>

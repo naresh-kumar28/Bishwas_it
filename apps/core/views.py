@@ -76,8 +76,7 @@ def search(request):
         )[:5]
     return render(request, 'partials/search_preview_fragment.html', {'products': products, 'query': q})
 
-def cart(request):
-    return render(request, 'cart.html')
+
 
 def checkout(request):
     return render(request, 'checkout.html')

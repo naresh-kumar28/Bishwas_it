@@ -7,10 +7,9 @@ urlpatterns = [
     path('about/', views.about, name='about'),
     path('services/', views.services, name='services'),
     
-    # path('product-detail/', views.product_detail, name='product_detail'),
     path('categories/', views.categories, name='categories'),
     path('search/', views.search, name='search'),
-    path('cart/', views.cart, name='cart'),
+    
     path('checkout/', views.checkout, name='checkout'),
     path('order-success/', views.order_success, name='order_success'),
     
