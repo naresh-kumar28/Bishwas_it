@@ -96,10 +96,25 @@
                     <span>Subtotal ({{ quantity }} Items)</span>
                     <span class="font-bold text-gray-900">₹{{ total|floatformat:2 }}</span>
                 </div>
+
                 <div class="flex justify-between text-gray-600">
+                    <span>Tax (18% GST)</span>
+                    <span class="font-bold text-gray-900">+₹{{tax |floatformat:2}}</span>
+                </div>
+
+                <div class="flex justify-between items-center text-[var(--color-success)] font-bold">
+                    <span class="flex items-center gap-1.5">
+                        <i data-lucide="tag" class="w-3.5 h-3.5 stroke-[2] fill-emerald-50"></i>
+                        WELCOME 500
+                    </span>
+                    <span>-₹500.00</span>
+                </div>
+
+                {% comment %} <div class="flex justify-between text-gray-600">
                     <span>Discount Savings</span>
                     <span class="font-bold text-emerald-600">-₹0.00</span>
-                </div>
+                </div> {% endcomment %}
+                
                 <div class="flex justify-between text-gray-600">
                     <span>Shipping & Packaging</span>
                     <span class="font-bold text-emerald-600">FREE</span>
