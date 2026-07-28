@@ -3,6 +3,7 @@ from . import views
 
 urlpatterns = [
     path('', views.cart, name='cart'),
+    path('buy-now/<int:product_id>/', views.buy_now, name='buy_now'),
     path('add_cart/<int:product_id>/', views.add_cart, name='add_cart'),
     path('add_cart_ajax/<int:product_id>/', views.add_cart_ajax, name='add_cart_ajax'),
     path('remove_cart/<int:product_id>/', views.remove_cart, name='remove_cart'),

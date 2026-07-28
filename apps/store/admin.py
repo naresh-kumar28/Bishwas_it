@@ -1,10 +1,15 @@
 from django.contrib import admin
+from .models import Product, ProductGalleryImage
 
-from .models import Product
+
+class ProductGalleryImageInline(admin.TabularInline):
+    model = ProductGalleryImage
+    extra = 3
 
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
+    inlines = [ProductGalleryImageInline]
     list_display = (
         'title',
         'sku',
@@ -58,7 +63,7 @@ class ProductAdmin(admin.ModelAdmin):
             )
         }),
 
-        ('Pricing', {
+        ('Pricing & Stock', {
             'fields': (
                 'original_price',
                 'selling_price',
@@ -79,7 +84,7 @@ class ProductAdmin(admin.ModelAdmin):
             'description': 'Left: Full specification • Right: Highlight value shown on the product page.',
         }),
 
-        ('Product Status', {
+        ('Flags', {
             'fields': (
                 'is_active',
                 'is_featured',

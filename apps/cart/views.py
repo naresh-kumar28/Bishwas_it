@@ -3,6 +3,7 @@ import json
 from django.conf import settings
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from apps.store.models import Product
@@ -76,7 +77,105 @@ def _get_cart_context(request):
         'shipping_cost': shipping_cost,
         'free_shipping_threshold': free_shipping_threshold,
         'grand_total': grand_total,
+        'is_buy_now': False,
     }
+
+
+def _get_buy_now_context(request):
+    buy_now_data = request.session.get('buy_now_item')
+    if not buy_now_data:
+        return None
+
+    product = Product.objects.filter(id=buy_now_data.get('product_id'), is_active=True).first()
+    if not product:
+        return None
+
+    try:
+        quantity = int(buy_now_data.get('quantity', 1))
+        if quantity < 1:
+            quantity = 1
+    except ValueError:
+        quantity = 1
+
+    unit_price = product.selling_price
+    total = unit_price * quantity
+    tax = (Decimal('0.18') * total)
+
+    # Mock item object so template renders item.product, item.quantity, item.total_price seamlessly
+    class MockCartItem:
+        def __init__(self, product, quantity, unit_price):
+            self.product = product
+            self.quantity = quantity
+            self.unit_price = unit_price
+            self.total_price = unit_price * quantity
+
+    mock_item = MockCartItem(product, quantity, unit_price)
+
+    # Coupon logic
+    coupon_code = ''
+    coupon_discount = Decimal('0.00')
+    coupon_error = ''
+    coupon_obj = None
+
+    session_code = request.session.get('coupon_code', '')
+    if session_code:
+        from apps.coupons.models import Coupon
+        try:
+            coupon_obj = Coupon.objects.get(code=session_code)
+            is_valid, error_msg = coupon_obj.is_valid(total)
+            if is_valid:
+                coupon_code = coupon_obj.code
+                coupon_discount = coupon_obj.calculate_discount(total)
+            else:
+                coupon_error = error_msg
+                del request.session['coupon_code']
+                request.session.modified = True
+        except Coupon.DoesNotExist:
+            del request.session['coupon_code']
+            request.session.modified = True
+
+    # Shipping logic
+    shipping_config = ShippingConfig.get_config()
+    shipping_cost = shipping_config.get_shipping_cost(total)
+    free_shipping_threshold = shipping_config.free_shipping_threshold
+
+    grand_total = total + tax - coupon_discount + shipping_cost
+
+    return {
+        'total': total,
+        'quantity': quantity,
+        'cart_items': [mock_item],
+        'tax': tax,
+        'coupon_code': coupon_code,
+        'coupon_discount': coupon_discount,
+        'coupon_error': coupon_error,
+        'coupon_obj': coupon_obj,
+        'shipping_cost': shipping_cost,
+        'free_shipping_threshold': free_shipping_threshold,
+        'grand_total': grand_total,
+        'is_buy_now': True,
+        'buy_now_product_id': product.id,
+        'buy_now_quantity': quantity,
+    }
+
+
+def buy_now(request, product_id):
+    product = get_object_or_404(Product, id=product_id, is_active=True)
+    try:
+        quantity = int(request.GET.get('quantity', 1))
+        if quantity < 1:
+            quantity = 1
+    except ValueError:
+        quantity = 1
+
+    # Store isolated buy_now_item in session
+    request.session['buy_now_item'] = {
+        'product_id': product.id,
+        'quantity': quantity,
+    }
+    request.session.modified = True
+
+    return redirect(f"{reverse('checkout')}?buy_now=1")
 
 
 def add_cart(request, product_id):
@@ -184,9 +283,16 @@ def add_cart_ajax(request, product_id):
 
 
 def checkout(request):
-    cart_context = _get_cart_context(request)
-    if not cart_context['cart_items']:
-        return redirect('cart')
+    is_buy_now = request.GET.get('buy_now') == '1' or 'buy_now_item' in request.session
+    if is_buy_now:
+        cart_context = _get_buy_now_context(request)
+        if not cart_context:
+            request.session.pop('buy_now_item', None)
+            return redirect('cart')
+    else:
+        cart_context = _get_cart_context(request)
+        if not cart_context['cart_items']:
+            return redirect('cart')
 
     session_key = _cart_id(request)
 
@@ -302,11 +408,17 @@ def delete_address(request, address_id):
 
 @require_POST
 def place_order(request):
-    cart_context = _get_cart_context(request)
-    cart_items = cart_context['cart_items']
-    if not cart_items:
-        return JsonResponse({'status': 'error', 'message': 'Your cart is empty!'}, status=400)
+    is_buy_now = request.POST.get('is_buy_now') == '1' or 'buy_now_item' in request.session
 
+    if is_buy_now:
+        cart_context = _get_buy_now_context(request)
+    else:
+        cart_context = _get_cart_context(request)
+
+    if not cart_context or not cart_context.get('cart_items'):
+        return JsonResponse({'status': 'error', 'message': 'No products found to checkout!'}, status=400)
+
+    cart_items = cart_context['cart_items']
     address_id = request.POST.get('address_id')
     payment_method = request.POST.get('payment_method', 'cod')
 
@@ -322,14 +434,12 @@ def place_order(request):
             address = UserAddress.objects.filter(id=address_id, session_key=session_key).first()
 
     if not address:
-        # Fallback to default or first address
         if user:
             address = UserAddress.objects.filter(user=user).first()
         else:
             address = UserAddress.objects.filter(session_key=session_key).first()
 
     if not address:
-        # Create address from POST inline inputs if any
         full_name = request.POST.get('full_name', '').strip()
         phone = request.POST.get('phone', '').strip()
         address_line1 = request.POST.get('address_line1', '').strip()
@@ -388,6 +498,10 @@ def place_order(request):
             total_price=unit_price * item.quantity,
         )
 
+    # Store flag in session to prevent cart deletion on payment verification if buy_now
+    if is_buy_now:
+        request.session['order_is_buy_now_' + order_number] = True
+
     if payment_method == 'razorpay':
         key_id = getattr(settings, 'RAZORPAY_KEY_ID', '')
         key_secret = getattr(settings, 'RAZORPAY_KEY_SECRET', '')
@@ -421,15 +535,18 @@ def place_order(request):
                 'prefill_contact': order.phone,
             })
         else:
-            # Fallback if keys missing in dev
             order.payment_status = 'pending'
             order.save()
 
-    # Clear cart & coupon for COD or fallback
-    CartItem.objects.filter(cart__session_key=session_key).delete()
-    if 'coupon_code' in request.session:
-        del request.session['coupon_code']
+    # Clear buy_now_item session or clear Cart if normal checkout
+    if is_buy_now:
+        request.session.pop('buy_now_item', None)
         request.session.modified = True
+    else:
+        CartItem.objects.filter(cart__session_key=session_key).delete()
+        if 'coupon_code' in request.session:
+            del request.session['coupon_code']
+            request.session.modified = True
 
     return JsonResponse({
         'status': 'success',
@@ -478,12 +595,17 @@ def verify_payment(request):
         order.razorpay_signature = razorpay_signature
         order.save()
 
-        # Clear cart & coupon
-        session_key = _cart_id(request)
-        CartItem.objects.filter(cart__session_key=session_key).delete()
-        if 'coupon_code' in request.session:
-            del request.session['coupon_code']
+        is_buy_now = request.session.pop('order_is_buy_now_' + order_number, False)
+        if is_buy_now:
+            request.session.pop('buy_now_item', None)
             request.session.modified = True
+        else:
+            # Clear cart & coupon for normal checkout
+            session_key = _cart_id(request)
+            CartItem.objects.filter(cart__session_key=session_key).delete()
+            if 'coupon_code' in request.session:
+                del request.session['coupon_code']
+                request.session.modified = True
 
         return JsonResponse({
             'status': 'success',

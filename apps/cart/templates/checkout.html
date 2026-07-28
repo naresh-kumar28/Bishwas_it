@@ -435,6 +435,7 @@
                 const formData = new FormData();
                 formData.append("address_id", this.selectedAddress);
                 formData.append("payment_method", this.paymentMethod);
+                formData.append("is_buy_now", "{% if is_buy_now %}1{% else %}0{% endif %}");
 
                 fetch("{% url 'place_order' %}", {
                     method: "POST",

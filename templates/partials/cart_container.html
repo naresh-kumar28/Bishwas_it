@@ -210,3 +210,9 @@
     </a>
 </div>
 {% endif %}
+
+<!-- Out of Band (OOB) HTMX Live Update for Header Cart Badge -->
+<span id="header-cart-badge" hx-swap-oob="true" class="absolute -top-1.5 -right-2 w-4 h-4 rounded-full bg-[var(--color-primary)] text-white text-[9px] font-bold flex items-center justify-center border-2 border-white">
+    {{ quantity|default:0 }}
+</span>
+

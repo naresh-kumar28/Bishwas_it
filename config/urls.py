@@ -27,6 +27,7 @@ urlpatterns = [
     path('', include('apps.core.urls')),
     path('account/', include('apps.accounts.urls')),
     path('store/', include('apps.store.urls')),
+    path('services/', include('apps.services.urls')),
     path('cart/', include('apps.cart.urls')),
     path('coupons/', include('apps.coupons.urls')),
     path('admin-panel/', include('apps.admin.urls')),

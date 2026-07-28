@@ -120,3 +120,18 @@ class RecentlyViewedProduct(models.Model):
     def __str__(self):
         return f"{self.user} → {self.product.title}"
 
+
+class ProductGalleryImage(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='gallery_images')
+    image = models.ImageField(upload_to='store_products/gallery/%Y-%m-%d')
+    alt_text = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['id']
+        verbose_name_plural = 'Product Gallery Images'
+
+    def __str__(self):
+        return f"{self.product.title} - Gallery #{self.id}"
+
+
