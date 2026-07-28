@@ -1,7 +1,7 @@
 from decimal import Decimal
 from django.shortcuts import get_object_or_404, redirect, render
 from apps.store.models import Product
-from .models import Cart, CartItem
+from .models import Cart, CartItem, ShippingConfig
 
 
 def _cart_id(request):
@@ -48,9 +48,16 @@ def _get_cart_context(request):
                 del request.session['coupon_code']
                 request.session.modified = True
 
-        grand_total = total + tax - coupon_discount
+        # --- Shipping logic ---
+        shipping_config = ShippingConfig.get_config()
+        shipping_cost = shipping_config.get_shipping_cost(total)
+        free_shipping_threshold = shipping_config.free_shipping_threshold
+
+        grand_total = total + tax - coupon_discount + shipping_cost
     except Cart.DoesNotExist:
         tax = Decimal('0.00')
+        shipping_cost = Decimal('0.00')
+        free_shipping_threshold = Decimal('0.00')
         grand_total = Decimal('0.00')
 
     return {
@@ -62,6 +69,8 @@ def _get_cart_context(request):
         'coupon_discount': coupon_discount,
         'coupon_error': coupon_error,
         'coupon_obj': coupon_obj,
+        'shipping_cost': shipping_cost,
+        'free_shipping_threshold': free_shipping_threshold,
         'grand_total': grand_total,
     }
 

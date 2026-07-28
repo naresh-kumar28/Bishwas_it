@@ -151,8 +151,18 @@
 
                 <div class="flex justify-between text-gray-600">
                     <span>Shipping & Packaging</span>
+                    {% if shipping_cost > 0 %}
+                    <span class="font-bold text-gray-900">+₹{{ shipping_cost|floatformat:2 }}</span>
+                    {% else %}
                     <span class="font-bold text-emerald-600">FREE</span>
+                    {% endif %}
                 </div>
+
+                {% if shipping_cost > 0 and free_shipping_threshold > 0 %}
+                <div class="text-[10px] text-gray-400 -mt-1.5">
+                    Free shipping on orders above ₹{{ free_shipping_threshold|floatformat:0 }}
+                </div>
+                {% endif %}
                 
                 <div class="border-t border-gray-100 pt-3 flex justify-between items-baseline">
                     <span class="font-bold text-gray-900 text-sm font-outfit">Total Payable</span>

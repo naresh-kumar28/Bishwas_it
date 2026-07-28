@@ -88,3 +88,54 @@ class CartItem(models.Model):
     def __str__(self):
         return f"{self.quantity} × {self.product.title} in Cart #{self.cart.pk}"
 
+
+# ShippingConfig ek singleton model hai jo shipping charges aur free shipping threshold manage karta hai.
+# Admin panel se easily configure kiya ja sakta hai.
+class ShippingConfig(models.Model):
+    flat_rate = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal('0.00'),
+        help_text='Flat shipping charge (₹). Set 0 for free shipping by default.',
+    )
+    free_shipping_threshold = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal('0.00'),
+        help_text='Orders above this subtotal get free shipping. Set 0 to disable threshold-based free shipping.',
+    )
+    is_active = models.BooleanField(
+        default=True,
+        help_text='If disabled, shipping is always FREE.',
+    )
+
+    class Meta:
+        verbose_name = 'Shipping Configuration'
+        verbose_name_plural = 'Shipping Configuration'
+
+    def __str__(self):
+        return f"Shipping: ₹{self.flat_rate} (Free above ₹{self.free_shipping_threshold})"
+
+    def save(self, *args, **kwargs):
+        # Singleton pattern — only one config row allowed.
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        pass  # Prevent deletion
+
+    @classmethod
+    def get_config(cls):
+        """Return the singleton config, creating a default if none exists."""
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+    def get_shipping_cost(self, subtotal):
+        """Calculate shipping cost based on subtotal."""
+        if not self.is_active:
+            return Decimal('0.00')
+        if self.free_shipping_threshold > 0 and subtotal >= self.free_shipping_threshold:
+            return Decimal('0.00')
+        return self.flat_rate
+
+
