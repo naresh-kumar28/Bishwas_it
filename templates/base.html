@@ -79,7 +79,9 @@
 <body class="flex flex-col min-h-full font-sans bg-[var(--color-background)] text-[var(--color-text-primary)]">
     
     <!-- Header -->
-    {% include 'partials/header.html' %}
+    {% block header %}
+        {% include 'partials/header.html' %}
+    {% endblock %}
 
     <!-- Main Content Area -->
     <main class="flex-grow">

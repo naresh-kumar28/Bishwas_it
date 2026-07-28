@@ -51,16 +51,8 @@ def home(request):
     }
     return render(request, 'home.html', context)
 
-def about(request):
-    return render(request, 'about.html')
-
-def services(request):
-    return render(request, 'services.html')
 
 
-
-def categories(request):
-    return render(request, 'categories.html')
 def search(request):
     from django.db.models import Q
     q = request.GET.get('q', '').strip()
@@ -78,36 +70,23 @@ def search(request):
 
 
 
-def order_success(request):
-    return render(request, 'order_success.html')
 
-def account_orders(request):
-    return render(request, 'orders.html')
+    
 
-def wishlist(request):
-    return render(request, 'wishlist.html')
+def categories(request):
+    from django.db.models import Count, Q
+    from apps.categories.models import Category
+    categories_list = Category.objects.filter(is_active=True).annotate(
+        product_count=Count('products', filter=Q(products__is_active=True))
+    )
+    return render(request, 'categories.html', {'categories': categories_list})
 
-def profile(request):
-    return render(request, 'profile.html')
+def about(request):
+    return render(request, 'about.html')
 
-def addresses(request):
-    return render(request, 'addresses.html')
-
-def change_password(request):
-    return render(request, 'change_password.html')
-
-def login(request):
-    return render(request, 'login.html')
-
-def register(request):
-    return render(request, 'register.html')
-
-def forgot_password(request):
-    return render(request, 'forgot_password.html')
-
-def dashboard(request):
-    return render(request, 'dashboard.html')
-
+def services(request):
+    return render(request, 'services.html')
+    
 def contact(request):
     return render(request, 'contact.html')
 
@@ -127,34 +106,4 @@ def server_error_view(request):
     return render(request, '500.html', status=500)
 
 
-# --- Custom Backend / Admin Panel Views ---
 
-def admin_dashboard(request):
-    return render(request, 'admin_dashboard.html')
-
-def admin_orders(request):
-    return render(request, 'admin_orders.html')
-
-def admin_products(request):
-    return render(request, 'admin_products.html')
-
-def admin_categories(request):
-    return render(request, 'admin_categories.html')
-
-def admin_inventory(request):
-    return render(request, 'admin_inventory.html')
-
-def admin_customers(request):
-    return render(request, 'admin_customers.html')
-
-def admin_returns(request):
-    return render(request, 'admin_returns.html')
-
-def admin_coupons(request):
-    return render(request, 'admin_coupons.html')
-
-def admin_services(request):
-    return render(request, 'admin_services.html')
-
-def admin_reports(request):
-    return render(request, 'admin_reports.html')

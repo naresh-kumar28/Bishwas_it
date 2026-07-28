@@ -185,3 +185,7 @@ def add_cart_ajax(request, product_id):
 
 def checkout(request):
     return render(request, 'checkout.html')
+
+
+def order_success(request):
+    return render(request, 'order_success.html')

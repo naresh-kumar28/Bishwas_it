@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'apps.store.apps.StoreConfig',
     'apps.core.apps.CoreConfig',
     'apps.coupons.apps.CouponsConfig',
+    'apps.admin.apps.AdminConfig',
     # Third party apps
     'django_htmx',
 ]

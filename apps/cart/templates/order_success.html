@@ -2,71 +2,22 @@
 
 {% block title %}Order Confirmed — Bishwas IT Solution{% endblock %}
 
-{% block extra_head %}
-<style>
-    /* Hide main header and navigation bar on all screen sizes for distraction-free checkout flow */
-    header, nav, #main-header {
-        display: none !important;
-    }
-</style>
+{% block header %}
+    {% include 'base_cart_header.html' with active_step=3 page_title="Order Confirmed" back_url="/" %}
 {% endblock %}
 
 {% block content %}
 <div class="py-0 bg-[var(--color-background)] min-h-screen">
-    
-    <!-- Custom Header (Visible on both mobile and desktop) -->
-    <div class="bg-white border-b border-gray-200 px-4 py-4 flex items-center justify-between md:sticky top-10 z-30 shadow-sm">
-        <div class="flex items-center gap-3">
-            <a href="{% url 'home' %}" class="text-gray-600 hover:text-gray-900">
-                <i data-lucide="arrow-left" class="w-6 h-6 text-[var(--color-primary)]"></i>
-            </a>
-            <h1 class="text-xl font-extrabold text-[var(--color-primary)] font-outfit">Order Confirmed</h1>
-        </div>
-        <button class="text-gray-400 hover:text-gray-600">
-            <i data-lucide="help-circle" class="w-6 h-6"></i>
-        </button>
-    </div>
-
-    <!-- Steps Indicator (Visible on both mobile and desktop) -->
-    <div class="px-4 py-6 bg-white border-b border-gray-100 flex items-center justify-center">
-        <div class="flex items-center w-full max-w-sm justify-between relative">
-            <!-- Line Background -->
-            <div class="absolute left-0 right-0 top-5 h-0.5 bg-gray-200 -z-10"></div>
-            
-            <!-- Step 1 -->
-            <div class="flex flex-col items-center gap-1.5 bg-white px-2">
-                <div class="w-10 h-10 rounded-full bg-blue-50 text-[var(--color-primary)] border-2 border-[var(--color-primary)] flex items-center justify-center font-extrabold text-sm">
-                    ✓
-                </div>
-                <span class="text-xs font-bold text-gray-500">Cart</span>
-            </div>
-
-            <!-- Step 2 -->
-            <div class="flex flex-col items-center gap-1.5 bg-white px-2">
-                <div class="w-10 h-10 rounded-full bg-blue-50 text-[var(--color-primary)] border-2 border-[var(--color-primary)] flex items-center justify-center font-extrabold text-sm">
-                    ✓
-                </div>
-                <span class="text-xs font-bold text-gray-500">Payment</span>
-            </div>
-
-            <!-- Step 3 -->
-            <div class="flex flex-col items-center gap-1.5 bg-white px-2">
-                <div class="w-10 h-10 rounded-full bg-[var(--color-primary)] text-white flex items-center justify-center font-bold text-sm shadow-md">
-                    3
-                </div>
-                <span class="text-xs font-bold text-[var(--color-primary)]">Summary</span>
-            </div>
-        </div>
-    </div>
 
     <div class="max-w-md mx-auto px-4 py-12 space-y-8 flex flex-col items-center">
-        
-        <!-- Center Illustration / Success Icon -->
-        <div class="w-36 h-36 rounded-full bg-blue-50/70 border border-blue-100 flex items-center justify-center shadow-inner relative">
-            <div class="w-28 h-28 rounded-full bg-blue-100/50 flex items-center justify-center animate-pulse">
-                <!-- Check Icon -->
-                <i data-lucide="check" class="w-16 h-16 text-[var(--color-primary)] stroke-[3]"></i>
-            </div>
+
+        <div
+            class="relative mx-auto flex items-center justify-center w-24 h-24 bg-gradient-to-tr from-green-400 to-green-500 rounded-full shadow-lg shadow-green-200">
+            <div class="absolute inset-1 border-2 border-white/30 rounded-full"></div>
+            <svg class="w-14 h-14 text-white relative z-10" fill="none" stroke="currentColor" stroke-width="2.5"
+                viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+            </svg>
         </div>
 
         <!-- Success Headings -->
