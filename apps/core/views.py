@@ -9,9 +9,9 @@ def home(request):
     from datetime import timedelta
 
     categories = Category.objects.filter(is_active=True)[:7]
-    featured_products = Product.objects.filter(is_featured=True, is_active=True)[:4]
-    new_arrivals = Product.objects.filter(is_new_arrival=True, is_active=True)[:4]
-    best_sellers = Product.objects.filter(is_best_seller=True, is_active=True)[:4]
+    featured_products = Product.objects.filter(is_featured=True, is_active=True)[:8]
+    new_arrivals = Product.objects.filter(is_new_arrival=True, is_active=True)[:8]
+    best_sellers = Product.objects.filter(is_best_seller=True, is_active=True)[:8]
 
     # --- Recently Viewed Products ---
     cutoff = timezone.now() - timedelta(days=30)
@@ -24,10 +24,10 @@ def home(request):
             RecentlyViewedProduct.objects
             .filter(user=request.user, viewed_at__gte=cutoff)
             .select_related('product')
-            .order_by('-viewed_at')[:20]
+            .order_by('-viewed_at')[:8]
         )
         # Preserve order by extracting products
-        recently_viewed = [entry.product for entry in rv_entries if entry.product.is_active]
+        recently_viewed = [entry.product for entry in rv_entries if entry.product.is_active][:8]
     else:
         # Guest: fetch from session
         import time
@@ -35,12 +35,12 @@ def home(request):
         cutoff_ts = int(time.time()) - (30 * 24 * 3600)  # 30 days in seconds
 
         # Filter by 30-day cutoff and get product IDs (already ordered newest-first)
-        product_ids = [v['id'] for v in viewed_list if v.get('ts', 0) >= cutoff_ts][:20]
+        product_ids = [v['id'] for v in viewed_list if v.get('ts', 0) >= cutoff_ts][:8]
 
         if product_ids:
             # Fetch products and reorder to match session order
             products_map = {p.id: p for p in Product.objects.filter(id__in=product_ids, is_active=True)}
-            recently_viewed = [products_map[pid] for pid in product_ids if pid in products_map]
+            recently_viewed = [products_map[pid] for pid in product_ids if pid in products_map][:8]
 
     context = {
         'categories': categories,

@@ -245,6 +245,13 @@
             <p class="text-gray-500 text-sm py-8 col-span-full text-center">No products recently viewed</p>
             {% endfor %}
         </div>
+
+        <div class="mt-12 text-center">
+            <a href="{% url 'shop' %}?sort=recently_viewed"
+                class="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl border border-gray-300 bg-white text-gray-800 font-bold text-xs hover:bg-[var(--color-primary)] hover:text-white hover:border-[var(--color-primary)] transition shadow-sm">
+                View All Recently Products <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+        </div>
     </div>
 </section>
 {% endif %}
