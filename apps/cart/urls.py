@@ -7,4 +7,6 @@ urlpatterns = [
     path('add_cart_ajax/<int:product_id>/', views.add_cart_ajax, name='add_cart_ajax'), 
     path('remove_cart/<int:product_id>/', views.remove_cart, name='remove_cart'), 
     path('remove_cart_item/<int:product_id>/', views.remove_cart_item, name='remove_cart_item'), 
+    
+    path('checkout/', views.checkout, name='checkout'),
 ]

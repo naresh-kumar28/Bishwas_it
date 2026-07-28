@@ -10,7 +10,7 @@ urlpatterns = [
     path('categories/', views.categories, name='categories'),
     path('search/', views.search, name='search'),
     
-    path('checkout/', views.checkout, name='checkout'),
+    
     path('order-success/', views.order_success, name='order_success'),
     
     # Account & Auth Routes

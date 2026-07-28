@@ -82,7 +82,9 @@ def add_cart(request, product_id):
     cart, created = Cart.objects.get_or_create(session_key=_cart_id(request))
     # If user logged in, attach cart to user when missing
     if request.user.is_authenticated and cart.user is None:
-        ca    # Get or create cart item
+        cart.user = request.user
+        cart.save()
+    # Get or create cart item
     cart_item, created = CartItem.objects.get_or_create(
         cart=cart,
         product=product,
@@ -178,3 +180,8 @@ def add_cart_ajax(request, product_id):
         return render(request, 'partials/ajax_add_card_response.html', context)
     else:
         return render(request, 'partials/ajax_add_detail_response.html', context)
+
+
+
+def checkout(request):
+    return render(request, 'checkout.html')

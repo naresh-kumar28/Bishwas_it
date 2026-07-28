@@ -58,8 +58,6 @@ def services(request):
     return render(request, 'services.html')
 
 
-# def product_detail(request):
-#     return render(request, 'product_detail.html')
 
 def categories(request):
     return render(request, 'categories.html')
@@ -78,8 +76,7 @@ def search(request):
 
 
 
-def checkout(request):
-    return render(request, 'checkout.html')
+
 
 def order_success(request):
     return render(request, 'order_success.html')
