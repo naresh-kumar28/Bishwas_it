@@ -1,7 +1,12 @@
 from decimal import Decimal
+import json
+from django.conf import settings
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
 from apps.store.models import Product
-from .models import Cart, CartItem, ShippingConfig
+from .models import Cart, CartItem, Order, OrderItem, ShippingConfig, UserAddress
 
 
 def _cart_id(request):
@@ -40,7 +45,6 @@ def _get_cart_context(request):
                     coupon_code = coupon_obj.code
                     coupon_discount = coupon_obj.calculate_discount(total)
                 else:
-                    # Coupon became invalid (expired, etc.) — auto-remove
                     coupon_error = error_msg
                     del request.session['coupon_code']
                     request.session.modified = True
@@ -77,14 +81,11 @@ def _get_cart_context(request):
 
 def add_cart(request, product_id):
     product = get_object_or_404(Product, id=product_id, is_active=True)
-
-    # Get or create cart by session_key
     cart, created = Cart.objects.get_or_create(session_key=_cart_id(request))
-    # If user logged in, attach cart to user when missing
     if request.user.is_authenticated and cart.user is None:
         cart.user = request.user
         cart.save()
-    # Get or create cart item
+
     cart_item, created = CartItem.objects.get_or_create(
         cart=cart,
         product=product,
@@ -182,10 +183,325 @@ def add_cart_ajax(request, product_id):
         return render(request, 'partials/ajax_add_detail_response.html', context)
 
 
-
 def checkout(request):
-    return render(request, 'checkout.html')
+    cart_context = _get_cart_context(request)
+    if not cart_context['cart_items']:
+        return redirect('cart')
+
+    session_key = _cart_id(request)
+
+    # User addresses
+    if request.user.is_authenticated:
+        addresses = UserAddress.objects.filter(user=request.user)
+    else:
+        addresses = UserAddress.objects.filter(session_key=session_key)
+
+    context = {
+        **cart_context,
+        'addresses': addresses,
+        'razorpay_key_id': getattr(settings, 'RAZORPAY_KEY_ID', ''),
+    }
+    return render(request, 'checkout.html', context)
+
+
+@require_POST
+def save_address(request):
+    address_id = request.POST.get('address_id')
+    full_name = request.POST.get('full_name', '').strip()
+    phone = request.POST.get('phone', '').strip()
+    email = request.POST.get('email', '').strip()
+    address_line1 = request.POST.get('address_line1', '').strip()
+    address_line2 = request.POST.get('address_line2', '').strip()
+    city = request.POST.get('city', 'Purnea').strip()
+    state = request.POST.get('state', 'Bihar').strip()
+    pincode = request.POST.get('pincode', '').strip()
+    address_type = request.POST.get('address_type', 'home').strip()
+    is_default = request.POST.get('is_default') == 'true' or request.POST.get('is_default') == 'on'
+
+    session_key = _cart_id(request)
+    user = request.user if request.user.is_authenticated else None
+
+    if address_id:
+        if user:
+            address = get_object_or_404(UserAddress, id=address_id, user=user)
+        else:
+            address = get_object_or_404(UserAddress, id=address_id, session_key=session_key)
+    else:
+        # Check if first address, set default
+        existing_count = UserAddress.objects.filter(user=user) if user else UserAddress.objects.filter(session_key=session_key)
+        if existing_count.count() == 0:
+            is_default = True
+
+        address = UserAddress(
+            user=user,
+            session_key=session_key if not user else None,
+        )
+
+    address.full_name = full_name
+    address.phone = phone
+    address.email = email
+    address.address_line1 = address_line1
+    address.address_line2 = address_line2
+    address.city = city
+    address.state = state
+    address.pincode = pincode
+    address.address_type = address_type
+    address.is_default = is_default
+    address.save()
+
+    return JsonResponse({
+        'status': 'success',
+        'address': {
+            'id': address.id,
+            'full_name': address.full_name,
+            'phone': address.phone,
+            'email': address.email or '',
+            'address_line1': address.address_line1,
+            'address_line2': address.address_line2 or '',
+            'city': address.city,
+            'state': address.state,
+            'pincode': address.pincode,
+            'address_type': address.address_type,
+            'is_default': address.is_default,
+        }
+    })
+
+
+def get_address_json(request, address_id):
+    session_key = _cart_id(request)
+    if request.user.is_authenticated:
+        address = get_object_or_404(UserAddress, id=address_id, user=request.user)
+    else:
+        address = get_object_or_404(UserAddress, id=address_id, session_key=session_key)
+
+    return JsonResponse({
+        'id': address.id,
+        'full_name': address.full_name,
+        'phone': address.phone,
+        'email': address.email or '',
+        'address_line1': address.address_line1,
+        'address_line2': address.address_line2 or '',
+        'city': address.city,
+        'state': address.state,
+        'pincode': address.pincode,
+        'address_type': address.address_type,
+        'is_default': address.is_default,
+    })
+
+
+@require_POST
+def delete_address(request, address_id):
+    session_key = _cart_id(request)
+    if request.user.is_authenticated:
+        address = get_object_or_404(UserAddress, id=address_id, user=request.user)
+    else:
+        address = get_object_or_404(UserAddress, id=address_id, session_key=session_key)
+    address.delete()
+    return JsonResponse({'status': 'deleted'})
+
+
+@require_POST
+def place_order(request):
+    cart_context = _get_cart_context(request)
+    cart_items = cart_context['cart_items']
+    if not cart_items:
+        return JsonResponse({'status': 'error', 'message': 'Your cart is empty!'}, status=400)
+
+    address_id = request.POST.get('address_id')
+    payment_method = request.POST.get('payment_method', 'cod')
+
+    session_key = _cart_id(request)
+    user = request.user if request.user.is_authenticated else None
+
+    # Fetch address
+    address = None
+    if address_id:
+        if user:
+            address = UserAddress.objects.filter(id=address_id, user=user).first()
+        else:
+            address = UserAddress.objects.filter(id=address_id, session_key=session_key).first()
+
+    if not address:
+        # Fallback to default or first address
+        if user:
+            address = UserAddress.objects.filter(user=user).first()
+        else:
+            address = UserAddress.objects.filter(session_key=session_key).first()
+
+    if not address:
+        # Create address from POST inline inputs if any
+        full_name = request.POST.get('full_name', '').strip()
+        phone = request.POST.get('phone', '').strip()
+        address_line1 = request.POST.get('address_line1', '').strip()
+        pincode = request.POST.get('pincode', '').strip()
+        if full_name and phone and address_line1 and pincode:
+            address = UserAddress.objects.create(
+                user=user,
+                session_key=session_key if not user else None,
+                full_name=full_name,
+                phone=phone,
+                email=request.POST.get('email', ''),
+                address_line1=address_line1,
+                address_line2=request.POST.get('address_line2', ''),
+                city=request.POST.get('city', 'Purnea'),
+                state=request.POST.get('state', 'Bihar'),
+                pincode=pincode,
+                is_default=True,
+            )
+        else:
+            return JsonResponse({'status': 'error', 'message': 'Please add a valid delivery address!'}, status=400)
+
+    # Create Order
+    order_number = Order.generate_order_number()
+    order = Order.objects.create(
+        order_number=order_number,
+        user=user,
+        session_key=session_key if not user else None,
+        full_name=address.full_name,
+        phone=address.phone,
+        email=address.email or (user.email if user else ''),
+        address_line1=address.address_line1,
+        address_line2=address.address_line2 or '',
+        city=address.city,
+        state=address.state,
+        pincode=address.pincode,
+        subtotal=cart_context['total'],
+        tax=cart_context['tax'],
+        coupon_code=cart_context['coupon_code'],
+        coupon_discount=cart_context['coupon_discount'],
+        shipping_cost=cart_context['shipping_cost'],
+        grand_total=cart_context['grand_total'],
+        payment_method=payment_method,
+        payment_status='pending',
+        order_status='pending',
+    )
+
+    # Create Order Items
+    for item in cart_items:
+        unit_price = item.unit_price if item.unit_price is not None else item.product.selling_price
+        OrderItem.objects.create(
+            order=order,
+            product=item.product,
+            product_title=item.product.title,
+            quantity=item.quantity,
+            unit_price=unit_price,
+            total_price=unit_price * item.quantity,
+        )
+
+    if payment_method == 'razorpay':
+        key_id = getattr(settings, 'RAZORPAY_KEY_ID', '')
+        key_secret = getattr(settings, 'RAZORPAY_KEY_SECRET', '')
+
+        if key_id and key_secret:
+            import razorpay
+            client = razorpay.Client(auth=(key_id, key_secret))
+            amount_paise = int(order.grand_total * 100)
+            razorpay_order = client.order.create({
+                'amount': amount_paise,
+                'currency': 'INR',
+                'payment_capture': '1',
+                'notes': {
+                    'order_number': order.order_number
+                }
+            })
+            order.razorpay_order_id = razorpay_order['id']
+            order.save()
+
+            return JsonResponse({
+                'status': 'razorpay',
+                'key_id': key_id,
+                'amount': amount_paise,
+                'currency': 'INR',
+                'order_id': razorpay_order['id'],
+                'order_number': order.order_number,
+                'name': 'Bishwas IT Solution',
+                'description': f"Order #{order.order_number}",
+                'prefill_name': order.full_name,
+                'prefill_email': order.email or '',
+                'prefill_contact': order.phone,
+            })
+        else:
+            # Fallback if keys missing in dev
+            order.payment_status = 'pending'
+            order.save()
+
+    # Clear cart & coupon for COD or fallback
+    CartItem.objects.filter(cart__session_key=session_key).delete()
+    if 'coupon_code' in request.session:
+        del request.session['coupon_code']
+        request.session.modified = True
+
+    return JsonResponse({
+        'status': 'success',
+        'redirect_url': f'/cart/order-success/?order_number={order.order_number}'
+    })
+
+
+@require_POST
+def verify_payment(request):
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        data = request.POST
+
+    razorpay_order_id = data.get('razorpay_order_id')
+    razorpay_payment_id = data.get('razorpay_payment_id')
+    razorpay_signature = data.get('razorpay_signature')
+    order_number = data.get('order_number')
+
+    order = get_object_or_404(Order, order_number=order_number)
+
+    key_id = getattr(settings, 'RAZORPAY_KEY_ID', '')
+    key_secret = getattr(settings, 'RAZORPAY_KEY_SECRET', '')
+
+    verified = False
+    if key_id and key_secret:
+        import razorpay
+        client = razorpay.Client(auth=(key_id, key_secret))
+        try:
+            client.utility.verify_payment_signature({
+                'razorpay_order_id': razorpay_order_id,
+                'razorpay_payment_id': razorpay_payment_id,
+                'razorpay_signature': razorpay_signature
+            })
+            verified = True
+        except razorpay.errors.SignatureVerificationError:
+            verified = False
+    else:
+        verified = True  # Sandbox fallback
+
+    if verified:
+        order.payment_status = 'paid'
+        order.order_status = 'processing'
+        order.razorpay_order_id = razorpay_order_id
+        order.razorpay_payment_id = razorpay_payment_id
+        order.razorpay_signature = razorpay_signature
+        order.save()
+
+        # Clear cart & coupon
+        session_key = _cart_id(request)
+        CartItem.objects.filter(cart__session_key=session_key).delete()
+        if 'coupon_code' in request.session:
+            del request.session['coupon_code']
+            request.session.modified = True
+
+        return JsonResponse({
+            'status': 'success',
+            'redirect_url': f'/cart/order-success/?order_number={order.order_number}'
+        })
+    else:
+        order.payment_status = 'failed'
+        order.save()
+        return JsonResponse({'status': 'error', 'message': 'Payment verification failed!'}, status=400)
 
 
 def order_success(request):
-    return render(request, 'order_success.html')
+    order_number = request.GET.get('order_number')
+    order = None
+    if order_number:
+        order = Order.objects.filter(order_number=order_number).first()
+
+    context = {
+        'order': order,
+    }
+    return render(request, 'order_success.html', context)

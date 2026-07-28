@@ -8,13 +8,8 @@
 
 {% block content %}
 <div class="py-0 bg-[var(--color-background)] min-h-screen pb-24 lg:pb-0" 
-     x-data="{ paymentMethod: 'razorpay', showAddressModal: false, selectedAddress: 'home', selectedShipping: 'standard', couponApplied: true, showSticky: true }"
-     x-init="
-         const observer = new IntersectionObserver((entries) => {
-             showSticky = !entries[0].isIntersecting;
-         }, { threshold: 0.02 });
-         observer.observe(document.querySelector('footer'));
-     ">
+     x-data="checkoutApp()"
+     x-init="init()">
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
 
@@ -24,172 +19,121 @@
             <div class="lg:col-span-8 space-y-6">
                 
                 <!-- Section 1: Shipping Address Selection -->
-                <div class="bg-white p-6 sm:p-8 rounded-3xl border border-gray-200 shadow-sm space-y-6">
-                    <div class="flex items-center justify-between border-b border-gray-100 pb-4">
-                        <h2 class="text-lg font-extrabold text-gray-900 font-outfit flex items-center gap-2">
-                            <span class="hidden lg:inline"><i data-lucide="map-pin" class="w-5 h-5 text-[var(--color-primary)] inline"></i> 1. Delivery Address (India Only)</span>
-                            <span class="lg:hidden">Shipping Address</span>
+                <div class="bg-white dark:bg-gray-800/90 p-6 sm:p-8 rounded-3xl border border-gray-200 dark:border-gray-700/80 shadow-sm space-y-6">
+                    <div class="flex items-center justify-between border-b border-gray-100 dark:border-gray-700/60 pb-4">
+                        <h2 class="text-lg font-extrabold text-gray-900 dark:text-white font-outfit flex items-center gap-2">
+                            <span><i data-lucide="map-pin" class="w-5 h-5 text-[var(--color-primary)] inline"></i> Delivery Address (India Only)</span>
                         </h2>
-                        <button @click="showAddressModal = true" class="text-xs font-bold text-[var(--color-primary)] hover:underline flex items-center gap-1 hidden lg:flex">
+                        <button type="button" @click="openAddAddressModal()" class="text-xs font-bold text-[var(--color-primary)] hover:underline flex items-center gap-1">
                             <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add New Address
                         </button>
                     </div>
 
                     <!-- Existing Address Cards Radio List -->
+                    {% if addresses %}
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {% for addr in addresses %}
                         <label 
-                            @click="selectedAddress = 'home'"
-                            class="p-4 rounded-2xl border-2 cursor-pointer transition relative block bg-white"
-                            :class="selectedAddress === 'home' ? 'border-[var(--color-primary)] bg-blue-50/10' : 'border-gray-200 hover:border-gray-300'"
+                            @click="selectedAddress = '{{ addr.id }}'"
+                            class="p-4 rounded-2xl border-2 cursor-pointer transition relative block bg-white dark:bg-gray-800/50"
+                            :class="selectedAddress === '{{ addr.id }}' ? 'border-[var(--color-primary)] bg-blue-50/10 dark:bg-blue-950/40 shadow-sm' : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'"
                         >
-                            <input type="radio" name="address" checked class="sr-only">
+                            <input type="radio" name="address" value="{{ addr.id }}" :checked="selectedAddress === '{{ addr.id }}'" class="sr-only">
                             <div class="flex items-start gap-3">
-                                <!-- Radio checked circle -->
+                                <!-- Radio circle -->
                                 <div class="mt-1 shrink-0 flex items-center justify-center w-5 h-5 rounded-full border-2 transition"
-                                     :class="selectedAddress === 'home' ? 'border-[var(--color-primary)]' : 'border-gray-300'">
-                                     <div class="w-2.5 h-2.5 rounded-full bg-[var(--color-primary)]" x-show="selectedAddress === 'home'"></div>
+                                     :class="selectedAddress === '{{ addr.id }}' ? 'border-[var(--color-primary)]' : 'border-gray-300 dark:border-gray-600'">
+                                     <div class="w-2.5 h-2.5 rounded-full bg-[var(--color-primary)]" x-show="selectedAddress === '{{ addr.id }}'"></div>
                                 </div>
                                 <div class="space-y-1 flex-1">
                                     <div class="flex items-center justify-between gap-2">
                                         <div class="flex items-center gap-2">
-                                            <span class="font-extrabold text-sm text-gray-900 font-outfit">Rohan Sharma</span>
-                                            <span class="bg-blue-50 text-[var(--color-primary)] text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-blue-100">Default</span>
+                                            <span class="font-extrabold text-sm text-gray-900 dark:text-white font-outfit">{{ addr.full_name }}</span>
+                                            {% if addr.is_default %}
+                                            <span class="bg-blue-50 dark:bg-blue-900/40 text-[var(--color-primary)] dark:text-blue-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-100 dark:border-blue-800/50">Default</span>
+                                            {% endif %}
+                                            <span class="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-[10px] font-semibold px-2 py-0.5 rounded-full capitalize">{{ addr.address_type }}</span>
                                         </div>
-                                        <button type="button" x-show="selectedAddress === 'home'" @click.stop="showAddressModal = true" class="text-xs font-bold text-[var(--color-primary)] hover:underline" x-cloak>
-                                            Edit
-                                        </button>
-                                    </div>
-                                    <p class="text-xs text-gray-600 leading-relaxed">402, Skyline Apartments, MG Road, Bangalore, Karnataka 560001</p>
-                                    <p class="text-xs font-semibold text-gray-800 pt-1">+91 98765 43210</p>
-                                </div>
-                            </div>
-                        </label>
-
-                        <label 
-                            @click="selectedAddress = 'office'"
-                            class="p-4 rounded-2xl border-2 cursor-pointer transition relative block bg-white"
-                            :class="selectedAddress === 'office' ? 'border-[var(--color-primary)] bg-blue-50/10' : 'border-gray-200 hover:border-gray-300'"
-                        >
-                            <input type="radio" name="address" class="sr-only">
-                            <div class="flex items-start gap-3">
-                                <!-- Radio unchecked circle -->
-                                <div class="mt-1 shrink-0 flex items-center justify-center w-5 h-5 rounded-full border-2 transition"
-                                     :class="selectedAddress === 'office' ? 'border-[var(--color-primary)]' : 'border-gray-300'">
-                                     <div class="w-2.5 h-2.5 rounded-full bg-[var(--color-primary)]" x-show="selectedAddress === 'office'"></div>
-                                </div>
-                                <div class="space-y-1 flex-1">
-                                    <div class="flex items-center justify-between gap-2">
                                         <div class="flex items-center gap-2">
-                                            <span class="font-extrabold text-sm text-gray-900 font-outfit">Bishwas Service Center</span>
+                                            <button type="button" @click.stop="openEditAddressModal({{ addr.id }})" class="text-xs font-bold text-[var(--color-primary)] hover:underline">
+                                                Edit
+                                            </button>
+                                            <button type="button" @click.stop="deleteAddress({{ addr.id }})" class="text-xs font-bold text-red-500 hover:underline">
+                                                Delete
+                                            </button>
                                         </div>
-                                        <button type="button" x-show="selectedAddress === 'office'" @click.stop="showAddressModal = true" class="text-xs font-bold text-[var(--color-primary)] hover:underline" x-cloak>
-                                            Edit
-                                        </button>
                                     </div>
-                                    <p class="text-xs text-gray-600 leading-relaxed">Main Road, Bhatta Bazar, Purnea, Bihar - 854301</p>
-                                    <p class="text-xs font-semibold text-gray-800 pt-1">+91 7992368659</p>
+                                    <p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">{{ addr.address_line1 }}{% if addr.address_line2 %}, {{ addr.address_line2 }}{% endif %}, {{ addr.city }}, {{ addr.state }} - {{ addr.pincode }}</p>
+                                    <p class="text-xs font-semibold text-gray-800 dark:text-gray-200 pt-1">+91 {{ addr.phone }}</p>
                                 </div>
                             </div>
                         </label>
+                        {% endfor %}
                     </div>
+                    {% else %}
+                    <!-- No addresses found prompt -->
+                    <div class="text-center py-6 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl space-y-3">
+                        <i data-lucide="map-pin-off" class="w-8 h-8 text-gray-400 dark:text-gray-500 mx-auto"></i>
+                        <p class="text-xs font-semibold text-gray-500 dark:text-gray-400">No saved addresses found. Please add an address to continue.</p>
+                        <button type="button" @click="openAddAddressModal()" class="inline-flex items-center gap-1.5 bg-[var(--color-primary)] text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow-sm">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Add Shipping Address
+                        </button>
+                    </div>
+                    {% endif %}
 
-                    <!-- Add New Address Button (Visible only on mobile/tablet) -->
-                    <button @click="showAddressModal = true" class="w-full py-4 rounded-2xl border-2 border-dashed border-gray-200 hover:border-gray-300 text-gray-500 hover:text-gray-700 font-bold text-xs flex items-center justify-center gap-2 transition bg-white/50 lg:hidden">
-                        <i data-lucide="plus" class="w-4 h-4"></i> Add New Address
+                    <!-- Add New Address Button -->
+                    {% if addresses %}
+                    <button type="button" @click="openAddAddressModal()" class="w-full py-3.5 rounded-2xl border-2 border-dashed border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 text-gray-600 dark:text-gray-300 font-bold text-xs flex items-center justify-center gap-2 transition bg-gray-50/50 dark:bg-gray-800/60 hover:bg-gray-100 dark:hover:bg-gray-700/60">
+                        <i data-lucide="plus" class="w-4 h-4 text-[var(--color-primary)]"></i> Add Another Address
                     </button>
+                    {% endif %}
                 </div>
 
-                <!-- Section 2: Shipping Method -->
-                {% comment %} <div class="bg-white p-6 sm:p-8 rounded-3xl border border-gray-200 shadow-sm space-y-4">
-                    <h2 class="text-lg font-extrabold text-gray-900 font-outfit flex items-center gap-2 border-b border-gray-100 pb-3">
-                        <span class="hidden lg:inline"><i data-lucide="truck" class="w-5 h-5 text-emerald-600 inline"></i> 2. Delivery Speed & Estimate</span>
-                        <span class="lg:hidden">Shipping Method</span>
+                <!-- Section 2: Payment Method Selection -->
+                <div class="bg-white dark:bg-gray-800/90 p-6 sm:p-8 rounded-3xl border border-gray-200 dark:border-gray-700/80 shadow-sm space-y-6">
+                    <h2 class="text-lg font-extrabold text-gray-900 dark:text-white font-outfit flex items-center gap-2 border-b border-gray-100 dark:border-gray-700/60 pb-3">
+                        <i data-lucide="credit-card" class="w-5 h-5 text-[var(--color-primary)] inline"></i> Payment Option
                     </h2>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <label 
-                            @click="selectedShipping = 'standard'"
-                            class="p-4 rounded-2xl border-2 cursor-pointer transition flex items-center justify-between bg-white"
-                            :class="selectedShipping === 'standard' ? 'border-[var(--color-primary)] bg-blue-50/10' : 'border-gray-200 hover:border-gray-300'"
-                        >
-                            <div class="flex items-center gap-3">
-                                <div class="flex items-center justify-center w-5 h-5 rounded-full border-2 transition"
-                                     :class="selectedShipping === 'standard' ? 'border-[var(--color-primary)]' : 'border-gray-300'">
-                                     <div class="w-2.5 h-2.5 rounded-full bg-[var(--color-primary)]" x-show="selectedShipping === 'standard'"></div>
-                                </div>
-                                <div>
-                                    <div class="font-bold text-gray-900 text-sm">Standard Shipping</div>
-                                    <div class="text-gray-500 text-[11px] mt-0.5">5-7 business days</div>
-                                </div>
-                            </div>
-                            <span class="font-bold text-emerald-600 text-xs">Free</span>
-                        </label>
-
-                        <label 
-                            @click="selectedShipping = 'express'"
-                            class="p-4 rounded-2xl border-2 cursor-pointer transition flex items-center justify-between bg-white"
-                            :class="selectedShipping === 'express' ? 'border-[var(--color-primary)] bg-blue-50/10' : 'border-gray-200 hover:border-gray-300'"
-                        >
-                            <div class="flex items-center gap-3">
-                                <div class="flex items-center justify-center w-5 h-5 rounded-full border-2 transition"
-                                     :class="selectedShipping === 'express' ? 'border-[var(--color-primary)]' : 'border-gray-300'">
-                                     <div class="w-2.5 h-2.5 rounded-full bg-[var(--color-primary)]" x-show="selectedShipping === 'express'"></div>
-                                </div>
-                                <div>
-                                    <div class="font-bold text-gray-900 text-sm">Express Shipping</div>
-                                    <div class="text-gray-500 text-[11px] mt-0.5">1-2 business days</div>
-                                </div>
-                            </div>
-                            <span class="font-bold text-gray-900 text-xs">₹99.00</span>
-                        </label>
-                    </div>
-                </div> {% endcomment %}
-
-                <!-- Section 3: Choose Payment Method -->
-                <div class="bg-white p-6 sm:p-8 rounded-3xl border border-gray-200 shadow-sm space-y-6">
-                    <h2 class="text-lg font-extrabold text-gray-900 font-outfit flex items-center gap-2 border-b border-gray-100 pb-3">
-                        <span class="hidden lg:inline"><i data-lucide="credit-card" class="w-5 h-5 text-indigo-600 inline"></i> 2. Choose Payment Method</span>
-                        <span class="lg:hidden">Payment Method</span>
-                    </h2>
-
-                    <div class="space-y-4">
-                        <!-- Option 1: Razorpay Online -->
+                        
+                        <!-- Razorpay Online -->
                         <label 
                             @click="paymentMethod = 'razorpay'"
-                            class="p-5 rounded-2xl border-2 cursor-pointer transition flex items-start gap-4 bg-white"
-                            :class="paymentMethod === 'razorpay' ? 'border-[var(--color-primary)] bg-blue-50/10' : 'border-gray-200 hover:border-gray-300'"
+                            class="p-5 rounded-2xl border-2 cursor-pointer transition flex items-start gap-4 bg-white dark:bg-gray-800/50 relative"
+                            :class="paymentMethod === 'razorpay' ? 'border-[var(--color-primary)] bg-blue-50/10 dark:bg-blue-950/40 shadow-sm' : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'"
                         >
+                            <input type="radio" name="payment_method" value="razorpay" :checked="paymentMethod === 'razorpay'" class="sr-only">
                             <div class="mt-1 shrink-0 flex items-center justify-center w-5 h-5 rounded-full border-2 transition"
-                                 :class="paymentMethod === 'razorpay' ? 'border-[var(--color-primary)]' : 'border-gray-300'">
+                                 :class="paymentMethod === 'razorpay' ? 'border-[var(--color-primary)]' : 'border-gray-300 dark:border-gray-600'">
                                  <div class="w-2.5 h-2.5 rounded-full bg-[var(--color-primary)]" x-show="paymentMethod === 'razorpay'"></div>
                             </div>
                             <div class="space-y-1">
-                                <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
-                                    <span class="font-bold text-sm text-gray-900">Razorpay Online Payment</span>
-                                    <span class="bg-blue-50 text-[var(--color-primary)] border border-blue-100 text-[10px] font-bold px-2 py-0.5 rounded-full self-start">Instant & Secure</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-extrabold text-sm text-gray-900 dark:text-white font-outfit">Razorpay Online</span>
+                                    <span class="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-100 dark:border-emerald-800/50">Recommended</span>
                                 </div>
-                                <p class="text-xs text-gray-500">Pay via UPI (GPay, PhonePe, Paytm), Credit/Debit Cards, NetBanking or Wallets.</p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">Pay securely via UPI, Credit/Debit Card, NetBanking, Wallet or EMI.</p>
                             </div>
                         </label>
 
-                        <!-- Option 2: Cash on Delivery COD -->
+                        <!-- Cash on Delivery -->
                         <label 
                             @click="paymentMethod = 'cod'"
-                            class="p-5 rounded-2xl border-2 cursor-pointer transition flex items-start gap-4 bg-white"
-                            :class="paymentMethod === 'cod' ? 'border-[var(--color-primary)] bg-blue-50/10' : 'border-gray-200 hover:border-gray-300'"
+                            class="p-5 rounded-2xl border-2 cursor-pointer transition flex items-start gap-4 bg-white dark:bg-gray-800/50 relative"
+                            :class="paymentMethod === 'cod' ? 'border-[var(--color-primary)] bg-blue-50/10 dark:bg-blue-950/40 shadow-sm' : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'"
                         >
+                            <input type="radio" name="payment_method" value="cod" :checked="paymentMethod === 'cod'" class="sr-only">
                             <div class="mt-1 shrink-0 flex items-center justify-center w-5 h-5 rounded-full border-2 transition"
-                                 :class="paymentMethod === 'cod' ? 'border-[var(--color-primary)]' : 'border-gray-300'">
+                                 :class="paymentMethod === 'cod' ? 'border-[var(--color-primary)]' : 'border-gray-300 dark:border-gray-600'">
                                  <div class="w-2.5 h-2.5 rounded-full bg-[var(--color-primary)]" x-show="paymentMethod === 'cod'"></div>
                             </div>
                             <div class="space-y-1">
-                                <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
-                                    <span class="font-bold text-sm text-gray-900">Cash on Delivery (COD)</span>
-                                    <span class="bg-amber-50 text-amber-800 border border-amber-100 text-[10px] font-bold px-2 py-0.5 rounded-full self-start">Pay At Doorstep</span>
-                                </div>
-                                <p class="text-xs text-gray-500">Pay cash or UPI to courier partner upon physical delivery of package.</p>
+                                <span class="font-extrabold text-sm text-gray-900 dark:text-white font-outfit">Cash on Delivery (COD)</span>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">Pay cash or UPI to delivery partner upon physical arrival.</p>
                             </div>
                         </label>
+
                     </div>
                 </div>
 
@@ -198,50 +142,72 @@
             <!-- Right: Final Order Summary & Place Order Action -->
             <div class="lg:col-span-4 space-y-6">
                 
-                <div class="bg-white p-6 rounded-3xl border border-gray-200 shadow-sm space-y-6">
-                    <h3 class="font-bold text-gray-900 text-base font-outfit border-b border-gray-100 pb-3">Final Order Review</h3>
+                <div class="bg-white dark:bg-gray-800/90 p-6 rounded-3xl border border-gray-200 dark:border-gray-700/80 shadow-sm space-y-6">
+                    <h3 class="font-bold text-gray-900 dark:text-white text-base font-outfit border-b border-gray-100 dark:border-gray-700/60 pb-3">Final Order Review</h3>
 
                     <!-- Order Items Small Preview -->
-                    <div class="space-y-4 border-b border-gray-100 pb-4 text-xs">
-                        <div class="flex items-center justify-between text-gray-700">
-                            <span class="font-semibold">DeepCool Multi Core X8 (x1)</span>
-                            <span class="font-bold text-gray-900">₹2,450.00</span>
+                    <div class="space-y-3 border-b border-gray-100 dark:border-gray-700/60 pb-4 text-xs max-h-48 overflow-y-auto pr-1">
+                        {% for item in cart_items %}
+                        <div class="flex items-center justify-between text-gray-700 dark:text-gray-300 gap-2">
+                            <span class="font-semibold truncate flex-1">{{ item.product.title }} <span class="text-gray-400 dark:text-gray-500 font-normal">(x{{ item.quantity }})</span></span>
+                            <span class="font-bold text-gray-900 dark:text-white shrink-0">₹{{ item.total_price|floatformat:2 }}</span>
                         </div>
-                        
-                        <!-- Coupon Row (Green) -->
-                        <div x-show="couponApplied" class="flex items-center justify-between text-emerald-600">
-                            <span class="font-bold flex items-center gap-1">
-                                <i data-lucide="tag" class="w-3.5 h-3.5 fill-current"></i> WELCOME10
-                            </span>
-                            <span class="font-bold">-₹245.00</span>
-                        </div>
+                        {% endfor %}
                     </div>
 
                     <!-- Price Calculations -->
                     <div class="space-y-3 text-xs">
-                        <div class="flex justify-between text-gray-600">
-                            <span>Item Subtotal</span>
-                            <span class="font-bold text-gray-900">₹2,450.00</span>
+                        <div class="flex justify-between text-gray-600 dark:text-gray-400">
+                            <span>Item Subtotal ({{ quantity }})</span>
+                            <span class="font-bold text-gray-900 dark:text-white">₹{{ total|floatformat:2 }}</span>
                         </div>
-                        <div class="flex justify-between text-gray-600">
-                            <span>Shipping</span>
-                            <span class="font-bold" :class="selectedShipping === 'express' ? 'text-gray-900' : 'text-emerald-600'" x-text="selectedShipping === 'express' ? '₹99.00' : 'Free'"></span>
+                        <div class="flex justify-between text-gray-600 dark:text-gray-400">
+                            <span>GST Tax (18%)</span>
+                            <span class="font-bold text-gray-900 dark:text-white">+₹{{ tax|floatformat:2 }}</span>
                         </div>
                         
-                        <div class="border-t border-gray-100 pt-4 flex justify-between items-baseline">
-                            <span class="font-extrabold text-gray-900 text-base font-outfit">Total</span>
-                            <span class="font-extrabold text-2xl text-[var(--color-primary)] font-outfit" x-text="selectedShipping === 'express' ? (couponApplied ? '₹2,304.00' : '₹2,549.00') : (couponApplied ? '₹2,205.00' : '₹2,450.00')"></span>
+                        {% if coupon_code %}
+                        <div class="flex items-center justify-between text-emerald-600 dark:text-emerald-400 font-bold">
+                            <span class="flex items-center gap-1">
+                                <i data-lucide="tag" class="w-3.5 h-3.5 fill-current"></i> {{ coupon_code }}
+                            </span>
+                            <span>-₹{{ coupon_discount|floatformat:2 }}</span>
+                        </div>
+                        {% endif %}
+
+                        <div class="flex justify-between text-gray-600 dark:text-gray-400">
+                            <span>Shipping Fee</span>
+                            <span class="font-bold {% if shipping_cost == 0 %}text-emerald-600 dark:text-emerald-400{% else %}text-gray-900 dark:text-white{% endif %}">
+                                {% if shipping_cost == 0 %}FREE{% else %}₹{{ shipping_cost|floatformat:2 }}{% endif %}
+                            </span>
+                        </div>
+                        
+                        <div class="border-t border-gray-100 dark:border-gray-700/60 pt-4 flex justify-between items-baseline">
+                            <span class="font-extrabold text-gray-900 dark:text-white text-base font-outfit">Grand Total</span>
+                            <span class="font-extrabold text-2xl text-[var(--color-primary)] font-outfit">₹{{ grand_total|floatformat:2 }}</span>
                         </div>
                     </div>
 
-                    <a href="{% url 'order_success' %}" 
-                       class="w-full bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white py-3.5 px-4 rounded-xl font-bold text-sm text-center shadow-md shadow-blue-500/20 transition lg:block"
-                       :class="showSticky ? 'max-lg:hidden' : 'block'"
-                       x-cloak>
-                        Place Order
-                    </a>
+                    <!-- Error message alert if any -->
+                    <div x-show="errorMessage" x-cloak class="p-3 bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 rounded-xl text-xs font-semibold border border-red-100 dark:border-red-900/50">
+                        <span x-text="errorMessage"></span>
+                    </div>
 
-                    <div class="text-center text-[10px] text-gray-400">
+                    <button type="button"
+                            @click="submitOrder()"
+                            :disabled="isSubmitting"
+                            class="w-full bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white py-3.5 px-4 rounded-xl font-bold text-sm text-center shadow-md shadow-blue-500/20 transition flex items-center justify-center gap-2">
+                        <span x-show="!isSubmitting">Place Order</span>
+                        <span x-show="isSubmitting" class="flex items-center gap-2">
+                            <svg class="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24" fill="none">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                            </svg>
+                            Processing...
+                        </span>
+                    </button>
+
+                    <div class="text-center text-[10px] text-gray-400 dark:text-gray-500">
                         By placing order you agree to Bishwas IT Terms & Privacy Policy.
                     </div>
                 </div>
@@ -254,64 +220,292 @@
 
     <!-- Mobile Sticky Bottom Bar -->
     <div id="mobile-checkout-sticky-bar" 
-         class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 z-50 flex items-center justify-between shadow-[0_-4px_12px_rgba(0,0,0,0.08)] lg:hidden"
-         x-show="showSticky"
-         x-transition:enter="transition ease-out duration-300"
-         x-transition:enter-start="transform translate-y-full"
-         x-transition:enter-end="transform translate-y-0"
-         x-transition:leave="transition ease-in duration-200"
-         x-transition:leave-start="transform translate-y-0"
-         x-transition:leave-end="transform translate-y-full"
-         x-cloak>
+         class="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 p-4 z-50 flex items-center justify-between shadow-[0_-4px_12px_rgba(0,0,0,0.08)] lg:hidden">
         <div class="flex flex-col">
-            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Total</span>
-            <span class="font-extrabold text-xl text-[var(--color-primary)] font-outfit" x-text="selectedShipping === 'express' ? (couponApplied ? '₹2,304.00' : '₹2,549.00') : (couponApplied ? '₹2,205.00' : '₹2,450.00')"></span>
+            <span class="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Grand Total</span>
+            <span class="font-extrabold text-xl text-[var(--color-primary)] font-outfit">₹{{ grand_total|floatformat:2 }}</span>
         </div>
-        <a href="{% url 'order_success' %}" class="bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white py-3 px-6 rounded-xl font-bold text-xs shadow-sm transition">
-            Place Order
-        </a>
+        <button type="button" @click="submitOrder()" :disabled="isSubmitting" class="bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white py-3 px-6 rounded-xl font-bold text-xs shadow-sm transition">
+            <span x-show="!isSubmitting">Place Order</span>
+            <span x-show="isSubmitting">Processing...</span>
+        </button>
     </div>
 
-    <!-- Modal: Add New Address (Alpine.js Toggled) -->
-    <div x-show="showAddressModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm">
-        <div class="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl">
-            <div class="flex justify-between items-center border-b border-gray-100 pb-3">
-                <h3 class="font-bold text-gray-900 text-base font-outfit">Add New Shipping Address</h3>
-                <button @click="showAddressModal = false" class="text-gray-400 hover:text-gray-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+    <!-- Modal: Add / Edit Address (Alpine.js Toggled) -->
+    <div x-show="showAddressModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 dark:bg-gray-950/80 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-800 w-full max-w-lg rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl relative border border-gray-100 dark:border-gray-700">
+            <div class="flex justify-between items-center border-b border-gray-100 dark:border-gray-700/60 pb-3">
+                <h3 class="font-bold text-gray-900 dark:text-white text-base font-outfit" x-text="modalMode === 'edit' ? 'Edit Shipping Address' : 'Add New Shipping Address'"></h3>
+                <button type="button" @click="showAddressModal = false" class="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             
-            <form @submit.prevent="showAddressModal = false" class="space-y-4 text-xs">
+            <form @submit.prevent="saveAddress()" class="space-y-4 text-xs">
                 <div>
-                    <label class="block font-bold text-gray-700 mb-1">Full Name</label>
-                    <input type="text" required placeholder="e.g. Navratan Kumar" class="w-full p-3 bg-[var(--color-background)] border rounded-xl">
+                    <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">Full Name</label>
+                    <input type="text" x-model="formFullName" required placeholder="e.g. Navratan Kumar" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-bold text-gray-700 mb-1">Mobile Number</label>
-                        <input type="tel" required placeholder="7992368659" class="w-full p-3 bg-[var(--color-background)] border rounded-xl">
+                        <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">Mobile Number</label>
+                        <input type="tel" x-model="formPhone" required placeholder="7992368659" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
                     </div>
                     <div>
-                        <label class="block font-bold text-gray-700 mb-1">Pincode</label>
-                        <input type="text" required placeholder="854301" class="w-full p-3 bg-[var(--color-background)] border rounded-xl">
+                        <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">Pincode</label>
+                        <input type="text" x-model="formPincode" required placeholder="854301" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
                     </div>
                 </div>
                 <div>
-                    <label class="block font-bold text-gray-700 mb-1">Flat, House no., Building, Street</label>
-                    <input type="text" required placeholder="Near Zila School, Line Bazar" class="w-full p-3 bg-[var(--color-background)] border rounded-xl">
+                    <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">Address (House No, Street, Landmark)</label>
+                    <input type="text" x-model="formAddress1" required placeholder="Near Zila School, Line Bazar" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-bold text-gray-700 mb-1">City / Town</label>
-                        <input type="text" required value="Purnea" class="w-full p-3 bg-[var(--color-background)] border rounded-xl">
+                        <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">City / Town</label>
+                        <input type="text" x-model="formCity" required placeholder="Purnea" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
                     </div>
                     <div>
-                        <label class="block font-bold text-gray-700 mb-1">State</label>
-                        <input type="text" required value="Bihar" class="w-full p-3 bg-[var(--color-background)] border rounded-xl">
+                        <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">State</label>
+                        <input type="text" x-model="formState" required placeholder="Bihar" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
                     </div>
                 </div>
-                <button type="submit" class="w-full bg-[var(--color-primary)] text-white font-bold py-3 rounded-xl">Save & Select Address</button>
+
+                <div class="flex items-center justify-between gap-4 pt-2">
+                    <div class="flex items-center gap-4">
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="radio" name="modal_address_type" value="home" x-model="formAddressType">
+                            <span class="font-semibold text-gray-700 dark:text-gray-300">Home</span>
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="radio" name="modal_address_type" value="work" x-model="formAddressType">
+                            <span class="font-semibold text-gray-700 dark:text-gray-300">Work</span>
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="radio" name="modal_address_type" value="other" x-model="formAddressType">
+                            <span class="font-semibold text-gray-700 dark:text-gray-300">Other</span>
+                        </label>
+                    </div>
+
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" x-model="formIsDefault" class="rounded border-gray-300 dark:border-gray-700 text-[var(--color-primary)]">
+                        <span class="font-semibold text-gray-700 dark:text-gray-300">Default Address</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="w-full bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white font-bold py-3.5 rounded-xl shadow-md transition text-xs">
+                    Save & Select Address
+                </button>
             </form>
         </div>
     </div>
 </div>
+
+<!-- Razorpay Checkout SDK Script -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+    function checkoutApp() {
+        return {
+            selectedAddress: "{% if addresses.0 %}{{ addresses.0.id }}{% else %}{% endif %}",
+            paymentMethod: "razorpay",
+            showAddressModal: false,
+            modalMode: "add",
+            editingAddressId: null,
+
+            // Form inputs
+            formFullName: "",
+            formPhone: "",
+            formEmail: "",
+            formAddress1: "",
+            formAddress2: "",
+            formCity: "Purnea",
+            formState: "Bihar",
+            formPincode: "854301",
+            formAddressType: "home",
+            formIsDefault: false,
+
+            isSubmitting: false,
+            errorMessage: "",
+
+            init() {
+                // Set default selected address
+                {% for addr in addresses %}
+                {% if addr.is_default %}
+                this.selectedAddress = "{{ addr.id }}";
+                {% endif %}
+                {% endfor %}
+            },
+
+            openAddAddressModal() {
+                this.modalMode = "add";
+                this.editingAddressId = null;
+                this.formFullName = "";
+                this.formPhone = "";
+                this.formEmail = "";
+                this.formAddress1 = "";
+                this.formAddress2 = "";
+                this.formCity = "Purnea";
+                this.formState = "Bihar";
+                this.formPincode = "854301";
+                this.formAddressType = "home";
+                this.formIsDefault = false;
+                this.showAddressModal = true;
+            },
+
+            openEditAddressModal(addrId) {
+                this.modalMode = "edit";
+                this.editingAddressId = addrId;
+                fetch(`/cart/get-address/${addrId}/`)
+                    .then(res => res.json())
+                    .then(data => {
+                        this.formFullName = data.full_name;
+                        this.formPhone = data.phone;
+                        this.formEmail = data.email || "";
+                        this.formAddress1 = data.address_line1;
+                        this.formAddress2 = data.address_line2 || "";
+                        this.formCity = data.city;
+                        this.formState = data.state;
+                        this.formPincode = data.pincode;
+                        this.formAddressType = data.address_type || "home";
+                        this.formIsDefault = data.is_default;
+                        this.showAddressModal = true;
+                    });
+            },
+
+            saveAddress() {
+                const formData = new FormData();
+                if (this.editingAddressId) {
+                    formData.append("address_id", this.editingAddressId);
+                }
+                formData.append("full_name", this.formFullName);
+                formData.append("phone", this.formPhone);
+                formData.append("email", this.formEmail);
+                formData.append("address_line1", this.formAddress1);
+                formData.append("address_line2", this.formAddress2);
+                formData.append("city", this.formCity);
+                formData.append("state", this.formState);
+                formData.append("pincode", this.formPincode);
+                formData.append("address_type", this.formAddressType);
+                if (this.formIsDefault) {
+                    formData.append("is_default", "true");
+                }
+
+                fetch("{% url 'save_address' %}", {
+                    method: "POST",
+                    headers: {
+                        "X-CSRFToken": "{{ csrf_token }}",
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+                    body: formData
+                })
+                .then(res => res.json())
+                .then(data => {
+                    this.showAddressModal = false;
+                    window.location.reload();
+                })
+                .catch(err => {
+                    this.showAddressModal = false;
+                    window.location.reload();
+                });
+            },
+
+            deleteAddress(addrId) {
+                if (confirm("Are you sure you want to delete this address?")) {
+                    fetch(`/cart/delete-address/${addrId}/`, {
+                        method: "POST",
+                        headers: {
+                            "X-CSRFToken": "{{ csrf_token }}"
+                        }
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        window.location.reload();
+                    });
+                }
+            },
+
+            submitOrder() {
+                if (!this.selectedAddress) {
+                    this.errorMessage = "Please select or add a delivery address first!";
+                    return;
+                }
+
+                this.errorMessage = "";
+                this.isSubmitting = true;
+
+                const formData = new FormData();
+                formData.append("address_id", this.selectedAddress);
+                formData.append("payment_method", this.paymentMethod);
+
+                fetch("{% url 'place_order' %}", {
+                    method: "POST",
+                    headers: {
+                        "X-CSRFToken": "{{ csrf_token }}"
+                    },
+                    body: formData
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === "success") {
+                        window.location.href = data.redirect_url;
+                    } else if (data.status === "razorpay") {
+                        const options = {
+                            "key": data.key_id,
+                            "amount": data.amount,
+                            "currency": data.currency,
+                            "name": data.name,
+                            "description": data.description,
+                            "order_id": data.order_id,
+                            "handler": (response) => {
+                                fetch("{% url 'verify_payment' %}", {
+                                    method: "POST",
+                                    headers: {
+                                        "Content-Type": "application/json",
+                                        "X-CSRFToken": "{{ csrf_token }}"
+                                    },
+                                    body: JSON.stringify({
+                                        razorpay_order_id: response.razorpay_order_id,
+                                        razorpay_payment_id: response.razorpay_payment_id,
+                                        razorpay_signature: response.razorpay_signature,
+                                        order_number: data.order_number
+                                    })
+                                })
+                                .then(vRes => vRes.json())
+                                .then(vData => {
+                                    if (vData.status === "success") {
+                                        window.location.href = vData.redirect_url;
+                                    } else {
+                                        this.errorMessage = vData.message || "Payment verification failed!";
+                                        this.isSubmitting = false;
+                                    }
+                                });
+                            },
+                            "prefill": {
+                                "name": data.prefill_name,
+                                "email": data.prefill_email,
+                                "contact": data.prefill_contact
+                            },
+                            "theme": {
+                                "color": "#2563EB"
+                            },
+                            "modal": {
+                                "ondismiss": () => {
+                                    this.isSubmitting = false;
+                                }
+                            }
+                        };
+                        const rzp = new Razorpay(options);
+                        rzp.open();
+                    } else {
+                        this.errorMessage = data.message || "Failed to place order.";
+                        this.isSubmitting = false;
+                    }
+                })
+                .catch(err => {
+                    this.errorMessage = "An unexpected error occurred. Please try again.";
+                    this.isSubmitting = false;
+                });
+            }
+        };
+    }
+</script>
 {% endblock %}
