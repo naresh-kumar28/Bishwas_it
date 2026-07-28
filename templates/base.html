@@ -89,6 +89,9 @@
     <!-- Footer -->
     {% include 'partials/footer.html' %}
 
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[9999] flex flex-col gap-2.5 pointer-events-none"></div>
+
     <!-- Re-initialize Lucide Icons after DOM, Alpine, and HTMX updates -->
     <script>
         function refreshIcons() {

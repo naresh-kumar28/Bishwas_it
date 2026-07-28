@@ -71,23 +71,60 @@
             <!-- Coupon Code Apply -->
             <div class="space-y-2">
                 <label class="block text-xs font-bold text-gray-700">Apply Promo / Coupon Code</label>
-                <div class="flex items-center gap-2">
-                    <input 
-                        type="text" 
-                        x-model="couponCode" 
-                        placeholder="Enter code (e.g. BISHWAS10)" 
-                        class="w-full px-3 py-2 bg-[var(--color-background)] border border-gray-200 rounded-xl text-xs uppercase font-bold focus:outline-none focus:border-[var(--color-primary)]"
-                    >
+
+                {% if coupon_code %}
+                <!-- Coupon Applied State -->
+                <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2.5">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="ticket" class="w-4 h-4 text-emerald-600"></i>
+                        <span class="text-xs font-bold text-emerald-700 uppercase">{{ coupon_code }}</span>
+                        <span class="text-[10px] font-semibold text-emerald-600">
+                            {% if coupon_obj.discount_type == 'percentage' %}
+                                ({{ coupon_obj.discount_value|floatformat:0 }}% OFF)
+                            {% else %}
+                                (₹{{ coupon_obj.discount_value|floatformat:0 }} OFF)
+                            {% endif %}
+                        </span>
+                    </div>
                     <button 
-                        @click="couponApplied = true" 
-                        class="bg-gray-900 hover:bg-[var(--color-primary)] text-white px-4 py-2 rounded-xl text-xs font-bold transition shrink-0"
+                        hx-get="{% url 'remove_coupon' %}" 
+                        hx-target="#cart-container" 
+                        hx-swap="innerHTML"
+                        class="text-red-400 hover:text-red-600 transition p-0.5"
+                        title="Remove coupon"
                     >
-                        Apply
+                        <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
-                <div x-show="couponApplied" class="text-[11px] font-bold text-emerald-600 flex items-center gap-1 pt-1">
-                    <i data-lucide="check" class="w-3.5 h-3.5"></i> Coupon BISHWAS10 Applied! Saved ₹500
+                <div class="text-[11px] font-bold text-emerald-600 flex items-center gap-1 pt-0.5">
+                    <i data-lucide="check" class="w-3.5 h-3.5"></i> Coupon Applied! You saved ₹{{ coupon_discount|floatformat:2 }}
                 </div>
+                {% else %}
+                <!-- Coupon Input State -->
+                <form hx-post="{% url 'apply_coupon' %}" hx-target="#cart-container" hx-swap="innerHTML">
+                    {% csrf_token %}
+                    <div class="flex items-center gap-2">
+                        <input 
+                            type="text" 
+                            name="coupon_code"
+                            placeholder="Enter code (e.g. BISHWAS10)" 
+                            class="w-full px-3 py-2 bg-[var(--color-background)] border border-gray-200 rounded-xl text-xs uppercase font-bold focus:outline-none focus:border-[var(--color-primary)]"
+                            value=""
+                        >
+                        <button 
+                            type="submit"
+                            class="bg-gray-900 hover:bg-[var(--color-primary)] text-white px-4 py-2 rounded-xl text-xs font-bold transition shrink-0"
+                        >
+                            Apply
+                        </button>
+                    </div>
+                </form>
+                {% if coupon_error %}
+                <div class="text-[11px] font-bold text-red-500 flex items-center gap-1 pt-0.5">
+                    <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> {{ coupon_error }}
+                </div>
+                {% endif %}
+                {% endif %}
             </div>
 
             <!-- Price Calculations Breakdown -->
@@ -102,19 +139,16 @@
                     <span class="font-bold text-gray-900">+₹{{tax |floatformat:2}}</span>
                 </div>
 
+                {% if coupon_discount %}
                 <div class="flex justify-between items-center text-[var(--color-success)] font-bold">
                     <span class="flex items-center gap-1.5">
                         <i data-lucide="tag" class="w-3.5 h-3.5 stroke-[2] fill-emerald-50"></i>
-                        WELCOME 500
+                        {{ coupon_code }}
                     </span>
-                    <span>-₹500.00</span>
+                    <span>-₹{{ coupon_discount|floatformat:2 }}</span>
                 </div>
+                {% endif %}
 
-                {% comment %} <div class="flex justify-between text-gray-600">
-                    <span>Discount Savings</span>
-                    <span class="font-bold text-emerald-600">-₹0.00</span>
-                </div> {% endcomment %}
-                
                 <div class="flex justify-between text-gray-600">
                     <span>Shipping & Packaging</span>
                     <span class="font-bold text-emerald-600">FREE</span>

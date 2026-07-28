@@ -27,5 +27,6 @@ urlpatterns = [
     path('', include('apps.core.urls')),
     path('store/', include('apps.store.urls')),
     path('cart/', include('apps.cart.urls')),
+    path('coupons/', include('apps.coupons.urls')),
     
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

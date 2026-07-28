@@ -87,9 +87,19 @@
         <div class="mt-auto pt-2 border-t border-gray-100">
             {% if card_stock_status != 'out_of_stock' %}
             <div class="grid grid-cols-2 gap-2">
-                <a href="{% if card_id %}{% url 'add_cart' card_id %}{% else %}{% url 'cart' %}{% endif %}" class="py-2.5 px-3 rounded-xl border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-blue-50 font-semibold text-xs text-center transition flex items-center justify-center gap-1.5">
-                    <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i> Add
+                {% if card_id in cart_product_ids or product.id in cart_product_ids %}
+                <a href="{% url 'cart' %}" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs text-center transition flex items-center justify-center gap-1.5 shadow-sm">
+                    <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Go to Cart
                 </a>
+                {% else %}
+                <button 
+                    hx-get="{% url 'add_cart_ajax' card_id %}?view=card" 
+                    hx-swap="outerHTML"
+                    class="py-2.5 px-3 rounded-xl border border-[var(--color-primary)] bg-blue-50 text-[var(--color-primary)] hover:bg-blue-100 font-semibold text-xs text-center transition flex items-center justify-center gap-1.5"
+                >
+                    <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i> Add
+                </button>
+                {% endif %}
                 <a href="{% url 'checkout' %}" class="py-2.5 px-3 rounded-xl bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] font-semibold text-xs text-center transition shadow-sm flex items-center justify-center gap-1">
                     Buy Now
                 </a>
