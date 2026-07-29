@@ -1,244 +1,171 @@
-{% extends 'base.html' %}
+{% extends 'account_base.html' %}
 
 {% block title %}My Saved Addresses — Bishwas IT Solution{% endblock %}
 
-{% block content %}
-<div class="bg-[var(--color-background)] min-h-screen" x-data="{ showAddressModal: false, editMode: false, successMsg: false, totalAddresses: 2, addr1: true, addr2: true }">
+{% block x_data %}x-data="{ showAddressModal: false, editMode: false, successMsg: false, totalAddresses: 2, addr1: true, addr2: true }"{% endblock %}
+
+{% block account_content %}
+<!-- Notification Alert -->
+<div x-show="successMsg" x-transition class="bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-2xl flex items-center gap-3 text-xs font-semibold shadow-sm" x-cloak>
+    <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600"></i>
+    <span x-text="editMode ? 'Address updated successfully!' : 'New address added successfully!'"></span>
+</div>
+
+<!-- Page Header Card -->
+<div class="bg-white p-6 sm:p-8 rounded-3xl border border-gray-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <div>
+        <span class="text-xs text-[var(--color-primary)] font-bold uppercase tracking-wider">Account Dashboard</span>
+        <h1 class="text-2xl font-extrabold text-gray-900 font-outfit mt-1">My Saved Addresses</h1>
+        <p class="text-xs text-gray-400 mt-1">Manage your shipping and delivery locations for faster checkout.</p>
+    </div>
+    <button @click="showAddressModal = true; editMode = false" class="bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-sm transition flex items-center gap-1.5">
+        <i data-lucide="plus" class="w-4 h-4"></i> Add New Address
+    </button>
+</div>
+
+<!-- Addresses Listing Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6" x-show="totalAddresses > 0">
     
-    <!-- Mobile Sub-navigation (scrollable bar visible only on mobile/tablet) -->
-    <div class="lg:hidden flex overflow-x-auto gap-2 pb-2 scrollbar-none border-b border-gray-200 bg-white px-4 py-3 sticky top-0 z-20">
-        <a href="{% url 'dashboard' %}" class="px-4 py-2 bg-gray-50 text-gray-600 hover:text-gray-900 text-xs font-bold rounded-lg whitespace-nowrap transition">Dashboard</a>
-        <a href="{% url 'account_orders' %}" class="px-4 py-2 bg-gray-50 text-gray-600 hover:text-gray-900 text-xs font-bold rounded-lg whitespace-nowrap transition">Order History</a>
-        <a href="{% url 'wishlist' %}" class="px-4 py-2 bg-gray-50 text-gray-600 hover:text-gray-900 text-xs font-bold rounded-lg whitespace-nowrap transition">Wishlist</a>
-        <a href="{% url 'shop' %}" class="px-4 py-2 bg-gray-50 text-gray-600 hover:text-gray-900 text-xs font-bold rounded-lg whitespace-nowrap transition">Admin</a>
-        <a href="{% url 'profile' %}" class="px-4 py-2 bg-gray-50 text-gray-600 hover:text-gray-900 text-xs font-bold rounded-lg whitespace-nowrap transition">Profile</a>
-        <a href="{% url 'addresses' %}" class="px-4 py-2 bg-[var(--color-primary)] text-white text-xs font-bold rounded-lg whitespace-nowrap shadow-sm">Addresses</a>
-        <a href="{% url 'change_password' %}" class="px-4 py-2 bg-gray-50 text-gray-600 hover:text-gray-900 text-xs font-bold rounded-lg whitespace-nowrap transition">Change Password</a>
-        <a href="{% url 'forgot_password' %}" class="px-4 py-2 bg-gray-50 text-gray-600 hover:text-gray-900 text-xs font-bold rounded-lg whitespace-nowrap transition">Reset Password</a>
-    </div>
-
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            
-            <!-- Left Sidebar (Visible only on desktop) -->
-            <div class="hidden lg:flex lg:col-span-3 bg-white border border-gray-200 rounded-3xl p-6 flex-col justify-start space-y-6 shadow-sm">
-                
-                <!-- Logo & Brand Header -->
-                <div class="space-y-6">
-                    <div class="flex items-center gap-2 px-2">
-                        <i data-lucide="layout-dashboard" class="w-6 h-6 text-[var(--color-primary)]"></i>
-                        <span class="text-xl font-extrabold text-gray-900 font-outfit">Bishwas IT</span>
-                    </div>
-
-                    <!-- Navigation Links -->
-                    <nav class="space-y-1.5">
-                        <a href="{% url 'dashboard' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition">
-                            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
-                        </a>
-                        <a href="{% url 'account_orders' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition">
-                            <i data-lucide="history" class="w-4 h-4"></i> Order History
-                        </a>
-                        <a href="{% url 'wishlist' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition">
-                            <i data-lucide="heart" class="w-4 h-4"></i> Wishlist
-                        </a>
-                        <a href="{% url 'profile' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition">
-                            <i data-lucide="user" class="w-4 h-4"></i> Profile
-                        </a>
-                        <a href="{% url 'addresses' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10 transition">
-                            <i data-lucide="map-pin" class="w-4 h-4"></i> Addresses
-                        </a>
-                        <a href="{% url 'change_password' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition">
-                            <i data-lucide="lock" class="w-4 h-4"></i> Change Password
-                        </a>
-                        <a href="{% url 'forgot_password' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition">
-                            <i data-lucide="key-round" class="w-4 h-4"></i> Reset Password
-                        </a>
-                        <a href="{% url 'admin_dashboard' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition">
-                            <i data-lucide="shield-check" class="w-4 h-4"></i> Admin Panel
-                        </a>
-                    </nav>
+    <!-- Address 1 (Home) -->
+    <div x-show="addr1" x-transition class="bg-white p-6 rounded-3xl border-2 border-[var(--color-primary)] shadow-sm flex flex-col justify-between gap-4 relative">
+        <div class="space-y-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <h3 class="font-bold text-gray-900 text-sm font-outfit">Navratan Kumar</h3>
+                    <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                        Default
+                    </span>
                 </div>
-
-                <!-- Bottom User Info & CTA -->
-                <div class="space-y-4">
-                    <div class="border-t border-gray-100 pt-4">
-                        <a href="#" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-500 hover:text-red-600 hover:bg-red-50 transition">
-                            <i data-lucide="log-out" class="w-4 h-4"></i> Logout
-                        </a>
-                    </div>
-                </div>
-
+                <span class="bg-[var(--color-background)] text-gray-500 text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider border border-gray-200">Home</span>
             </div>
-
-            <!-- Right Main Content Area -->
-            <div class="lg:col-span-9 space-y-6">
-                
-                <!-- Notification Alert -->
-                <div x-show="successMsg" x-transition class="bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-2xl flex items-center gap-3 text-xs font-semibold shadow-sm" x-cloak>
-                    <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600"></i>
-                    <span x-text="editMode ? 'Address updated successfully!' : 'New address added successfully!'"></span>
-                </div>
-
-                <!-- Page Header Card -->
-                <div class="bg-white p-6 sm:p-8 rounded-3xl border border-gray-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <div>
-                        <span class="text-xs text-[var(--color-primary)] font-bold uppercase tracking-wider">Account Dashboard</span>
-                        <h1 class="text-2xl font-extrabold text-gray-900 font-outfit mt-1">My Saved Addresses</h1>
-                        <p class="text-xs text-gray-400 mt-1">Manage your shipping and delivery locations for faster checkout.</p>
-                    </div>
-                    <button @click="showAddressModal = true; editMode = false" class="bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-sm transition flex items-center gap-1.5">
-                        <i data-lucide="plus" class="w-4 h-4"></i> Add New Address
-                    </button>
-                </div>
-
-                <!-- Addresses Listing Grid -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6" x-show="totalAddresses > 0">
-                    
-                    <!-- Address 1 (Home) -->
-                    <div x-show="addr1" x-transition class="bg-white p-6 rounded-3xl border-2 border-[var(--color-primary)] shadow-sm flex flex-col justify-between gap-4 relative">
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-2">
-                                    <h3 class="font-bold text-gray-900 text-sm font-outfit">Navratan Kumar</h3>
-                                    <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full">
-                                        Default
-                                    </span>
-                                </div>
-                                <span class="bg-[var(--color-background)] text-gray-500 text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider border border-gray-200">Home</span>
-                            </div>
-                            <p class="text-xs text-gray-500 leading-relaxed font-medium">
-                                Line Bazar, Near Kali Mandir, Purnea,<br>
-                                Bihar, India - 854301
-                            </p>
-                            <div class="text-xs text-gray-500 font-medium">
-                                Phone / WhatsApp: <strong class="text-gray-800">7992368659</strong>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-4 border-t border-gray-100 pt-3 text-xs mt-2">
-                            <button @click="showAddressModal = true; editMode = true" class="text-[var(--color-primary)] font-bold hover:underline flex items-center gap-1">
-                                <i data-lucide="edit" class="w-3.5 h-3.5"></i> Edit
-                            </button>
-                            <button @click="addr1 = false; totalAddresses--" class="text-red-500 font-bold hover:underline flex items-center gap-1">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Address 2 (Work) -->
-                    <div x-show="addr2" x-transition class="bg-white p-6 rounded-3xl border border-gray-200 shadow-sm flex flex-col justify-between gap-4 relative">
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-2">
-                                    <h3 class="font-bold text-gray-900 text-sm font-outfit">Bishwas IT Solution</h3>
-                                </div>
-                                <span class="bg-[var(--color-background)] text-gray-500 text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider border border-gray-200">Work</span>
-                            </div>
-                            <p class="text-xs text-gray-500 leading-relaxed font-medium">
-                                Rambagh Road, Opp. Zila School, Purnea,<br>
-                                Bihar, India - 854302
-                            </p>
-                            <div class="text-xs text-gray-500 font-medium">
-                                Phone / WhatsApp: <strong class="text-gray-800">7992368659</strong>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between border-t border-gray-100 pt-3 text-xs mt-2">
-                            <div class="flex items-center gap-4">
-                                <button @click="showAddressModal = true; editMode = true" class="text-[var(--color-primary)] font-bold hover:underline flex items-center gap-1">
-                                    <i data-lucide="edit" class="w-3.5 h-3.5"></i> Edit
-                                </button>
-                                <button @click="addr2 = false; totalAddresses--" class="text-red-500 font-bold hover:underline flex items-center gap-1">
-                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
-                                </button>
-                            </div>
-                            <button @click="successMsg = true; editMode = true; setTimeout(() => successMsg = false, 3000)" class="text-[var(--color-primary)] font-semibold hover:underline">Set as Default</button>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- Empty State -->
-                <div x-show="totalAddresses === 0" x-transition class="bg-white p-12 rounded-3xl border border-gray-200 shadow-sm text-center space-y-4" x-cloak>
-                    <div class="w-16 h-16 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center mx-auto shadow-inner">
-                        <i data-lucide="map-pin" class="w-8 h-8 text-[var(--color-primary)]"></i>
-                    </div>
-                    <div class="space-y-1">
-                        <h3 class="font-extrabold text-gray-900 text-lg font-outfit">No Saved Addresses</h3>
-                        <p class="text-xs text-gray-400 max-w-sm mx-auto">Please add a shipping address so that we can deliver products to your doorstep.</p>
-                    </div>
-                    <button @click="showAddressModal = true; editMode = false" class="bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white px-6 py-3 rounded-xl font-bold text-xs shadow-md shadow-blue-500/20 transition">
-                        Add Address Now
-                    </button>
-                </div>
-
+            <p class="text-xs text-gray-500 leading-relaxed font-medium">
+                Line Bazar, Near Kali Mandir, Purnea,<br>
+                Bihar, India - 854301
+            </p>
+            <div class="text-xs text-gray-500 font-medium">
+                Phone / WhatsApp: <strong class="text-gray-800">7992368659</strong>
             </div>
-
+        </div>
+        <div class="flex items-center gap-4 border-t border-gray-100 pt-3 text-xs mt-2">
+            <button @click="showAddressModal = true; editMode = true" class="text-[var(--color-primary)] font-bold hover:underline flex items-center gap-1">
+                <i data-lucide="edit" class="w-3.5 h-3.5"></i> Edit
+            </button>
+            <button @click="addr1 = false; totalAddresses--" class="text-red-500 font-bold hover:underline flex items-center gap-1">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
+            </button>
         </div>
     </div>
 
-    <!-- Modal: Add / Edit Address Modal -->
-    <div x-show="showAddressModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm" x-transition>
-        <div class="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl">
-            <div class="flex justify-between items-center border-b border-gray-100 pb-3">
-                <h3 class="font-bold text-gray-900 text-base font-outfit" x-text="editMode ? 'Edit Shipping Address' : 'Add New Shipping Address'"></h3>
-                <button @click="showAddressModal = false" class="text-gray-400 hover:text-gray-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+    <!-- Address 2 (Work) -->
+    <div x-show="addr2" x-transition class="bg-white p-6 rounded-3xl border border-gray-200 shadow-sm flex flex-col justify-between gap-4 relative">
+        <div class="space-y-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <h3 class="font-bold text-gray-900 text-sm font-outfit">Bishwas IT Solution</h3>
+                </div>
+                <span class="bg-[var(--color-background)] text-gray-500 text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider border border-gray-200">Work</span>
             </div>
-            
-            <form @submit.prevent="showAddressModal = false; successMsg = true; if(!editMode) { totalAddresses++ }; setTimeout(() => successMsg = false, 4000)" class="space-y-4 text-xs">
-                
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block font-bold text-gray-700 mb-1">Receiver's Name *</label>
-                        <input type="text" :value="editMode ? 'Navratan Kumar' : ''" required placeholder="Full Name" class="w-full p-3 bg-[var(--color-background)] border rounded-xl font-medium outline-none focus:bg-white focus:border-[var(--color-primary)] transition" />
-                    </div>
-                    <div>
-                        <label class="block font-bold text-gray-700 mb-1">Phone Number *</label>
-                        <input type="tel" :value="editMode ? '7992368659' : ''" required placeholder="10-digit mobile number" class="w-full p-3 bg-[var(--color-background)] border rounded-xl font-medium outline-none focus:bg-white focus:border-[var(--color-primary)] transition" />
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block font-bold text-gray-700 mb-1">Street Address *</label>
-                    <input type="text" :value="editMode ? 'Line Bazar, Near Kali Mandir' : ''" required placeholder="Flat, House no., Building, Company, Apartment" class="w-full p-3 bg-[var(--color-background)] border rounded-xl font-medium outline-none focus:bg-white focus:border-[var(--color-primary)] transition" />
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div>
-                        <label class="block font-bold text-gray-700 mb-1">Pincode *</label>
-                        <input type="text" :value="editMode ? '854301' : ''" required placeholder="6-digit PIN" class="w-full p-3 bg-[var(--color-background)] border rounded-xl font-medium outline-none focus:bg-white focus:border-[var(--color-primary)] transition" />
-                    </div>
-                    <div>
-                        <label class="block font-bold text-gray-700 mb-1">City / Town *</label>
-                        <input type="text" :value="editMode ? 'Purnea' : ''" required placeholder="City name" class="w-full p-3 bg-[var(--color-background)] border rounded-xl font-medium outline-none focus:bg-white focus:border-[var(--color-primary)] transition" />
-                    </div>
-                    <div>
-                        <label class="block font-bold text-gray-700 mb-1">State *</label>
-                        <input type="text" :value="editMode ? 'Bihar' : ''" required placeholder="State name" class="w-full p-3 bg-[var(--color-background)] border rounded-xl font-medium outline-none focus:bg-white focus:border-[var(--color-primary)] transition" />
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block font-bold text-gray-700 mb-1">Address Type</label>
-                    <div class="flex gap-4">
-                        <label class="flex items-center gap-2 font-semibold text-gray-700 cursor-pointer">
-                            <input type="radio" name="addressType" checked class="w-4 h-4 text-[var(--color-primary)] focus:ring-[var(--color-primary)]" />
-                            <span>Home (All day delivery)</span>
-                        </label>
-                        <label class="flex items-center gap-2 font-semibold text-gray-700 cursor-pointer">
-                            <input type="radio" name="addressType" class="w-4 h-4 text-[var(--color-primary)] focus:ring-[var(--color-primary)]" />
-                            <span>Work (Delivery between 10 AM - 5 PM)</span>
-                        </label>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-2 pt-2">
-                    <input type="checkbox" id="defaultAddr" checked class="w-4 h-4 text-[var(--color-primary)] rounded focus:ring-[var(--color-primary)]" />
-                    <label for="defaultAddr" class="font-bold text-gray-700 cursor-pointer">Set as default shipping address</label>
-                </div>
-
-                <button type="submit" class="w-full bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white font-bold py-3.5 rounded-xl text-xs shadow-md shadow-blue-500/20 transition">Save Address</button>
-            </form>
+            <p class="text-xs text-gray-500 leading-relaxed font-medium">
+                Rambagh Road, Opp. Zila School, Purnea,<br>
+                Bihar, India - 854302
+            </p>
+            <div class="text-xs text-gray-500 font-medium">
+                Phone / WhatsApp: <strong class="text-gray-800">7992368659</strong>
+            </div>
+        </div>
+        <div class="flex items-center justify-between border-t border-gray-100 pt-3 text-xs mt-2">
+            <div class="flex items-center gap-4">
+                <button @click="showAddressModal = true; editMode = true" class="text-[var(--color-primary)] font-bold hover:underline flex items-center gap-1">
+                    <i data-lucide="edit" class="w-3.5 h-3.5"></i> Edit
+                </button>
+                <button @click="addr2 = false; totalAddresses--" class="text-red-500 font-bold hover:underline flex items-center gap-1">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
+                </button>
+            </div>
+            <button @click="successMsg = true; editMode = true; setTimeout(() => successMsg = false, 3000)" class="text-[var(--color-primary)] font-semibold hover:underline">Set as Default</button>
         </div>
     </div>
 
+</div>
+
+<!-- Empty State -->
+<div x-show="totalAddresses === 0" x-transition class="bg-white p-12 rounded-3xl border border-gray-200 shadow-sm text-center space-y-4" x-cloak>
+    <div class="w-16 h-16 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center mx-auto shadow-inner">
+        <i data-lucide="map-pin" class="w-8 h-8 text-[var(--color-primary)]"></i>
+    </div>
+    <div class="space-y-1">
+        <h3 class="font-extrabold text-gray-900 text-lg font-outfit">No Saved Addresses</h3>
+        <p class="text-xs text-gray-400 max-w-sm mx-auto">Please add a shipping address so that we can deliver products to your doorstep.</p>
+    </div>
+    <button @click="showAddressModal = true; editMode = false" class="bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white px-6 py-3 rounded-xl font-bold text-xs shadow-md shadow-blue-500/20 transition">
+        Add Address Now
+    </button>
+</div>
+{% endblock %}
+
+{% block modals %}
+<!-- Modal: Add / Edit Address Modal -->
+<div x-show="showAddressModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm" x-transition>
+    <div class="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl">
+        <div class="flex justify-between items-center border-b border-gray-100 pb-3">
+            <h3 class="font-bold text-gray-900 text-base font-outfit" x-text="editMode ? 'Edit Shipping Address' : 'Add New Shipping Address'"></h3>
+            <button @click="showAddressModal = false" class="text-gray-400 hover:text-gray-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        
+        <form @submit.prevent="showAddressModal = false; successMsg = true; if(!editMode) { totalAddresses++ }; setTimeout(() => successMsg = false, 4000)" class="space-y-4 text-xs">
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Receiver's Name *</label>
+                    <input type="text" :value="editMode ? 'Navratan Kumar' : ''" required placeholder="Full Name" class="w-full p-3 bg-[var(--color-background)] border rounded-xl font-medium outline-none focus:bg-white focus:border-[var(--color-primary)] transition" />
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Phone Number *</label>
+                    <input type="tel" :value="editMode ? '7992368659' : ''" required placeholder="10-digit mobile number" class="w-full p-3 bg-[var(--color-background)] border rounded-xl font-medium outline-none focus:bg-white focus:border-[var(--color-primary)] transition" />
+                </div>
+            </div>
+
+            <div>
+                <label class="block font-bold text-gray-700 mb-1">Street Address *</label>
+                <input type="text" :value="editMode ? 'Line Bazar, Near Kali Mandir' : ''" required placeholder="Flat, House no., Building, Company, Apartment" class="w-full p-3 bg-[var(--color-background)] border rounded-xl font-medium outline-none focus:bg-white focus:border-[var(--color-primary)] transition" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Pincode *</label>
+                    <input type="text" :value="editMode ? '854301' : ''" required placeholder="6-digit PIN" class="w-full p-3 bg-[var(--color-background)] border rounded-xl font-medium outline-none focus:bg-white focus:border-[var(--color-primary)] transition" />
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">City / Town *</label>
+                    <input type="text" :value="editMode ? 'Purnea' : ''" required placeholder="City name" class="w-full p-3 bg-[var(--color-background)] border rounded-xl font-medium outline-none focus:bg-white focus:border-[var(--color-primary)] transition" />
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">State *</label>
+                    <input type="text" :value="editMode ? 'Bihar' : ''" required placeholder="State name" class="w-full p-3 bg-[var(--color-background)] border rounded-xl font-medium outline-none focus:bg-white focus:border-[var(--color-primary)] transition" />
+                </div>
+            </div>
+
+            <div>
+                <label class="block font-bold text-gray-700 mb-1">Address Type</label>
+                <div class="flex gap-4">
+                    <label class="flex items-center gap-2 font-semibold text-gray-700 cursor-pointer">
+                        <input type="radio" name="addressType" checked class="w-4 h-4 text-[var(--color-primary)] focus:ring-[var(--color-primary)]" />
+                        <span>Home (All day delivery)</span>
+                    </label>
+                    <label class="flex items-center gap-2 font-semibold text-gray-700 cursor-pointer">
+                        <input type="radio" name="addressType" class="w-4 h-4 text-[var(--color-primary)] focus:ring-[var(--color-primary)]" />
+                        <span>Work (Delivery between 10 AM - 5 PM)</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-2">
+                <input type="checkbox" id="defaultAddr" checked class="w-4 h-4 text-[var(--color-primary)] rounded focus:ring-[var(--color-primary)]" />
+                <label for="defaultAddr" class="font-bold text-gray-700 cursor-pointer">Set as default shipping address</label>
+            </div>
+
+            <button type="submit" class="w-full bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white font-bold py-3.5 rounded-xl text-xs shadow-md shadow-blue-500/20 transition">Save Address</button>
+        </form>
+    </div>
 </div>
 {% endblock %}

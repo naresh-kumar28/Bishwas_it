@@ -1,173 +1,98 @@
-{% extends 'base.html' %}
+{% extends 'account_base.html' %}
 
 {% block title %}My Profile — Bishwas IT Solution{% endblock %}
 
-{% block content %}
-<div class="bg-[var(--color-background)] min-h-screen" x-data="{ successMsg: false }">
-    
-    <!-- Mobile Sub-navigation (scrollable bar visible only on mobile/tablet) -->
-    <div class="lg:hidden flex overflow-x-auto gap-2 pb-2 scrollbar-none border-b border-gray-200 bg-white px-4 py-3 sticky top-0 z-20">
-        <a href="{% url 'dashboard' %}" class="px-4 py-2 bg-gray-50 text-gray-600 hover:text-gray-900 text-xs font-bold rounded-lg whitespace-nowrap transition">Dashboard</a>
-        <a href="{% url 'account_orders' %}" class="px-4 py-2 bg-gray-50 text-gray-600 hover:text-gray-900 text-xs font-bold rounded-lg whitespace-nowrap transition">Order History</a>
-        <a href="{% url 'wishlist' %}" class="px-4 py-2 bg-gray-50 text-gray-600 hover:text-gray-900 text-xs font-bold rounded-lg whitespace-nowrap transition">Wishlist</a>
-        <a href="{% url 'shop' %}" class="px-4 py-2 bg-gray-50 text-gray-600 hover:text-gray-900 text-xs font-bold rounded-lg whitespace-nowrap transition">Admin</a>
-        <a href="{% url 'profile' %}" class="px-4 py-2 bg-[var(--color-primary)] text-white text-xs font-bold rounded-lg whitespace-nowrap shadow-sm">Profile</a>
-        <a href="{% url 'addresses' %}" class="px-4 py-2 bg-gray-50 text-gray-600 hover:text-gray-900 text-xs font-bold rounded-lg whitespace-nowrap transition">Addresses</a>
-        <a href="{% url 'change_password' %}" class="px-4 py-2 bg-gray-50 text-gray-600 hover:text-gray-900 text-xs font-bold rounded-lg whitespace-nowrap transition">Change Password</a>
-        <a href="{% url 'forgot_password' %}" class="px-4 py-2 bg-gray-50 text-gray-600 hover:text-gray-900 text-xs font-bold rounded-lg whitespace-nowrap transition">Reset Password</a>
-    </div>
+{% block x_data %}x-data="{ successMsg: false }"{% endblock %}
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+{% block account_content %}
+<!-- Notification Alert -->
+<div x-show="successMsg" x-transition class="bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-2xl flex items-center gap-3 text-xs font-semibold shadow-sm" x-cloak>
+    <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600"></i>
+    <span>Profile details updated successfully!</span>
+</div>
+
+<!-- Page Header Card -->
+<div class="bg-white p-6 sm:p-8 rounded-3xl border border-gray-200 shadow-sm">
+    <span class="text-xs text-[var(--color-primary)] font-bold uppercase tracking-wider">Account Dashboard</span>
+    <h1 class="text-2xl font-extrabold text-gray-900 font-outfit mt-1">My Personal Profile</h1>
+    <p class="text-xs text-gray-400 mt-1">Update your account information, contact details, and preferences.</p>
+</div>
+
+<!-- Form Card -->
+<div class="bg-white p-6 sm:p-8 rounded-3xl border border-gray-200 shadow-sm">
+    <form @submit.prevent="successMsg = true; setTimeout(() => successMsg = false, 4000)" class="space-y-6">
+        
+        <!-- Avatar / Photo Uploader -->
+        <div class="flex flex-col sm:flex-row items-center gap-6 pb-6 border-b border-gray-100">
+            <div class="relative">
+                <div class="w-24 h-24 rounded-full bg-blue-100 text-[var(--color-primary)] flex items-center justify-center font-bold text-3xl font-outfit shadow-inner border-2 border-white">
+                    NK
+                </div>
+                <button type="button" class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[var(--color-primary)] text-white flex items-center justify-center border-2 border-white shadow hover:bg-[var(--color-primary-hover)] transition">
+                    <i data-lucide="camera" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="text-center sm:text-left space-y-1">
+                <h3 class="font-bold text-gray-900 text-sm font-outfit">Profile Picture</h3>
+                <p class="text-[11px] text-gray-400 max-w-[240px]">JPG, PNG format only. Recommended resolution 256x256 pixels.</p>
+                <div class="flex gap-2 pt-1 justify-center sm:justify-start">
+                    <button type="button" class="px-3 py-1.5 bg-gray-50 border hover:bg-gray-100 rounded-lg text-[10px] font-bold text-gray-600 transition">Upload Image</button>
+                    <button type="button" class="px-3 py-1.5 text-[10px] font-bold text-red-600 hover:underline">Remove</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Input Fields Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
             
-            <!-- Left Sidebar (Visible only on desktop) -->
-            <div class="hidden lg:flex lg:col-span-3 bg-white border border-gray-200 rounded-3xl p-6 flex-col justify-start space-y-6 shadow-sm">
-                
-                <!-- Logo & Brand Header -->
-                <div class="space-y-6">
-                    <div class="flex items-center gap-2 px-2">
-                        <i data-lucide="layout-dashboard" class="w-6 h-6 text-[var(--color-primary)]"></i>
-                        <span class="text-xl font-extrabold text-gray-900 font-outfit">Bishwas IT</span>
-                    </div>
-
-                    <!-- Navigation Links -->
-                    <nav class="space-y-1.5">
-                        <a href="{% url 'dashboard' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition">
-                            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
-                        </a>
-                        <a href="{% url 'account_orders' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition">
-                            <i data-lucide="history" class="w-4 h-4"></i> Order History
-                        </a>
-                        <a href="{% url 'wishlist' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition">
-                            <i data-lucide="heart" class="w-4 h-4"></i> Wishlist
-                        </a>
-                        <a href="{% url 'profile' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10 transition">
-                            <i data-lucide="user" class="w-4 h-4"></i> Profile
-                        </a>
-                        <a href="{% url 'addresses' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition">
-                            <i data-lucide="map-pin" class="w-4 h-4"></i> Addresses
-                        </a>
-                        <a href="{% url 'change_password' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition">
-                            <i data-lucide="lock" class="w-4 h-4"></i> Change Password
-                        </a>
-                        <a href="{% url 'forgot_password' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition">
-                            <i data-lucide="key-round" class="w-4 h-4"></i> Reset Password
-                        </a>
-                        <a href="{% url 'admin_dashboard' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition">
-                            <i data-lucide="shield-check" class="w-4 h-4"></i> Admin Panel
-                        </a>
-                    </nav>
-                </div>
-
-                <!-- Bottom User Info & CTA -->
-                <div class="space-y-4">
-                    <div class="border-t border-gray-100 pt-4">
-                        <a href="#" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-500 hover:text-red-600 hover:bg-red-50 transition">
-                            <i data-lucide="log-out" class="w-4 h-4"></i> Logout
-                        </a>
-                    </div>
-
-                </div>
-
+            <!-- Full Name -->
+            <div class="space-y-1.5">
+                <label class="block font-bold text-gray-700">Full Name *</label>
+                <input type="text" value="Navratan Kumar" required class="w-full px-4 py-3 bg-[var(--color-background)] border border-gray-200 focus:border-[var(--color-primary)] focus:bg-white rounded-xl font-medium outline-none transition" />
             </div>
 
-            <!-- Right Main Content Area -->
-            <div class="lg:col-span-9 space-y-6">
-                
-                <!-- Notification Alert -->
-                <div x-show="successMsg" x-transition class="bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-2xl flex items-center gap-3 text-xs font-semibold shadow-sm" x-cloak>
-                    <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600"></i>
-                    <span>Profile details updated successfully!</span>
-                </div>
+            <!-- Email Address -->
+            <div class="space-y-1.5">
+                <label class="block font-bold text-gray-700">Email Address *</label>
+                <input type="email" value="bishwasitsolution@gmail.com" required class="w-full px-4 py-3 bg-[var(--color-background)] border border-gray-200 focus:border-[var(--color-primary)] focus:bg-white rounded-xl font-medium outline-none transition" />
+            </div>
 
-                <!-- Page Header Card -->
-                <div class="bg-white p-6 sm:p-8 rounded-3xl border border-gray-200 shadow-sm">
-                    <span class="text-xs text-[var(--color-primary)] font-bold uppercase tracking-wider">Account Dashboard</span>
-                    <h1 class="text-2xl font-extrabold text-gray-900 font-outfit mt-1">My Personal Profile</h1>
-                    <p class="text-xs text-gray-400 mt-1">Update your account information, contact details, and preferences.</p>
-                </div>
+            <!-- Phone Number -->
+            <div class="space-y-1.5">
+                <label class="block font-bold text-gray-700">Phone / WhatsApp Number *</label>
+                <input type="tel" value="7992368659" required class="w-full px-4 py-3 bg-[var(--color-background)] border border-gray-200 focus:border-[var(--color-primary)] focus:bg-white rounded-xl font-medium outline-none transition" />
+            </div>
 
-                <!-- Form Card -->
-                <div class="bg-white p-6 sm:p-8 rounded-3xl border border-gray-200 shadow-sm">
-                    <form @submit.prevent="successMsg = true; setTimeout(() => successMsg = false, 4000)" class="space-y-6">
-                        
-                        <!-- Avatar / Photo Uploader -->
-                        <div class="flex flex-col sm:flex-row items-center gap-6 pb-6 border-b border-gray-100">
-                            <div class="relative">
-                                <div class="w-24 h-24 rounded-full bg-blue-100 text-[var(--color-primary)] flex items-center justify-center font-bold text-3xl font-outfit shadow-inner border-2 border-white">
-                                    NK
-                                </div>
-                                <button type="button" class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[var(--color-primary)] text-white flex items-center justify-center border-2 border-white shadow hover:bg-[var(--color-primary-hover)] transition">
-                                    <i data-lucide="camera" class="w-4 h-4"></i>
-                                </button>
-                            </div>
-                            <div class="text-center sm:text-left space-y-1">
-                                <h3 class="font-bold text-gray-900 text-sm font-outfit">Profile Picture</h3>
-                                <p class="text-[11px] text-gray-400 max-w-[240px]">JPG, PNG format only. Recommended resolution 256x256 pixels.</p>
-                                <div class="flex gap-2 pt-1 justify-center sm:justify-start">
-                                    <button type="button" class="px-3 py-1.5 bg-gray-50 border hover:bg-gray-100 rounded-lg text-[10px] font-bold text-gray-600 transition">Upload Image</button>
-                                    <button type="button" class="px-3 py-1.5 text-[10px] font-bold text-red-600 hover:underline">Remove</button>
-                                </div>
-                            </div>
-                        </div>
+            <!-- Alternate Phone -->
+            <div class="space-y-1.5">
+                <label class="block font-bold text-gray-700">Alternate Contact Number</label>
+                <input type="tel" placeholder="Enter alternate number" class="w-full px-4 py-3 bg-[var(--color-background)] border border-gray-200 focus:border-[var(--color-primary)] focus:bg-white rounded-xl font-medium outline-none transition" />
+            </div>
 
-                        <!-- Form Input Fields Grid -->
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
-                            
-                            <!-- Full Name -->
-                            <div class="space-y-1.5">
-                                <label class="block font-bold text-gray-700">Full Name *</label>
-                                <input type="text" value="Navratan Kumar" required class="w-full px-4 py-3 bg-[var(--color-background)] border border-gray-200 focus:border-[var(--color-primary)] focus:bg-white rounded-xl font-medium outline-none transition" />
-                            </div>
+            <!-- Business / Enterprise Name -->
+            <div class="space-y-1.5">
+                <label class="block font-bold text-gray-700">Business / Shop Name (Optional)</label>
+                <input type="text" value="Bishwas IT Solution" class="w-full px-4 py-3 bg-[var(--color-background)] border border-gray-200 focus:border-[var(--color-primary)] focus:bg-white rounded-xl font-medium outline-none transition" />
+            </div>
 
-                            <!-- Email Address -->
-                            <div class="space-y-1.5">
-                                <label class="block font-bold text-gray-700">Email Address *</label>
-                                <input type="email" value="bishwasitsolution@gmail.com" required class="w-full px-4 py-3 bg-[var(--color-background)] border border-gray-200 focus:border-[var(--color-primary)] focus:bg-white rounded-xl font-medium outline-none transition" />
-                            </div>
-
-                            <!-- Phone Number -->
-                            <div class="space-y-1.5">
-                                <label class="block font-bold text-gray-700">Phone / WhatsApp Number *</label>
-                                <input type="tel" value="7992368659" required class="w-full px-4 py-3 bg-[var(--color-background)] border border-gray-200 focus:border-[var(--color-primary)] focus:bg-white rounded-xl font-medium outline-none transition" />
-                            </div>
-
-                            <!-- Alternate Phone -->
-                            <div class="space-y-1.5">
-                                <label class="block font-bold text-gray-700">Alternate Contact Number</label>
-                                <input type="tel" placeholder="Enter alternate number" class="w-full px-4 py-3 bg-[var(--color-background)] border border-gray-200 focus:border-[var(--color-primary)] focus:bg-white rounded-xl font-medium outline-none transition" />
-                            </div>
-
-                            <!-- Business / Enterprise Name -->
-                            <div class="space-y-1.5">
-                                <label class="block font-bold text-gray-700">Business / Shop Name (Optional)</label>
-                                <input type="text" value="Bishwas IT Solution" class="w-full px-4 py-3 bg-[var(--color-background)] border border-gray-200 focus:border-[var(--color-primary)] focus:bg-white rounded-xl font-medium outline-none transition" />
-                            </div>
-
-                            <!-- City / Location -->
-                            <div class="space-y-1.5">
-                                <label class="block font-bold text-gray-700">City / State *</label>
-                                <input type="text" value="Purnea, Bihar" required class="w-full px-4 py-3 bg-[var(--color-background)] border border-gray-200 focus:border-[var(--color-primary)] focus:bg-white rounded-xl font-medium outline-none transition" />
-                            </div>
-
-                        </div>
-
-                        <!-- Divider -->
-                        <div class="border-t border-gray-100 pt-6 flex flex-col sm:flex-row justify-end items-center gap-3">
-                            <a href="{% url 'dashboard' %}" class="w-full sm:w-auto text-center px-6 py-3 rounded-xl border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 font-extrabold text-xs transition">
-                                Cancel
-                            </a>
-                            <button type="submit" class="w-full sm:w-auto px-8 py-3 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white font-extrabold text-xs rounded-xl shadow-md shadow-blue-500/20 transition">
-                                Save Profile Details
-                            </button>
-                        </div>
-
-                    </form>
-                </div>
-
+            <!-- City / Location -->
+            <div class="space-y-1.5">
+                <label class="block font-bold text-gray-700">City / State *</label>
+                <input type="text" value="Purnea, Bihar" required class="w-full px-4 py-3 bg-[var(--color-background)] border border-gray-200 focus:border-[var(--color-primary)] focus:bg-white rounded-xl font-medium outline-none transition" />
             </div>
 
         </div>
-    </div>
+
+        <!-- Divider -->
+        <div class="border-t border-gray-100 pt-6 flex flex-col sm:flex-row justify-end items-center gap-3">
+            <a href="{% url 'dashboard' %}" class="w-full sm:w-auto text-center px-6 py-3 rounded-xl border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 font-extrabold text-xs transition">
+                Cancel
+            </a>
+            <button type="submit" class="w-full sm:w-auto px-8 py-3 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white font-extrabold text-xs rounded-xl shadow-md shadow-blue-500/20 transition">
+                Save Profile Details
+            </button>
+        </div>
+
+    </form>
 </div>
 {% endblock %}

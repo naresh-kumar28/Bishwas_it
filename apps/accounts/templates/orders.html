@@ -1,183 +1,180 @@
-{% extends 'base.html' %}
+{% extends 'account_base.html' %}
 
 {% block title %}My Orders — Bishwas IT Solution{% endblock %}
 
-{% block content %}
-<div class="py-12 bg-[var(--color-background)]" x-data="{ showReturnModal: false, showCancelModal: false, returnReason: '' }">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+{% block x_data %}x-data="{ showReturnModal: false, showCancelModal: false, returnReason: '' }"{% endblock %}
+
+{% block account_content %}
+<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 sm:p-8 rounded-3xl border border-gray-200 shadow-sm">
+    <div>
+        <span class="text-xs text-[var(--color-primary)] font-bold uppercase tracking-wider">Account Dashboard</span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 font-outfit mt-1">My Orders & Returns</h1>
+    </div>
+    <a href="{% url 'dashboard' %}" class="text-xs font-bold text-[var(--color-primary)] hover:underline flex items-center gap-1">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Back to Dashboard
+    </a>
+</div>
+
+<!-- Orders List Container -->
+<div class="space-y-6">
+    
+    <!-- Order Card 1: Active Order -->
+    <div class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-gray-100 pb-4">
             <div>
-                <span class="text-xs text-[var(--color-primary)] font-bold uppercase tracking-wider">Account Dashboard</span>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 font-outfit">My Orders & Returns</h1>
+                <div class="flex items-center gap-3">
+                    <span class="font-bold text-gray-900 text-sm font-outfit">Order #BIT-ORD-89201</span>
+                    <span class="bg-blue-50 text-[var(--color-primary)] border border-blue-200 text-xs font-bold px-3 py-0.5 rounded-full">
+                        Processing & Shipping
+                    </span>
+                </div>
+                <p class="text-xs text-gray-400 mt-1">Placed on 21 Jul 2026 • Payment: Razorpay Online (Paid)</p>
             </div>
-            <a href="{% url 'dashboard' %}" class="text-xs font-bold text-[var(--color-primary)] hover:underline flex items-center gap-1">
-                <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Back to Dashboard
-            </a>
+
+            <div class="flex items-center gap-3">
+                <button @click="showCancelModal = true" class="px-3.5 py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-bold transition">
+                    Cancel Order
+                </button>
+                <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-200 text-xs font-bold transition">
+                    Tax Invoice
+                </button>
+            </div>
         </div>
 
-        <!-- Orders List Container -->
-        <div class="space-y-6">
-            
-            <!-- Order Card 1: Active Order -->
-            <div class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 shadow-sm space-y-6">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-gray-100 pb-4">
+        <!-- Items Row -->
+        <div class="space-y-3">
+            <div class="flex items-center justify-between text-xs">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-xl bg-[var(--color-background)] flex items-center justify-center text-[var(--color-primary)]">
+                        <i data-lucide="laptop" class="w-6 h-6"></i>
+                    </div>
                     <div>
-                        <div class="flex items-center gap-3">
-                            <span class="font-bold text-gray-900 text-sm font-outfit">Order #BIT-ORD-89201</span>
-                            <span class="bg-blue-50 text-[var(--color-primary)] border border-blue-200 text-xs font-bold px-3 py-0.5 rounded-full">
-                                Processing & Shipping
-                            </span>
-                        </div>
-                        <p class="text-xs text-gray-400 mt-1">Placed on 21 Jul 2026 • Payment: Razorpay Online (Paid)</p>
-                    </div>
-
-                    <div class="flex items-center gap-3">
-                        <button @click="showCancelModal = true" class="px-3.5 py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-bold transition">
-                            Cancel Order
-                        </button>
-                        <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-200 text-xs font-bold transition">
-                            Tax Invoice
-                        </button>
+                        <div class="font-bold text-gray-900">Dell Latitude 5400 i5 8th Gen (16GB/512GB)</div>
+                        <div class="text-gray-500">Qty: 1 • Price: ₹22,999</div>
                     </div>
                 </div>
-
-                <!-- Items Row -->
-                <div class="space-y-3">
-                    <div class="flex items-center justify-between text-xs">
-                        <div class="flex items-center gap-3">
-                            <div class="w-12 h-12 rounded-xl bg-[var(--color-background)] flex items-center justify-center text-[var(--color-primary)]">
-                                <i data-lucide="laptop" class="w-6 h-6"></i>
-                            </div>
-                            <div>
-                                <div class="font-bold text-gray-900">Dell Latitude 5400 i5 8th Gen (16GB/512GB)</div>
-                                <div class="text-gray-500">Qty: 1 • Price: ₹22,999</div>
-                            </div>
-                        </div>
-                        <span class="font-bold text-gray-900 font-outfit">₹22,999</span>
-                    </div>
-
-                    <div class="flex items-center justify-between text-xs">
-                        <div class="flex items-center gap-3">
-                            <div class="w-12 h-12 rounded-xl bg-[var(--color-background)] flex items-center justify-center text-amber-500">
-                                <i data-lucide="zap" class="w-6 h-6"></i>
-                            </div>
-                            <div>
-                                <div class="font-bold text-gray-900">Dell Original 65W Type-C Adapter</div>
-                                <div class="text-gray-500">Qty: 1 • Price: ₹1,499</div>
-                            </div>
-                        </div>
-                        <span class="font-bold text-gray-900 font-outfit">₹1,499</span>
-                    </div>
-                </div>
-
-                <!-- Footer Summary -->
-                <div class="flex justify-between items-center border-t border-gray-100 pt-4 text-xs">
-                    <span class="text-gray-500">Delivering to: <strong class="text-gray-800">Line Bazar, Purnea</strong></span>
-                    <span class="font-extrabold text-lg text-[var(--color-primary)] font-outfit">Total: ₹24,498</span>
-                </div>
+                <span class="font-bold text-gray-900 font-outfit">₹22,999</span>
             </div>
 
-            <!-- Order Card 2: Delivered Order with Return Request option -->
-            <div class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 shadow-sm space-y-6">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-gray-100 pb-4">
+            <div class="flex items-center justify-between text-xs">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-xl bg-[var(--color-background)] flex items-center justify-center text-amber-500">
+                        <i data-lucide="zap" class="w-6 h-6"></i>
+                    </div>
                     <div>
-                        <div class="flex items-center gap-3">
-                            <span class="font-bold text-gray-900 text-sm font-outfit">Order #BIT-ORD-77109</span>
-                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-0.5 rounded-full">
-                                Delivered
-                            </span>
-                        </div>
-                        <p class="text-xs text-gray-400 mt-1">Delivered on 14 Jul 2026 • Payment: Cash on Delivery (COD)</p>
-                    </div>
-
-                    <div class="flex items-center gap-3">
-                        <button @click="showReturnModal = true" class="px-3.5 py-2 rounded-xl border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-blue-50 text-xs font-bold transition">
-                            Request Return / Replacement
-                        </button>
+                        <div class="font-bold text-gray-900">Dell Original 65W Type-C Adapter</div>
+                        <div class="text-gray-500">Qty: 1 • Price: ₹1,499</div>
                     </div>
                 </div>
-
-                <div class="flex items-center justify-between text-xs">
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-xl bg-[var(--color-background)] flex items-center justify-center text-emerald-600">
-                            <i data-lucide="camera" class="w-6 h-6"></i>
-                        </div>
-                        <div>
-                            <div class="font-bold text-gray-900">CP Plus 4 Camera HD CCTV Kit</div>
-                            <div class="text-gray-500">Qty: 1 • Delivered via BlueDart</div>
-                        </div>
-                    </div>
-                    <span class="font-bold text-gray-900 font-outfit">₹11,499</span>
-                </div>
+                <span class="font-bold text-gray-900 font-outfit">₹1,499</span>
             </div>
-
         </div>
 
-    </div>
-
-    <!-- Modal: Return & Replacement Request with Photo Upload -->
-    <div x-show="showReturnModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm">
-        <div class="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl">
-            <div class="flex justify-between items-center border-b border-gray-100 pb-3">
-                <h3 class="font-bold text-gray-900 text-base font-outfit">Return / Replacement Request</h3>
-                <button @click="showReturnModal = false" class="text-gray-400 hover:text-gray-600"><i data-lucide="x" class="w-5 h-5"></i></button>
-            </div>
-            
-            <form @submit.prevent="showReturnModal = false" class="space-y-4 text-xs">
-                <div>
-                    <label class="block font-bold text-gray-700 mb-1">Select Request Type</label>
-                    <select class="w-full p-3 bg-[var(--color-background)] border rounded-xl font-semibold">
-                        <option>Return & Refund</option>
-                        <option>Replacement with Same Product</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block font-bold text-gray-700 mb-1">Reason for Return *</label>
-                    <select x-model="returnReason" required class="w-full p-3 bg-[var(--color-background)] border rounded-xl font-semibold">
-                        <option value="">-- Choose Reason --</option>
-                        <option value="damaged">Damaged Product Received</option>
-                        <option value="wrong">Wrong Product Delivered</option>
-                        <option value="missing">Missing Accessories</option>
-                        <option value="defective">Defective / Not Turning On</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block font-bold text-gray-700 mb-1">Detailed Description of Problem</label>
-                    <textarea rows="3" placeholder="Please describe defect or damage details..." class="w-full p-3 bg-[var(--color-background)] border rounded-xl"></textarea>
-                </div>
-
-                <!-- Photo Upload Box for Damage Verification -->
-                <div>
-                    <label class="block font-bold text-gray-700 mb-1">Upload Product & Damage Photos (Required)</label>
-                    <div class="border-2 border-dashed border-gray-300 rounded-2xl p-4 text-center bg-[var(--color-background)]">
-                        <i data-lucide="camera" class="w-6 h-6 text-gray-400 mx-auto mb-1"></i>
-                        <span class="text-gray-600 font-semibold block">Click to upload product & box photos</span>
-                        <span class="text-[10px] text-gray-400">Max 3 images</span>
-                    </div>
-                </div>
-
-                <button type="submit" class="w-full bg-[var(--color-primary)] text-white font-bold py-3.5 rounded-xl text-xs">Submit Return Request</button>
-            </form>
+        <!-- Footer Summary -->
+        <div class="flex justify-between items-center border-t border-gray-100 pt-4 text-xs">
+            <span class="text-gray-500">Delivering to: <strong class="text-gray-800">Line Bazar, Purnea</strong></span>
+            <span class="font-extrabold text-lg text-[var(--color-primary)] font-outfit">Total: ₹24,498</span>
         </div>
     </div>
 
-    <!-- Modal: Cancel Order Confirmation -->
-    <div x-show="showCancelModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm">
-        <div class="bg-white w-full max-w-md rounded-3xl p-6 space-y-4 text-center shadow-2xl">
-            <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
-                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+    <!-- Order Card 2: Delivered Order with Return Request option -->
+    <div class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-gray-100 pb-4">
+            <div>
+                <div class="flex items-center gap-3">
+                    <span class="font-bold text-gray-900 text-sm font-outfit">Order #BIT-ORD-77109</span>
+                    <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-0.5 rounded-full">
+                        Delivered
+                    </span>
+                </div>
+                <p class="text-xs text-gray-400 mt-1">Delivered on 14 Jul 2026 • Payment: Cash on Delivery (COD)</p>
             </div>
-            <h3 class="font-bold text-gray-900 text-lg font-outfit">Cancel Order #BIT-ORD-89201?</h3>
-            <p class="text-xs text-gray-500">Are you sure you want to cancel this order? Paid amount will be refunded to your original payment method.</p>
-            <div class="flex gap-3 pt-2">
-                <button @click="showCancelModal = false" class="flex-1 bg-gray-100 text-gray-700 font-bold py-3 rounded-xl text-xs">Keep Order</button>
-                <button @click="showCancelModal = false" class="flex-1 bg-red-600 text-white font-bold py-3 rounded-xl text-xs">Confirm Cancel</button>
+
+            <div class="flex items-center gap-3">
+                <button @click="showReturnModal = true" class="px-3.5 py-2 rounded-xl border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-blue-50 text-xs font-bold transition">
+                    Request Return / Replacement
+                </button>
             </div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-[var(--color-background)] flex items-center justify-center text-emerald-600">
+                    <i data-lucide="camera" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="font-bold text-gray-900">CP Plus 4 Camera HD CCTV Kit</div>
+                    <div class="text-gray-500">Qty: 1 • Delivered via BlueDart</div>
+                </div>
+            </div>
+            <span class="font-bold text-gray-900 font-outfit">₹11,499</span>
         </div>
     </div>
 
+</div>
+{% endblock %}
+
+{% block modals %}
+<!-- Modal: Return & Replacement Request with Photo Upload -->
+<div x-show="showReturnModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl">
+        <div class="flex justify-between items-center border-b border-gray-100 pb-3">
+            <h3 class="font-bold text-gray-900 text-base font-outfit">Return / Replacement Request</h3>
+            <button @click="showReturnModal = false" class="text-gray-400 hover:text-gray-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        
+        <form @submit.prevent="showReturnModal = false" class="space-y-4 text-xs">
+            <div>
+                <label class="block font-bold text-gray-700 mb-1">Select Request Type</label>
+                <select class="w-full p-3 bg-[var(--color-background)] border rounded-xl font-semibold">
+                    <option>Return & Refund</option>
+                    <option>Replacement with Same Product</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block font-bold text-gray-700 mb-1">Reason for Return *</label>
+                <select x-model="returnReason" required class="w-full p-3 bg-[var(--color-background)] border rounded-xl font-semibold">
+                    <option value="">-- Choose Reason --</option>
+                    <option value="damaged">Damaged Product Received</option>
+                    <option value="wrong">Wrong Product Delivered</option>
+                    <option value="missing">Missing Accessories</option>
+                    <option value="defective">Defective / Not Turning On</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block font-bold text-gray-700 mb-1">Detailed Description of Problem</label>
+                <textarea rows="3" placeholder="Please describe defect or damage details..." class="w-full p-3 bg-[var(--color-background)] border rounded-xl"></textarea>
+            </div>
+
+            <!-- Photo Upload Box for Damage Verification -->
+            <div>
+                <label class="block font-bold text-gray-700 mb-1">Upload Product & Damage Photos (Required)</label>
+                <div class="border-2 border-dashed border-gray-300 rounded-2xl p-4 text-center bg-[var(--color-background)]">
+                    <i data-lucide="camera" class="w-6 h-6 text-gray-400 mx-auto mb-1"></i>
+                    <span class="text-gray-600 font-semibold block">Click to upload product & box photos</span>
+                    <span class="text-[10px] text-gray-400">Max 3 images</span>
+                </div>
+            </div>
+
+            <button type="submit" class="w-full bg-[var(--color-primary)] text-white font-bold py-3.5 rounded-xl text-xs">Submit Return Request</button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Cancel Order Confirmation -->
+<div x-show="showCancelModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 space-y-4 text-center shadow-2xl">
+        <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+            <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        </div>
+        <h3 class="font-bold text-gray-900 text-lg font-outfit">Cancel Order #BIT-ORD-89201?</h3>
+        <p class="text-xs text-gray-500">Are you sure you want to cancel this order? Paid amount will be refunded to your original payment method.</p>
+        <div class="flex gap-3 pt-2">
+            <button @click="showCancelModal = false" class="flex-1 bg-gray-100 text-gray-700 font-bold py-3 rounded-xl text-xs">Keep Order</button>
+            <button @click="showCancelModal = false" class="flex-1 bg-red-600 text-white font-bold py-3 rounded-xl text-xs">Confirm Cancel</button>
+        </div>
+    </div>
 </div>
 {% endblock %}
