@@ -12,6 +12,7 @@ urlpatterns = [
     path('checkout/', views.checkout, name='checkout'),
     path('save-address/', views.save_address, name='save_address'),
     path('get-address/<int:address_id>/', views.get_address_json, name='get_address_json'),
+    path('set-default-address/<int:address_id>/', views.set_default_address, name='set_default_address'),
     path('delete-address/<int:address_id>/', views.delete_address, name='delete_address'),
     path('place-order/', views.place_order, name='place_order'),
     path('verify-payment/', views.verify_payment, name='verify_payment'),

@@ -29,64 +29,10 @@
                         </button>
                     </div>
 
-                    <!-- Existing Address Cards Radio List -->
-                    {% if addresses %}
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        {% for addr in addresses %}
-                        <label 
-                            @click="selectedAddress = '{{ addr.id }}'"
-                            class="p-4 rounded-2xl border-2 cursor-pointer transition relative block bg-white dark:bg-gray-800/50"
-                            :class="selectedAddress === '{{ addr.id }}' ? 'border-[var(--color-primary)] bg-blue-50/10 dark:bg-blue-950/40 shadow-sm' : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'"
-                        >
-                            <input type="radio" name="address" value="{{ addr.id }}" :checked="selectedAddress === '{{ addr.id }}'" class="sr-only">
-                            <div class="flex items-start gap-3">
-                                <!-- Radio circle -->
-                                <div class="mt-1 shrink-0 flex items-center justify-center w-5 h-5 rounded-full border-2 transition"
-                                     :class="selectedAddress === '{{ addr.id }}' ? 'border-[var(--color-primary)]' : 'border-gray-300 dark:border-gray-600'">
-                                     <div class="w-2.5 h-2.5 rounded-full bg-[var(--color-primary)]" x-show="selectedAddress === '{{ addr.id }}'"></div>
-                                </div>
-                                <div class="space-y-1 flex-1">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <div class="flex items-center gap-2">
-                                            <span class="font-extrabold text-sm text-gray-900 dark:text-white font-outfit">{{ addr.full_name }}</span>
-                                            {% if addr.is_default %}
-                                            <span class="bg-blue-50 dark:bg-blue-900/40 text-[var(--color-primary)] dark:text-blue-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-100 dark:border-blue-800/50">Default</span>
-                                            {% endif %}
-                                            <span class="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-[10px] font-semibold px-2 py-0.5 rounded-full capitalize">{{ addr.address_type }}</span>
-                                        </div>
-                                        <div class="flex items-center gap-2">
-                                            <button type="button" @click.stop="openEditAddressModal({{ addr.id }})" class="text-xs font-bold text-[var(--color-primary)] hover:underline">
-                                                Edit
-                                            </button>
-                                            <button type="button" @click.stop="deleteAddress({{ addr.id }})" class="text-xs font-bold text-red-500 hover:underline">
-                                                Delete
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">{{ addr.address_line1 }}{% if addr.address_line2 %}, {{ addr.address_line2 }}{% endif %}, {{ addr.city }}, {{ addr.state }} - {{ addr.pincode }}</p>
-                                    <p class="text-xs font-semibold text-gray-800 dark:text-gray-200 pt-1">+91 {{ addr.phone }}</p>
-                                </div>
-                            </div>
-                        </label>
-                        {% endfor %}
+                    <!-- Existing Address Cards Radio List Container -->
+                    <div id="checkout-address-list">
+                        {% include 'partials/checkout_address_list.html' with addresses=addresses %}
                     </div>
-                    {% else %}
-                    <!-- No addresses found prompt -->
-                    <div class="text-center py-6 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl space-y-3">
-                        <i data-lucide="map-pin-off" class="w-8 h-8 text-gray-400 dark:text-gray-500 mx-auto"></i>
-                        <p class="text-xs font-semibold text-gray-500 dark:text-gray-400">No saved addresses found. Please add an address to continue.</p>
-                        <button type="button" @click="openAddAddressModal()" class="inline-flex items-center gap-1.5 bg-[var(--color-primary)] text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow-sm">
-                            <i data-lucide="plus" class="w-4 h-4"></i> Add Shipping Address
-                        </button>
-                    </div>
-                    {% endif %}
-
-                    <!-- Add New Address Button -->
-                    {% if addresses %}
-                    <button type="button" @click="openAddAddressModal()" class="w-full py-3.5 rounded-2xl border-2 border-dashed border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 text-gray-600 dark:text-gray-300 font-bold text-xs flex items-center justify-center gap-2 transition bg-gray-50/50 dark:bg-gray-800/60 hover:bg-gray-100 dark:hover:bg-gray-700/60">
-                        <i data-lucide="plus" class="w-4 h-4 text-[var(--color-primary)]"></i> Add Another Address
-                    </button>
-                    {% endif %}
                 </div>
 
                 <!-- Section 2: Payment Method Selection -->
@@ -239,54 +185,67 @@
                 <button type="button" @click="showAddressModal = false" class="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             
-            <form @submit.prevent="saveAddress()" class="space-y-4 text-xs">
+            <form 
+                hx-post="{% url 'save_address' %}"
+                hx-target="#checkout-address-list"
+                hx-swap="innerHTML"
+                @htmx:after-request="showAddressModal = false; if ($event.detail.successful) { const newId = $event.detail.xhr.getResponseHeader('X-New-Address-Id'); if (newId) selectedAddress = newId; }"
+                class="space-y-4 text-xs">
+                {% csrf_token %}
+                <input type="hidden" name="view_type" value="checkout">
+                <input type="hidden" name="address_id" :value="editingAddressId">
+
                 <div>
                     <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">Full Name</label>
-                    <input type="text" x-model="formFullName" required placeholder="e.g. Navratan Kumar" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
+                    <input type="text" name="full_name" x-model="formFullName" required placeholder="e.g. Navratan Kumar" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">Mobile Number</label>
-                        <input type="tel" x-model="formPhone" required placeholder="7992368659" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
+                        <input type="tel" name="phone" x-model="formPhone" required placeholder="7992368659" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
                     </div>
                     <div>
                         <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">Pincode</label>
-                        <input type="text" x-model="formPincode" required placeholder="854301" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
+                        <input type="text" name="pincode" x-model="formPincode" required placeholder="854301" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
                     </div>
                 </div>
                 <div>
                     <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">Address (House No, Street, Landmark)</label>
-                    <input type="text" x-model="formAddress1" required placeholder="Near Zila School, Line Bazar" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
+                    <input type="text" name="address_line1" x-model="formAddress1" required placeholder="Near Zila School, Line Bazar" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">Landmark / Address Line 2</label>
+                    <input type="text" name="address_line2" x-model="formAddress2" placeholder="Landmark, Sector (Optional)" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">City / Town</label>
-                        <input type="text" x-model="formCity" required placeholder="Purnea" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
+                        <input type="text" name="city" x-model="formCity" required placeholder="Purnea" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
                     </div>
                     <div>
                         <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">State</label>
-                        <input type="text" x-model="formState" required placeholder="Bihar" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
+                        <input type="text" name="state" x-model="formState" required placeholder="Bihar" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
                     </div>
                 </div>
 
                 <div class="flex items-center justify-between gap-4 pt-2">
                     <div class="flex items-center gap-4">
                         <label class="flex items-center gap-1.5 cursor-pointer">
-                            <input type="radio" name="modal_address_type" value="home" x-model="formAddressType">
+                            <input type="radio" name="address_type" value="home" x-model="formAddressType">
                             <span class="font-semibold text-gray-700 dark:text-gray-300">Home</span>
                         </label>
                         <label class="flex items-center gap-1.5 cursor-pointer">
-                            <input type="radio" name="modal_address_type" value="work" x-model="formAddressType">
+                            <input type="radio" name="address_type" value="work" x-model="formAddressType">
                             <span class="font-semibold text-gray-700 dark:text-gray-300">Work</span>
                         </label>
                         <label class="flex items-center gap-1.5 cursor-pointer">
-                            <input type="radio" name="modal_address_type" value="other" x-model="formAddressType">
+                            <input type="radio" name="address_type" value="other" x-model="formAddressType">
                             <span class="font-semibold text-gray-700 dark:text-gray-300">Other</span>
                         </label>
                     </div>
 
                     <label class="flex items-center gap-1.5 cursor-pointer">
-                        <input type="checkbox" x-model="formIsDefault" class="rounded border-gray-300 dark:border-gray-700 text-[var(--color-primary)]">
+                        <input type="checkbox" name="is_default" value="true" x-model="formIsDefault" class="rounded border-gray-300 dark:border-gray-700 text-[var(--color-primary)]">
                         <span class="font-semibold text-gray-700 dark:text-gray-300">Default Address</span>
                     </label>
                 </div>
@@ -351,76 +310,20 @@
                 this.showAddressModal = true;
             },
 
-            openEditAddressModal(addrId) {
+            openEditAddressModal(addrId, fullName, phone, email, line1, line2, city, state, pincode, type, isDefault) {
                 this.modalMode = "edit";
                 this.editingAddressId = addrId;
-                fetch(`/cart/get-address/${addrId}/`)
-                    .then(res => res.json())
-                    .then(data => {
-                        this.formFullName = data.full_name;
-                        this.formPhone = data.phone;
-                        this.formEmail = data.email || "";
-                        this.formAddress1 = data.address_line1;
-                        this.formAddress2 = data.address_line2 || "";
-                        this.formCity = data.city;
-                        this.formState = data.state;
-                        this.formPincode = data.pincode;
-                        this.formAddressType = data.address_type || "home";
-                        this.formIsDefault = data.is_default;
-                        this.showAddressModal = true;
-                    });
-            },
-
-            saveAddress() {
-                const formData = new FormData();
-                if (this.editingAddressId) {
-                    formData.append("address_id", this.editingAddressId);
-                }
-                formData.append("full_name", this.formFullName);
-                formData.append("phone", this.formPhone);
-                formData.append("email", this.formEmail);
-                formData.append("address_line1", this.formAddress1);
-                formData.append("address_line2", this.formAddress2);
-                formData.append("city", this.formCity);
-                formData.append("state", this.formState);
-                formData.append("pincode", this.formPincode);
-                formData.append("address_type", this.formAddressType);
-                if (this.formIsDefault) {
-                    formData.append("is_default", "true");
-                }
-
-                fetch("{% url 'save_address' %}", {
-                    method: "POST",
-                    headers: {
-                        "X-CSRFToken": "{{ csrf_token }}",
-                        "X-Requested-With": "XMLHttpRequest"
-                    },
-                    body: formData
-                })
-                .then(res => res.json())
-                .then(data => {
-                    this.showAddressModal = false;
-                    window.location.reload();
-                })
-                .catch(err => {
-                    this.showAddressModal = false;
-                    window.location.reload();
-                });
-            },
-
-            deleteAddress(addrId) {
-                if (confirm("Are you sure you want to delete this address?")) {
-                    fetch(`/cart/delete-address/${addrId}/`, {
-                        method: "POST",
-                        headers: {
-                            "X-CSRFToken": "{{ csrf_token }}"
-                        }
-                    })
-                    .then(res => res.json())
-                    .then(data => {
-                        window.location.reload();
-                    });
-                }
+                this.formFullName = fullName || "";
+                this.formPhone = phone || "";
+                this.formEmail = email || "";
+                this.formAddress1 = line1 || "";
+                this.formAddress2 = line2 || "";
+                this.formCity = city || "Purnea";
+                this.formState = state || "Bihar";
+                this.formPincode = pincode || "";
+                this.formAddressType = type || "home";
+                this.formIsDefault = !!isDefault;
+                this.showAddressModal = true;
             },
 
             submitOrder() {

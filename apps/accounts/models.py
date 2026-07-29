@@ -28,8 +28,20 @@ class CustomUser(AbstractUser):
     username = None
     email = models.EmailField(unique=True)
     phone_number = models.CharField(max_length=15, unique=True, blank=True, null=True)
+    profile_picture = models.ImageField(upload_to='profile_pics/', blank=True, null=True)
 
     objects = AccountManager()
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = []
+
+    @property
+    def display_name(self):
+        full_name = self.get_full_name().strip()
+        if full_name:
+            return full_name
+        if self.first_name:
+            return self.first_name
+        if self.email:
+            return self.email.split('@')[0].title()
+        return "User"

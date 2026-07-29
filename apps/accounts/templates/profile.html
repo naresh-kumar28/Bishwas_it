@@ -1,98 +1,15 @@
-{% extends 'account_base.html' %}
+{% extends base_template|default:'account_base.html' %}
 
 {% block title %}My Profile — Bishwas IT Solution{% endblock %}
 
-{% block x_data %}x-data="{ successMsg: false }"{% endblock %}
-
 {% block account_content %}
-<!-- Notification Alert -->
-<div x-show="successMsg" x-transition class="bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-2xl flex items-center gap-3 text-xs font-semibold shadow-sm" x-cloak>
-    <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600"></i>
-    <span>Profile details updated successfully!</span>
-</div>
-
 <!-- Page Header Card -->
-<div class="bg-white p-6 sm:p-8 rounded-3xl border border-gray-200 shadow-sm">
+<div class="bg-white p-6 sm:p-8 rounded-3xl border border-gray-200 shadow-sm mb-6">
     <span class="text-xs text-[var(--color-primary)] font-bold uppercase tracking-wider">Account Dashboard</span>
     <h1 class="text-2xl font-extrabold text-gray-900 font-outfit mt-1">My Personal Profile</h1>
-    <p class="text-xs text-gray-400 mt-1">Update your account information, contact details, and preferences.</p>
+    <p class="text-xs text-gray-400 mt-1">Update your account information and contact details.</p>
 </div>
 
-<!-- Form Card -->
-<div class="bg-white p-6 sm:p-8 rounded-3xl border border-gray-200 shadow-sm">
-    <form @submit.prevent="successMsg = true; setTimeout(() => successMsg = false, 4000)" class="space-y-6">
-        
-        <!-- Avatar / Photo Uploader -->
-        <div class="flex flex-col sm:flex-row items-center gap-6 pb-6 border-b border-gray-100">
-            <div class="relative">
-                <div class="w-24 h-24 rounded-full bg-blue-100 text-[var(--color-primary)] flex items-center justify-center font-bold text-3xl font-outfit shadow-inner border-2 border-white">
-                    NK
-                </div>
-                <button type="button" class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[var(--color-primary)] text-white flex items-center justify-center border-2 border-white shadow hover:bg-[var(--color-primary-hover)] transition">
-                    <i data-lucide="camera" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <div class="text-center sm:text-left space-y-1">
-                <h3 class="font-bold text-gray-900 text-sm font-outfit">Profile Picture</h3>
-                <p class="text-[11px] text-gray-400 max-w-[240px]">JPG, PNG format only. Recommended resolution 256x256 pixels.</p>
-                <div class="flex gap-2 pt-1 justify-center sm:justify-start">
-                    <button type="button" class="px-3 py-1.5 bg-gray-50 border hover:bg-gray-100 rounded-lg text-[10px] font-bold text-gray-600 transition">Upload Image</button>
-                    <button type="button" class="px-3 py-1.5 text-[10px] font-bold text-red-600 hover:underline">Remove</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Form Input Fields Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
-            
-            <!-- Full Name -->
-            <div class="space-y-1.5">
-                <label class="block font-bold text-gray-700">Full Name *</label>
-                <input type="text" value="Navratan Kumar" required class="w-full px-4 py-3 bg-[var(--color-background)] border border-gray-200 focus:border-[var(--color-primary)] focus:bg-white rounded-xl font-medium outline-none transition" />
-            </div>
-
-            <!-- Email Address -->
-            <div class="space-y-1.5">
-                <label class="block font-bold text-gray-700">Email Address *</label>
-                <input type="email" value="bishwasitsolution@gmail.com" required class="w-full px-4 py-3 bg-[var(--color-background)] border border-gray-200 focus:border-[var(--color-primary)] focus:bg-white rounded-xl font-medium outline-none transition" />
-            </div>
-
-            <!-- Phone Number -->
-            <div class="space-y-1.5">
-                <label class="block font-bold text-gray-700">Phone / WhatsApp Number *</label>
-                <input type="tel" value="7992368659" required class="w-full px-4 py-3 bg-[var(--color-background)] border border-gray-200 focus:border-[var(--color-primary)] focus:bg-white rounded-xl font-medium outline-none transition" />
-            </div>
-
-            <!-- Alternate Phone -->
-            <div class="space-y-1.5">
-                <label class="block font-bold text-gray-700">Alternate Contact Number</label>
-                <input type="tel" placeholder="Enter alternate number" class="w-full px-4 py-3 bg-[var(--color-background)] border border-gray-200 focus:border-[var(--color-primary)] focus:bg-white rounded-xl font-medium outline-none transition" />
-            </div>
-
-            <!-- Business / Enterprise Name -->
-            <div class="space-y-1.5">
-                <label class="block font-bold text-gray-700">Business / Shop Name (Optional)</label>
-                <input type="text" value="Bishwas IT Solution" class="w-full px-4 py-3 bg-[var(--color-background)] border border-gray-200 focus:border-[var(--color-primary)] focus:bg-white rounded-xl font-medium outline-none transition" />
-            </div>
-
-            <!-- City / Location -->
-            <div class="space-y-1.5">
-                <label class="block font-bold text-gray-700">City / State *</label>
-                <input type="text" value="Purnea, Bihar" required class="w-full px-4 py-3 bg-[var(--color-background)] border border-gray-200 focus:border-[var(--color-primary)] focus:bg-white rounded-xl font-medium outline-none transition" />
-            </div>
-
-        </div>
-
-        <!-- Divider -->
-        <div class="border-t border-gray-100 pt-6 flex flex-col sm:flex-row justify-end items-center gap-3">
-            <a href="{% url 'dashboard' %}" class="w-full sm:w-auto text-center px-6 py-3 rounded-xl border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 font-extrabold text-xs transition">
-                Cancel
-            </a>
-            <button type="submit" class="w-full sm:w-auto px-8 py-3 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white font-extrabold text-xs rounded-xl shadow-md shadow-blue-500/20 transition">
-                Save Profile Details
-            </button>
-        </div>
-
-    </form>
-</div>
+<!-- Profile Form Card Partial -->
+{% include 'partials/profile_form_card.html' %}
 {% endblock %}

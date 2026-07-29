@@ -4,16 +4,7 @@
 <div class="bg-[var(--color-background)] min-h-screen" {% block x_data %}{% endblock %}>
     
     <!-- Mobile Sub-navigation (scrollable bar visible only on mobile/tablet) -->
-    <div class="lg:hidden flex overflow-x-auto gap-2 pb-2 scrollbar-none border-b border-gray-200 bg-white px-4 py-3 sticky top-0 z-20">
-        <a href="{% url 'dashboard' %}" class="px-4 py-2 {% if active_tab == 'dashboard' or request.resolver_match.url_name == 'dashboard' %}bg-[var(--color-primary)] text-white shadow-sm{% else %}bg-gray-50 text-gray-600 hover:text-gray-900 transition{% endif %} text-xs font-bold rounded-lg whitespace-nowrap">Dashboard</a>
-        <a href="{% url 'account_orders' %}" class="px-4 py-2 {% if active_tab == 'orders' or request.resolver_match.url_name == 'account_orders' %}bg-[var(--color-primary)] text-white shadow-sm{% else %}bg-gray-50 text-gray-600 hover:text-gray-900 transition{% endif %} text-xs font-bold rounded-lg whitespace-nowrap">Order History</a>
-        <a href="{% url 'wishlist' %}" class="px-4 py-2 {% if active_tab == 'wishlist' or request.resolver_match.url_name == 'wishlist' %}bg-[var(--color-primary)] text-white shadow-sm{% else %}bg-gray-50 text-gray-600 hover:text-gray-900 transition{% endif %} text-xs font-bold rounded-lg whitespace-nowrap">Wishlist</a>
-        <a href="{% url 'profile' %}" class="px-4 py-2 {% if active_tab == 'profile' or request.resolver_match.url_name == 'profile' %}bg-[var(--color-primary)] text-white shadow-sm{% else %}bg-gray-50 text-gray-600 hover:text-gray-900 transition{% endif %} text-xs font-bold rounded-lg whitespace-nowrap">Profile</a>
-        <a href="{% url 'addresses' %}" class="px-4 py-2 {% if active_tab == 'addresses' or request.resolver_match.url_name == 'addresses' %}bg-[var(--color-primary)] text-white shadow-sm{% else %}bg-gray-50 text-gray-600 hover:text-gray-900 transition{% endif %} text-xs font-bold rounded-lg whitespace-nowrap">Addresses</a>
-        <a href="{% url 'change_password' %}" class="px-4 py-2 {% if active_tab == 'change_password' or request.resolver_match.url_name == 'change_password' %}bg-[var(--color-primary)] text-white shadow-sm{% else %}bg-gray-50 text-gray-600 hover:text-gray-900 transition{% endif %} text-xs font-bold rounded-lg whitespace-nowrap">Change Password</a>
-        <a href="{% url 'forgot_password' %}" class="px-4 py-2 {% if active_tab == 'forgot_password' or request.resolver_match.url_name == 'forgot_password' %}bg-[var(--color-primary)] text-white shadow-sm{% else %}bg-gray-50 text-gray-600 hover:text-gray-900 transition{% endif %} text-xs font-bold rounded-lg whitespace-nowrap">Reset Password</a>
-        <a href="{% url 'admin_dashboard' %}" class="px-4 py-2 bg-gray-50 text-gray-600 hover:text-gray-900 text-xs font-bold rounded-lg whitespace-nowrap transition">Admin Panel</a>
-    </div>
+    {% include 'partials/account_mobile_subnav.html' %}
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -24,61 +15,67 @@
                 <!-- User Profile Sidebar Header (matching reference image & website theme) -->
                 <div class="space-y-5">
                     <div class="flex items-center gap-3 px-1 pb-4 border-b border-gray-100">
-                        <div class="w-11 h-11 rounded-full bg-blue-100/70 text-[var(--color-primary)] flex items-center justify-center font-bold text-base font-outfit shrink-0 shadow-inner">
-                            {{ request.user.first_name|slice:":1"|upper|default:request.user.email|slice:":1"|upper|default:"U" }}
+                        {% if request.user.is_authenticated %}
+                        {% if request.user.profile_picture %}
+                        <img src="{{ request.user.profile_picture.url }}" class="w-11 h-11 rounded-full object-cover shrink-0 shadow-inner border border-gray-200" alt="{{ request.user.display_name }}">
+                        {% else %}
+                        <div class="w-11 h-11 rounded-full bg-blue-100/70 text-[var(--color-primary)] flex items-center justify-center font-bold text-base font-outfit shrink-0 shadow-inner uppercase">
+                            {% if request.user.first_name and request.user.last_name %}
+                                {{ request.user.first_name|slice:":1" }}{{ request.user.last_name|slice:":1" }}
+                            {% else %}
+                                {{ request.user.display_name|slice:":2" }}
+                            {% endif %}
                         </div>
+                        {% endif %}
                         <div class="min-w-0 flex-1">
                             <h3 class="font-extrabold text-gray-900 text-sm sm:text-base font-outfit truncate leading-snug">
-                                Hi, {{ request.user.first_name|default:request.user.email|cut:"@gmail.com"|title|default:"User" }}
+                                Hi, {{ request.user.display_name }}
                             </h3>
                             <p class="text-[11px] text-gray-400 font-medium truncate leading-tight mt-0.5">
                                 {{ request.user.email }}
                             </p>
                         </div>
+                        {% else %}
+                        <div class="w-11 h-11 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center font-bold text-base font-outfit shrink-0 shadow-inner">
+                            <i data-lucide="user" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <h3 class="font-extrabold text-gray-900 text-sm sm:text-base font-outfit truncate leading-snug">
+                                Guest User
+                            </h3>
+                            <a href="{% url 'login' %}" class="text-[11px] text-[var(--color-primary)] font-semibold hover:underline truncate leading-tight mt-0.5 block">
+                                Sign in to sync your data
+                            </a>
+                        </div>
+                        {% endif %}
                     </div>
 
                     <!-- Navigation Links -->
-                    <nav class="space-y-1.5">
-                        <a href="{% url 'dashboard' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm {% if active_tab == 'dashboard' or request.resolver_match.url_name == 'dashboard' %}font-bold bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10{% else %}font-semibold text-gray-500 hover:text-gray-900 hover:bg-gray-50{% endif %} transition">
-                            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
-                        </a>
-                        <a href="{% url 'account_orders' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm {% if active_tab == 'orders' or request.resolver_match.url_name == 'account_orders' %}font-bold bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10{% else %}font-semibold text-gray-500 hover:text-gray-900 hover:bg-gray-50{% endif %} transition">
-                            <i data-lucide="history" class="w-4 h-4"></i> Order History
-                        </a>
-                        <a href="{% url 'wishlist' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm {% if active_tab == 'wishlist' or request.resolver_match.url_name == 'wishlist' %}font-bold bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10{% else %}font-semibold text-gray-500 hover:text-gray-900 hover:bg-gray-50{% endif %} transition">
-                            <i data-lucide="heart" class="w-4 h-4"></i> Wishlist
-                        </a>
-                        <a href="{% url 'profile' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm {% if active_tab == 'profile' or request.resolver_match.url_name == 'profile' %}font-bold bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10{% else %}font-semibold text-gray-500 hover:text-gray-900 hover:bg-gray-50{% endif %} transition">
-                            <i data-lucide="user" class="w-4 h-4"></i> Profile
-                        </a>
-                        <a href="{% url 'addresses' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm {% if active_tab == 'addresses' or request.resolver_match.url_name == 'addresses' %}font-bold bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10{% else %}font-semibold text-gray-500 hover:text-gray-900 hover:bg-gray-50{% endif %} transition">
-                            <i data-lucide="map-pin" class="w-4 h-4"></i> Addresses
-                        </a>
-                        <a href="{% url 'change_password' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm {% if active_tab == 'change_password' or request.resolver_match.url_name == 'change_password' %}font-bold bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10{% else %}font-semibold text-gray-500 hover:text-gray-900 hover:bg-gray-50{% endif %} transition">
-                            <i data-lucide="lock" class="w-4 h-4"></i> Change Password
-                        </a>
-                        <a href="{% url 'forgot_password' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm {% if active_tab == 'forgot_password' or request.resolver_match.url_name == 'forgot_password' %}font-bold bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10{% else %}font-semibold text-gray-500 hover:text-gray-900 hover:bg-gray-50{% endif %} transition">
-                            <i data-lucide="key-round" class="w-4 h-4"></i> Reset Password
-                        </a>
-                        <a href="{% url 'admin_dashboard' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition">
-                            <i data-lucide="shield-check" class="w-4 h-4"></i> Admin Panel
-                        </a>
-                    </nav>
+                    {% include 'partials/account_sidebar_nav.html' %}
                 </div>
 
                 <!-- Bottom User Info & CTA -->
                 <div class="space-y-4">
                     <div class="border-t border-gray-100 pt-4">
-                        <a href="{% url 'logout' %}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-500 hover:text-red-600 hover:bg-red-50 transition">
-                            <i data-lucide="log-out" class="w-4 h-4"></i> Logout
+                        {% if request.user.is_authenticated %}
+                        <form action="{% url 'logout' %}" method="post" class="w-full">
+                            {% csrf_token %}
+                            <button type="submit" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-500 hover:text-red-600 hover:bg-red-50 text-left transition">
+                                <i data-lucide="log-out" class="w-4 h-4"></i> Logout
+                            </button>
+                        </form>
+                        {% else %}
+                        <a href="{% url 'login' %}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-[var(--color-primary)] hover:bg-blue-50 transition">
+                            <i data-lucide="log-in" class="w-4 h-4"></i> Login / Register
                         </a>
+                        {% endif %}
                     </div>
                 </div>
 
             </div>
 
             <!-- Right Main Content Area -->
-            <div class="lg:col-span-9 space-y-6">
+            <div id="account-main-content" class="lg:col-span-9 space-y-6">
                 {% if messages %}
                     <div class="space-y-3">
                         {% for message in messages %}
@@ -88,8 +85,60 @@
                         {% endfor %}
                     </div>
                 {% endif %}
-                {% block account_content %}{% endblock %}
+
+                <!-- Skeleton Loader (Shown during HTMX tab loading) -->
+                <div id="account-skeleton-loader" class="htmx-indicator space-y-6">
+                    <div class="bg-white p-6 sm:p-8 rounded-3xl border border-gray-200 shadow-sm space-y-3 animate-pulse">
+                        <div class="h-3.5 bg-blue-100 rounded-full w-28"></div>
+                        <div class="h-7 bg-gray-200 rounded-xl w-64"></div>
+                        <div class="h-3 bg-gray-100 rounded-lg w-80"></div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-white p-6 rounded-3xl border border-gray-200 shadow-sm space-y-4 animate-pulse">
+                            <div class="flex justify-between items-center">
+                                <div class="h-4 bg-gray-200 rounded-lg w-32"></div>
+                                <div class="h-4 bg-gray-100 rounded-md w-16"></div>
+                            </div>
+                            <div class="h-3 bg-gray-100 rounded-md w-full"></div>
+                            <div class="h-3 bg-gray-100 rounded-md w-2/3"></div>
+                            <div class="pt-3 border-t border-gray-100 flex justify-between">
+                                <div class="h-4 bg-gray-200 rounded-md w-16"></div>
+                                <div class="h-4 bg-gray-200 rounded-md w-20"></div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-3xl border border-gray-200 shadow-sm space-y-4 animate-pulse">
+                            <div class="flex justify-between items-center">
+                                <div class="h-4 bg-gray-200 rounded-lg w-32"></div>
+                                <div class="h-4 bg-gray-100 rounded-md w-16"></div>
+                            </div>
+                            <div class="h-3 bg-gray-100 rounded-md w-full"></div>
+                            <div class="h-3 bg-gray-100 rounded-md w-2/3"></div>
+                            <div class="pt-3 border-t border-gray-100 flex justify-between">
+                                <div class="h-4 bg-gray-200 rounded-md w-16"></div>
+                                <div class="h-4 bg-gray-200 rounded-md w-20"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="account-content-wrapper" class="space-y-6">
+                    {% block account_content %}{% endblock %}
+                </div>
             </div>
+
+<style>
+    #account-skeleton-loader {
+        display: none !important;
+    }
+    #account-main-content.htmx-request #account-skeleton-loader,
+    body.htmx-request #account-skeleton-loader {
+        display: block !important;
+    }
+    #account-main-content.htmx-request #account-content-wrapper,
+    body.htmx-request #account-content-wrapper {
+        display: none !important;
+    }
+</style>
 
         </div>
     </div>

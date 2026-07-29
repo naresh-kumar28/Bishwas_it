@@ -131,14 +131,29 @@
                     <!-- Account / User Dropdown -->
                     <div class="relative" @click.away="userDropdownOpen = false">
                         <button @click="userDropdownOpen = !userDropdownOpen" class="flex flex-col items-center gap-1 text-gray-600 hover:text-[var(--color-primary)] transition">
-                            <i data-lucide="user" class="w-5 h-5 md:w-6 md:h-6 stroke-[1.5]"></i>
+                            {% if request.user.is_authenticated %}
+                                {% if request.user.profile_picture %}
+                                    <img src="{{ request.user.profile_picture.url }}" alt="{{ request.user.display_name }}" class="w-6 h-6 md:w-7 md:h-7 rounded-full object-cover border border-gray-200 shadow-xs">
+                                {% else %}
+                                    <div class="w-6 h-6 md:w-7 md:h-7 rounded-full bg-[var(--color-primary)] text-white text-[10px] md:text-xs font-bold flex items-center justify-center border border-white shadow-xs font-outfit uppercase">
+                                        {% if request.user.first_name and request.user.last_name %}
+                                            {{ request.user.first_name|slice:":1" }}{{ request.user.last_name|slice:":1" }}
+                                        {% else %}
+                                            {{ request.user.display_name|slice:":2" }}
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            {% else %}
+                                <i data-lucide="user" class="w-5 h-5 md:w-6 md:h-6 stroke-[1.5]"></i>
+                            {% endif %}
                             <span class="text-[10px] md:text-xs font-medium">Account</span>
                         </button>
 
                         <div x-cloak x-show="userDropdownOpen" x-transition class="absolute right-0 mt-3 w-56 bg-white rounded-xl shadow-lg border border-gray-100 py-2 z-50">
+                            {% if request.user.is_authenticated %}
                             <div class="px-4 py-2 border-b border-gray-100">
                                 <p class="text-xs text-gray-500">Signed in as</p>
-                                <p class="text-sm font-bold text-gray-900 truncate">Navratan Kumar</p>
+                                <p class="text-sm font-bold text-gray-900 truncate">{{ request.user.display_name }}</p>
                             </div>
                             <a href="{% url 'dashboard' %}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-[var(--color-primary)]">
                                 <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
@@ -149,14 +164,31 @@
                             <a href="{% url 'services' %}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-[var(--color-primary)]">
                                 <i data-lucide="wrench" class="w-4 h-4"></i> Repair Status
                             </a>
+                            {% if request.user.is_staff or request.user.is_superuser %}
                             <div class="border-t border-gray-100 my-1"></div>
                             <a href="{% url 'admin_dashboard' %}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-amber-700 bg-amber-50 hover:bg-amber-100 font-semibold">
                                 <i data-lucide="shield-alert" class="w-4 h-4"></i> Admin Panel
                             </a>
+                            {% endif %}
                             <div class="border-t border-gray-100 my-1"></div>
-                            <a href="{% url 'logout' %}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-[var(--color-danger)] hover:bg-red-50">
-                                <i data-lucide="log-out" class="w-4 h-4"></i> Logout
+                            <form action="{% url 'logout' %}" method="post" class="w-full">
+                                {% csrf_token %}
+                                <button type="submit" class="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-[var(--color-danger)] hover:bg-red-50 text-left font-medium transition">
+                                    <i data-lucide="log-out" class="w-4 h-4"></i> Logout
+                                </button>
+                            </form>
+                            {% else %}
+                            <div class="px-4 py-2 border-b border-gray-100">
+                                <p class="text-xs text-gray-500">Welcome Guest</p>
+                                <p class="text-xs font-bold text-gray-900">Sign in to manage orders</p>
+                            </div>
+                            <a href="{% url 'login' %}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-[var(--color-primary)]">
+                                <i data-lucide="log-in" class="w-4 h-4"></i> Login
                             </a>
+                            <a href="{% url 'register' %}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-[var(--color-primary)]">
+                                <i data-lucide="user-plus" class="w-4 h-4"></i> Register
+                            </a>
+                            {% endif %}
                         </div>
                     </div>
                 </div>

@@ -1,4 +1,4 @@
-{% extends 'account_base.html' %}
+{% extends base_template|default:'account_base.html' %}
 
 {% block title %}My Wishlist — Bishwas IT Solution{% endblock %}
 
@@ -16,6 +16,19 @@
         Continue Shopping
     </a>
 </div>
+
+{% if not request.user.is_authenticated %}
+<!-- Guest Wishlist Notice Banner -->
+<div class="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-4 flex items-center justify-between gap-4 text-xs text-amber-900 shadow-sm">
+    <div class="flex items-center gap-2.5">
+        <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
+        <span>You are currently viewing a <strong>guest wishlist</strong>. <a href="{% url 'login' %}" class="underline font-bold hover:text-amber-950">Sign in</a> to save your favorites permanently across devices.</span>
+    </div>
+    <a href="{% url 'login' %}" class="shrink-0 bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg font-bold text-[11px] transition">
+        Sign In
+    </a>
+</div>
+{% endif %}
 
 <!-- Wishlist Products Grid -->
 <div id="wishlist-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

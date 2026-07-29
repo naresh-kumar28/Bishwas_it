@@ -76,7 +76,7 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     {% block extra_head %}{% endblock %}
 </head>
-<body class="flex flex-col min-h-full font-sans bg-[var(--color-background)] text-[var(--color-text-primary)]">
+<body class="flex flex-col min-h-full font-sans bg-[var(--color-background)] text-[var(--color-text-primary)]" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
     
     <!-- Header -->
     {% block header %}

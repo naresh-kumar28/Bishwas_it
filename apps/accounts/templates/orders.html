@@ -1,4 +1,4 @@
-{% extends 'account_base.html' %}
+{% extends base_template|default:'account_base.html' %}
 
 {% block title %}My Orders — Bishwas IT Solution{% endblock %}
 
@@ -57,9 +57,15 @@
             {% for item in order.items %}
             <div class="flex items-center justify-between text-xs">
                 <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-xl bg-[var(--color-background)] flex items-center justify-center text-[var(--color-primary)] shrink-0">
+                    {% if item.image_url %}
+                    <div class="w-12 h-12 rounded-xl bg-white border border-gray-200 flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
+                        <img src="{{ item.image_url }}" alt="{{ item.title }}" class="w-full h-full object-cover">
+                    </div>
+                    {% else %}
+                    <div class="w-12 h-12 rounded-xl bg-blue-100/50 flex items-center justify-center text-[var(--color-primary)] shrink-0">
                         <i data-lucide="package" class="w-6 h-6"></i>
                     </div>
+                    {% endif %}
                     <div>
                         <div class="font-bold text-gray-900">{{ item.title }}</div>
                         <div class="text-gray-500">Qty: {{ item.quantity }} • Price: ₹{{ item.unit_price }}</div>

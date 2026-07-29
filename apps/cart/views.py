@@ -298,9 +298,9 @@ def checkout(request):
 
     # User addresses
     if request.user.is_authenticated:
-        addresses = UserAddress.objects.filter(user=request.user)
+        addresses = UserAddress.objects.filter(user=request.user).order_by('id')
     else:
-        addresses = UserAddress.objects.filter(session_key=session_key)
+        addresses = UserAddress.objects.filter(session_key=session_key).order_by('id')
 
     context = {
         **cart_context,
@@ -322,10 +322,16 @@ def save_address(request):
     state = request.POST.get('state', 'Bihar').strip()
     pincode = request.POST.get('pincode', '').strip()
     address_type = request.POST.get('address_type', 'home').strip()
-    is_default = request.POST.get('is_default') == 'true' or request.POST.get('is_default') == 'on'
+    is_default = request.POST.get('is_default') == 'true' or request.POST.get('is_default') == 'on' or request.POST.get('is_default') == '1'
 
     session_key = _cart_id(request)
     user = request.user if request.user.is_authenticated else None
+
+    if is_default:
+        if user:
+            UserAddress.objects.filter(user=user).update(is_default=False)
+        else:
+            UserAddress.objects.filter(session_key=session_key).update(is_default=False)
 
     if address_id:
         if user:
@@ -333,9 +339,8 @@ def save_address(request):
         else:
             address = get_object_or_404(UserAddress, id=address_id, session_key=session_key)
     else:
-        # Check if first address, set default
-        existing_count = UserAddress.objects.filter(user=user) if user else UserAddress.objects.filter(session_key=session_key)
-        if existing_count.count() == 0:
+        existing_qs = UserAddress.objects.filter(user=user) if user else UserAddress.objects.filter(session_key=session_key)
+        if existing_qs.count() == 0:
             is_default = True
 
         address = UserAddress(
@@ -355,22 +360,17 @@ def save_address(request):
     address.is_default = is_default
     address.save()
 
-    return JsonResponse({
-        'status': 'success',
-        'address': {
-            'id': address.id,
-            'full_name': address.full_name,
-            'phone': address.phone,
-            'email': address.email or '',
-            'address_line1': address.address_line1,
-            'address_line2': address.address_line2 or '',
-            'city': address.city,
-            'state': address.state,
-            'pincode': address.pincode,
-            'address_type': address.address_type,
-            'is_default': address.is_default,
-        }
-    })
+    if user:
+        addresses = UserAddress.objects.filter(user=user).order_by('id')
+    else:
+        addresses = UserAddress.objects.filter(session_key=session_key).order_by('id')
+
+    view_type = request.POST.get('view_type') or request.GET.get('view_type', 'grid')
+    template = 'partials/checkout_address_list.html' if view_type == 'checkout' else 'partials/address_grid.html'
+
+    response = render(request, template, {'addresses': addresses})
+    response['X-New-Address-Id'] = str(address.id)
+    return response
 
 
 def get_address_json(request, address_id):
@@ -396,14 +396,56 @@ def get_address_json(request, address_id):
 
 
 @require_POST
+def set_default_address(request, address_id):
+    session_key = _cart_id(request)
+    user = request.user if request.user.is_authenticated else None
+
+    if user:
+        UserAddress.objects.filter(user=user).update(is_default=False)
+        address = get_object_or_404(UserAddress, id=address_id, user=user)
+    else:
+        UserAddress.objects.filter(session_key=session_key).update(is_default=False)
+        address = get_object_or_404(UserAddress, id=address_id, session_key=session_key)
+
+    address.is_default = True
+    address.save()
+
+    if user:
+        addresses = UserAddress.objects.filter(user=user).order_by('id')
+    else:
+        addresses = UserAddress.objects.filter(session_key=session_key).order_by('id')
+
+    view_type = request.POST.get('view_type') or request.GET.get('view_type', 'grid')
+    template = 'partials/checkout_address_list.html' if view_type == 'checkout' else 'partials/address_grid.html'
+    return render(request, template, {'addresses': addresses})
+
+
+@require_POST
 def delete_address(request, address_id):
     session_key = _cart_id(request)
-    if request.user.is_authenticated:
-        address = get_object_or_404(UserAddress, id=address_id, user=request.user)
+    user = request.user if request.user.is_authenticated else None
+
+    if user:
+        address = get_object_or_404(UserAddress, id=address_id, user=user)
     else:
         address = get_object_or_404(UserAddress, id=address_id, session_key=session_key)
+
+    was_default = address.is_default
     address.delete()
-    return JsonResponse({'status': 'deleted'})
+
+    if user:
+        addresses = UserAddress.objects.filter(user=user).order_by('id')
+    else:
+        addresses = UserAddress.objects.filter(session_key=session_key).order_by('id')
+
+    if was_default and addresses.exists():
+        first_addr = addresses.first()
+        first_addr.is_default = True
+        first_addr.save()
+
+    view_type = request.POST.get('view_type') or request.GET.get('view_type', 'grid')
+    template = 'partials/checkout_address_list.html' if view_type == 'checkout' else 'partials/address_grid.html'
+    return render(request, template, {'addresses': addresses})
 
 
 @require_POST
