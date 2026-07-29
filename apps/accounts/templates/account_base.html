@@ -21,11 +21,20 @@
             <!-- Left Sidebar (Visible only on desktop) -->
             <div class="hidden lg:flex lg:col-span-3 bg-white border border-gray-200 rounded-3xl p-6 flex-col justify-start space-y-6 shadow-sm">
                 
-                <!-- Logo & Brand Header -->
-                <div class="space-y-6">
-                    <div class="flex items-center gap-2 px-2">
-                        <i data-lucide="layout-dashboard" class="w-6 h-6 text-[var(--color-primary)]"></i>
-                        <span class="text-xl font-extrabold text-gray-900 font-outfit">Bishwas IT</span>
+                <!-- User Profile Sidebar Header (matching reference image & website theme) -->
+                <div class="space-y-5">
+                    <div class="flex items-center gap-3 px-1 pb-4 border-b border-gray-100">
+                        <div class="w-11 h-11 rounded-full bg-blue-100/70 text-[var(--color-primary)] flex items-center justify-center font-bold text-base font-outfit shrink-0 shadow-inner">
+                            {{ request.user.first_name|slice:":1"|upper|default:request.user.email|slice:":1"|upper|default:"U" }}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <h3 class="font-extrabold text-gray-900 text-sm sm:text-base font-outfit truncate leading-snug">
+                                Hi, {{ request.user.first_name|default:request.user.email|cut:"@gmail.com"|title|default:"User" }}
+                            </h3>
+                            <p class="text-[11px] text-gray-400 font-medium truncate leading-tight mt-0.5">
+                                {{ request.user.email }}
+                            </p>
+                        </div>
                     </div>
 
                     <!-- Navigation Links -->
@@ -60,7 +69,7 @@
                 <!-- Bottom User Info & CTA -->
                 <div class="space-y-4">
                     <div class="border-t border-gray-100 pt-4">
-                        <a href="#" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-500 hover:text-red-600 hover:bg-red-50 transition">
+                        <a href="{% url 'logout' %}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-500 hover:text-red-600 hover:bg-red-50 transition">
                             <i data-lucide="log-out" class="w-4 h-4"></i> Logout
                         </a>
                     </div>
@@ -70,6 +79,15 @@
 
             <!-- Right Main Content Area -->
             <div class="lg:col-span-9 space-y-6">
+                {% if messages %}
+                    <div class="space-y-3">
+                        {% for message in messages %}
+                            <div class="p-4 rounded-2xl border text-xs font-semibold flex items-center justify-between {% if message.tags == 'error' %}bg-red-50 text-red-700 border-red-200{% elif message.tags == 'success' %}bg-emerald-50 text-emerald-700 border-emerald-200{% else %}bg-blue-50 text-[var(--color-primary)] border-blue-200{% endif %}">
+                                <span>{{ message }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
                 {% block account_content %}{% endblock %}
             </div>
 

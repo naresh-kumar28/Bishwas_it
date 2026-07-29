@@ -1,4 +1,4 @@
-<div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col h-full group relative" x-data="{ inWishlist: false }">
+<div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col h-full group relative" x-data="{ inWishlist: {% if user_wishlist_ids and card_id in user_wishlist_ids %}true{% else %}false{% endif %} }">
     
     <!-- Badges Row -->
     <div class="absolute top-6 left-6 right-6 flex items-center justify-between z-10 pointer-events-none">
@@ -26,11 +26,29 @@
 
         <!-- Wishlist Button -->
         <button 
-            @click="inWishlist = !inWishlist" 
-            class="pointer-events-auto w-8 h-8 rounded-full bg-white/90 backdrop-blur-md shadow border border-gray-100 flex items-center justify-center text-gray-400 hover:text-[var(--color-danger)] transition"
-            :class="{ 'text-[var(--color-danger)] bg-red-50': inWishlist }"
+            type="button"
+            @click.prevent="
+                fetch('/account/wishlist/toggle/' + ({{ card_id|default:0 }}) + '/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        inWishlist = data.in_wishlist;
+                        document.querySelectorAll('#header-wishlist-badge').forEach(el => el.textContent = data.wishlist_count);
+                    }
+                })
+                .catch(err => console.error(err));
+            " 
+            class="pointer-events-auto w-8 h-8 rounded-full bg-white/90 backdrop-blur-md shadow border border-gray-100 flex items-center justify-center text-gray-400 hover:text-rose-500 transition"
+            :class="{ 'text-rose-500 bg-rose-50 border-rose-200': inWishlist }"
+            title="Wishlist"
         >
-            <i data-lucide="heart" class="w-4 h-4" :class="{ 'fill-current': inWishlist }"></i>
+            <i data-lucide="heart" class="w-4 h-4 transition duration-200" :class="{ 'fill-rose-500 text-rose-500': inWishlist }"></i>
         </button>
     </div>
 

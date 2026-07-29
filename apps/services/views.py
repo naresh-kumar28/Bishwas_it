@@ -16,6 +16,7 @@ def services_list(request):
 
         if full_name and phone and issue_description:
             req_obj = ServiceRequest.objects.create(
+                user=request.user if request.user.is_authenticated else None,
                 full_name=full_name,
                 phone=phone,
                 service_category=service_category,

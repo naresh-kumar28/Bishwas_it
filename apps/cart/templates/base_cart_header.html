@@ -115,21 +115,22 @@
 
                 <!-- Action Tools (Mobile: Order 2 to sit next to Logo, Desktop: Order 3) -->
                 <!-- Adjusted layout to push it to the right on mobile -->
-                <div class="flex items-center justify-end order-2 md:order-3 gap-3.5 md:gap-6 shrink-0 ml-auto md:ml-0">
+                <div class="flex items-center justify-end order-2 md:order-3 gap-4 md:gap-7 shrink-0 ml-auto md:ml-0">
 
                     <!-- Wishlist -->
-                    <a href="{% url 'wishlist' %}" class="relative flex flex-col items-center gap-0.5 text-gray-600 hover:text-[var(--color-primary)] transition">
-                        <i data-lucide="heart" class="w-5 h-5 stroke-[1.5]"></i>
+                    <a href="{% url 'wishlist' %}" class="relative flex flex-col items-center gap-1 text-gray-600 hover:text-[var(--color-primary)] transition">
+                        <div class="relative">
+                            <i data-lucide="heart" class="w-5 h-5 md:w-6 md:h-6 stroke-[1.5]"></i>
+                            <span id="header-wishlist-badge" class="absolute -top-1.5 -right-2 w-4 h-4 rounded-full bg-[var(--color-danger)] text-white text-[9px] font-bold flex items-center justify-center border-2 border-white">{{ wishlist_count|default:0 }}</span>
+                        </div>
                         <span class="text-[10px] md:text-xs font-medium">Wishlist</span>
                     </a>
 
                     <!-- Cart -->
-                    <a href="{% url 'cart' %}" class="relative flex flex-col items-center gap-0.5 text-gray-600 hover:text-[var(--color-primary)] transition">
+                    <a href="{% url 'cart' %}" class="relative flex flex-col items-center gap-1 text-gray-600 hover:text-[var(--color-primary)] transition">
                         <div class="relative">
-                            <i data-lucide="shopping-cart" class="w-5 h-5 stroke-[1.5]"></i>
-                            <span id="header-cart-badge" class="absolute -top-1.5 -right-2 w-4 h-4 rounded-full bg-[var(--color-primary)] text-white text-[9px] font-bold flex items-center justify-center border-2 border-white">
-                                {{ cart_count|default:0 }}
-                            </span>
+                            <i data-lucide="shopping-cart" class="w-5 h-5 md:w-6 md:h-6 stroke-[1.5]"></i>
+                            <span id="header-cart-badge" class="absolute -top-1.5 -right-2 w-4 h-4 rounded-full bg-[var(--color-primary)] text-white text-[9px] font-bold flex items-center justify-center border-2 border-white">{{ cart_count|default:0 }}</span>
                         </div>
                         <span class="text-[10px] md:text-xs font-medium">Cart</span>
                     </a>
@@ -145,18 +146,18 @@
                                 localStorage.setItem('theme', 'light');
                             }
                         "
-                        class="flex flex-col items-center gap-0.5 text-gray-600 hover:text-[var(--color-primary)] transition dark:text-gray-300 dark:hover:text-[var(--color-primary)]">
+                        class="flex flex-col items-center gap-1 text-gray-600 hover:text-[var(--color-primary)] transition dark:text-gray-300 dark:hover:text-[var(--color-primary)]">
                         <div class="relative">
-                            <i data-lucide="sun" class="w-5 h-5 stroke-[1.5]" x-show="darkMode"></i>
-                            <i data-lucide="moon" class="w-5 h-5 stroke-[1.5]" x-show="!darkMode"></i>
+                            <i data-lucide="sun" class="w-5 h-5 md:w-6 md:h-6 stroke-[1.5]" x-show="darkMode"></i>
+                            <i data-lucide="moon" class="w-5 h-5 md:w-6 md:h-6 stroke-[1.5]" x-show="!darkMode"></i>
                         </div>
                         <span class="text-[10px] md:text-xs font-medium">Theme</span>
                     </button>
 
                     <!-- Account / User Dropdown -->
                     <div class="relative" x-data="{ userDropdownOpen: false }" @click.away="userDropdownOpen = false">
-                        <button @click="userDropdownOpen = !userDropdownOpen" class="flex flex-col items-center gap-0.5 text-gray-600 hover:text-[var(--color-primary)] transition">
-                            <i data-lucide="user" class="w-5 h-5 stroke-[1.5]"></i>
+                        <button @click="userDropdownOpen = !userDropdownOpen" class="flex flex-col items-center gap-1 text-gray-600 hover:text-[var(--color-primary)] transition">
+                            <i data-lucide="user" class="w-5 h-5 md:w-6 md:h-6 stroke-[1.5]"></i>
                             <span class="text-[10px] md:text-xs font-medium">Account</span>
                         </button>
 
@@ -182,7 +183,7 @@
                             </a>
                             {% endif %}
                             <div class="border-t border-gray-100 my-1"></div>
-                            <a href="{% url 'login' %}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-[var(--color-danger)] hover:bg-red-50">
+                            <a href="{% url 'logout' %}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-[var(--color-danger)] hover:bg-red-50">
                                 <i data-lucide="log-out" class="w-4 h-4"></i> Logout
                             </a>
                             {% else %}

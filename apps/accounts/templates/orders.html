@@ -2,7 +2,7 @@
 
 {% block title %}My Orders — Bishwas IT Solution{% endblock %}
 
-{% block x_data %}x-data="{ showReturnModal: false, showCancelModal: false, returnReason: '' }"{% endblock %}
+{% block x_data %}x-data="{ showReturnModal: false, showCancelModal: false, selectedOrderId: null, selectedOrderNumber: '', returnReason: '' }"{% endblock %}
 
 {% block account_content %}
 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 sm:p-8 rounded-3xl border border-gray-200 shadow-sm">
@@ -17,24 +17,35 @@
 
 <!-- Orders List Container -->
 <div class="space-y-6">
-    
-    <!-- Order Card 1: Active Order -->
+    {% for order in orders %}
+    <!-- Order Card -->
     <div class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 shadow-sm space-y-6">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-gray-100 pb-4">
             <div>
                 <div class="flex items-center gap-3">
-                    <span class="font-bold text-gray-900 text-sm font-outfit">Order #BIT-ORD-89201</span>
-                    <span class="bg-blue-50 text-[var(--color-primary)] border border-blue-200 text-xs font-bold px-3 py-0.5 rounded-full">
-                        Processing & Shipping
+                    <span class="font-bold text-gray-900 text-sm font-outfit">Order #{{ order.order_number }}</span>
+                    <span class="{{ order.status_class }} text-xs font-bold px-3 py-0.5 rounded-full border">
+                        {{ order.status_display }}
                     </span>
                 </div>
-                <p class="text-xs text-gray-400 mt-1">Placed on 21 Jul 2026 • Payment: Razorpay Online (Paid)</p>
+                <p class="text-xs text-gray-400 mt-1">
+                    Placed on {{ order.created_at|date:"d M Y" }} • Payment: {{ order.payment_method_display }} ({{ order.payment_status_display }})
+                </p>
             </div>
 
             <div class="flex items-center gap-3">
-                <button @click="showCancelModal = true" class="px-3.5 py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-bold transition">
+                {% if order.can_cancel %}
+                <button @click="showCancelModal = true; selectedOrderId = {{ order.id }}; selectedOrderNumber = '{{ order.order_number }}'" class="px-3.5 py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-bold transition">
                     Cancel Order
                 </button>
+                {% endif %}
+
+                {% if order.can_return %}
+                <button @click="showReturnModal = true; selectedOrderNumber = '{{ order.order_number }}'" class="px-3.5 py-2 rounded-xl border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-blue-50 text-xs font-bold transition">
+                    Request Return / Replacement
+                </button>
+                {% endif %}
+
                 <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-200 text-xs font-bold transition">
                     Tax Invoice
                 </button>
@@ -43,74 +54,41 @@
 
         <!-- Items Row -->
         <div class="space-y-3">
+            {% for item in order.items %}
             <div class="flex items-center justify-between text-xs">
                 <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-xl bg-[var(--color-background)] flex items-center justify-center text-[var(--color-primary)]">
-                        <i data-lucide="laptop" class="w-6 h-6"></i>
+                    <div class="w-12 h-12 rounded-xl bg-[var(--color-background)] flex items-center justify-center text-[var(--color-primary)] shrink-0">
+                        <i data-lucide="package" class="w-6 h-6"></i>
                     </div>
                     <div>
-                        <div class="font-bold text-gray-900">Dell Latitude 5400 i5 8th Gen (16GB/512GB)</div>
-                        <div class="text-gray-500">Qty: 1 • Price: ₹22,999</div>
+                        <div class="font-bold text-gray-900">{{ item.title }}</div>
+                        <div class="text-gray-500">Qty: {{ item.quantity }} • Price: ₹{{ item.unit_price }}</div>
                     </div>
                 </div>
-                <span class="font-bold text-gray-900 font-outfit">₹22,999</span>
+                <span class="font-bold text-gray-900 font-outfit">₹{{ item.total_price }}</span>
             </div>
-
-            <div class="flex items-center justify-between text-xs">
-                <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-xl bg-[var(--color-background)] flex items-center justify-center text-amber-500">
-                        <i data-lucide="zap" class="w-6 h-6"></i>
-                    </div>
-                    <div>
-                        <div class="font-bold text-gray-900">Dell Original 65W Type-C Adapter</div>
-                        <div class="text-gray-500">Qty: 1 • Price: ₹1,499</div>
-                    </div>
-                </div>
-                <span class="font-bold text-gray-900 font-outfit">₹1,499</span>
-            </div>
+            {% endfor %}
         </div>
 
         <!-- Footer Summary -->
         <div class="flex justify-between items-center border-t border-gray-100 pt-4 text-xs">
-            <span class="text-gray-500">Delivering to: <strong class="text-gray-800">Line Bazar, Purnea</strong></span>
-            <span class="font-extrabold text-lg text-[var(--color-primary)] font-outfit">Total: ₹24,498</span>
+            <span class="text-gray-500">Delivering to: <strong class="text-gray-800">{{ order.address_summary }}</strong></span>
+            <span class="font-extrabold text-lg text-[var(--color-primary)] font-outfit">Total: ₹{{ order.grand_total }}</span>
         </div>
     </div>
-
-    <!-- Order Card 2: Delivered Order with Return Request option -->
-    <div class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 shadow-sm space-y-6">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-gray-100 pb-4">
-            <div>
-                <div class="flex items-center gap-3">
-                    <span class="font-bold text-gray-900 text-sm font-outfit">Order #BIT-ORD-77109</span>
-                    <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-0.5 rounded-full">
-                        Delivered
-                    </span>
-                </div>
-                <p class="text-xs text-gray-400 mt-1">Delivered on 14 Jul 2026 • Payment: Cash on Delivery (COD)</p>
-            </div>
-
-            <div class="flex items-center gap-3">
-                <button @click="showReturnModal = true" class="px-3.5 py-2 rounded-xl border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-blue-50 text-xs font-bold transition">
-                    Request Return / Replacement
-                </button>
-            </div>
+    {% empty %}
+    <!-- Empty State -->
+    <div class="bg-white rounded-3xl border border-gray-200 p-12 text-center shadow-sm space-y-4">
+        <div class="w-16 h-16 rounded-2xl bg-blue-50 text-[var(--color-primary)] flex items-center justify-center mx-auto">
+            <i data-lucide="shopping-bag" class="w-8 h-8"></i>
         </div>
-
-        <div class="flex items-center justify-between text-xs">
-            <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-xl bg-[var(--color-background)] flex items-center justify-center text-emerald-600">
-                    <i data-lucide="camera" class="w-6 h-6"></i>
-                </div>
-                <div>
-                    <div class="font-bold text-gray-900">CP Plus 4 Camera HD CCTV Kit</div>
-                    <div class="text-gray-500">Qty: 1 • Delivered via BlueDart</div>
-                </div>
-            </div>
-            <span class="font-bold text-gray-900 font-outfit">₹11,499</span>
-        </div>
+        <h3 class="font-extrabold text-gray-900 text-xl font-outfit">No Orders Placed Yet</h3>
+        <p class="text-xs text-gray-500 max-w-sm mx-auto">You haven't placed any orders yet. Explore our IT products and place your first order!</p>
+        <a href="{% url 'shop' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[var(--color-primary)] text-white text-xs font-bold shadow-md hover:bg-blue-700 transition">
+            <i data-lucide="shopping-cart" class="w-4 h-4"></i> Explore Products
+        </a>
     </div>
-
+    {% endfor %}
 </div>
 {% endblock %}
 
@@ -119,7 +97,10 @@
 <div x-show="showReturnModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm">
     <div class="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl">
         <div class="flex justify-between items-center border-b border-gray-100 pb-3">
-            <h3 class="font-bold text-gray-900 text-base font-outfit">Return / Replacement Request</h3>
+            <div>
+                <h3 class="font-bold text-gray-900 text-base font-outfit">Return / Replacement Request</h3>
+                <p class="text-[11px] text-gray-400">Order <span class="font-bold text-gray-800" x-text="'#' + selectedOrderNumber"></span></p>
+            </div>
             <button @click="showReturnModal = false" class="text-gray-400 hover:text-gray-600"><i data-lucide="x" class="w-5 h-5"></i></button>
         </div>
         
@@ -169,12 +150,15 @@
         <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
             <i data-lucide="alert-triangle" class="w-6 h-6"></i>
         </div>
-        <h3 class="font-bold text-gray-900 text-lg font-outfit">Cancel Order #BIT-ORD-89201?</h3>
+        <h3 class="font-bold text-gray-900 text-lg font-outfit">Cancel Order <span x-text="'#' + selectedOrderNumber"></span>?</h3>
         <p class="text-xs text-gray-500">Are you sure you want to cancel this order? Paid amount will be refunded to your original payment method.</p>
-        <div class="flex gap-3 pt-2">
-            <button @click="showCancelModal = false" class="flex-1 bg-gray-100 text-gray-700 font-bold py-3 rounded-xl text-xs">Keep Order</button>
-            <button @click="showCancelModal = false" class="flex-1 bg-red-600 text-white font-bold py-3 rounded-xl text-xs">Confirm Cancel</button>
-        </div>
+        
+        <form method="POST" action="{% url 'cancel_order_post' %}" class="flex gap-3 pt-2">
+            {% csrf_token %}
+            <input type="hidden" name="order_id" :value="selectedOrderId">
+            <button type="button" @click="showCancelModal = false" class="flex-1 bg-gray-100 text-gray-700 font-bold py-3 rounded-xl text-xs">Keep Order</button>
+            <button type="submit" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl text-xs transition">Confirm Cancel</button>
+        </form>
     </div>
 </div>
 {% endblock %}

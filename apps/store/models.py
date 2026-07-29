@@ -135,3 +135,28 @@ class ProductGalleryImage(models.Model):
         return f"{self.product.title} - Gallery #{self.id}"
 
 
+class Wishlist(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='wishlist_items',
+        blank=True,
+        null=True,
+    )
+    session_key = models.CharField(max_length=40, blank=True, null=True)
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name='in_wishlists',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name_plural = 'Wishlist Items'
+
+    def __str__(self):
+        return f"{self.user or self.session_key} - {self.product.title}"
+
+
+

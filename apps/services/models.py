@@ -1,5 +1,6 @@
 from django.db import models
 from django.utils.text import slugify
+from django.conf import settings
 
 
 class Service(models.Model):
@@ -42,6 +43,13 @@ class ServiceRequest(models.Model):
         ('Evening (3:00 PM – 6:00 PM)', 'Evening (3:00 PM – 6:00 PM)'),
     )
 
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        blank=True,
+        null=True,
+        related_name='service_requests'
+    )
     full_name = models.CharField(max_length=200)
     phone = models.CharField(max_length=20)
     service_category = models.CharField(max_length=100)

@@ -17,7 +17,7 @@
 </div>
 
 <div class="py-12 pb-24 sm:pb-12 bg-[var(--color-background)]"
-    x-data="{ activeTab: 'description', activeImage: '{% if product.image %}{{ product.image.url }}{% endif %}', wishlistActive: false, quantity: 1 }">
+    x-data="{ activeTab: 'description', activeImage: '{% if product.image %}{{ product.image.url }}{% endif %}', wishlistActive: {% if user_wishlist_ids and product.id in user_wishlist_ids %}true{% else %}false{% endif %}, quantity: 1 }">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
 
         <!-- Main Product Section -->
@@ -59,14 +59,34 @@
                     </span>
                     {% endif %}
 
-                    <button @click="wishlistActive = !wishlistActive"
-                        class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white dark:bg-gray-800 shadow border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-400 hover:text-[var(--color-danger)] transition z-10"
-                        :class="{ 'text-[var(--color-danger)] bg-red-50 dark:bg-red-950/40': wishlistActive }">
-                        <i data-lucide="heart" class="w-5 h-5" :class="{ 'fill-current': wishlistActive }"></i>
+                    <button 
+                        type="button"
+                        @click.prevent="
+                            fetch('/account/wishlist/toggle/{{ product.id }}/', {
+                                method: 'POST',
+                                headers: {
+                                    'X-CSRFToken': '{{ csrf_token }}',
+                                    'X-Requested-With': 'XMLHttpRequest'
+                                }
+                            })
+                            .then(res => res.json())
+                            .then(data => {
+                                if (data.status === 'success') {
+                                    wishlistActive = data.in_wishlist;
+                                    document.querySelectorAll('#header-wishlist-badge').forEach(el => el.textContent = data.wishlist_count);
+                                }
+                            })
+                            .catch(err => console.error(err));
+                        "
+                        class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white dark:bg-gray-800 shadow border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-400 hover:text-rose-500 transition z-10"
+                        :class="{ 'text-rose-500 bg-rose-50 border-rose-200': wishlistActive }"
+                        title="Wishlist"
+                    >
+                        <i data-lucide="heart" class="w-5 h-5 transition duration-200" :class="{ 'fill-rose-500 text-rose-500': wishlistActive }"></i>
                     </button>
 
                     {% if product.image %}
-                    <img :src="activeImage" alt="{{ product.title }}" class="w-full h-full object-contain p-6 transition-all duration-300 group-hover:scale-105" />
+                    <img :src="activeImage" alt="{{ product.title }}" class="w-full h-full object-cover transition-all duration-300 group-hover:scale-105" />
                     {% else %}
                     <i data-lucide="package" class="w-48 h-48 text-gray-300 dark:text-gray-600 transition-transform duration-300 group-hover:scale-105"></i>
                     {% endif %}
