@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load store_extras %}
 
 {% block title %}{{ product.title }} — Bishwas IT Solution{% endblock %}
 
@@ -17,7 +18,8 @@
 </div>
 
 <div class="py-12 pb-24 sm:pb-12 bg-[var(--color-background)]"
-    x-data="{ activeTab: 'description', activeImage: '{% if product.image %}{{ product.image.url }}{% endif %}', wishlistActive: {% if user_wishlist_ids and product.id in user_wishlist_ids %}true{% else %}false{% endif %}, quantity: 1 }">
+    x-data="{ activeTab: 'description', activeImage: '{% if product.image %}{{ product.image.url }}{% endif %}', wishlistActive: {% if user_wishlist_ids and product.id in user_wishlist_ids %}true{% else %}false{% endif %}, quantity: 1, showReviewModal: false, selectedRating: {% if user_review %}{{ user_review.rating }}{% else %}0{% endif %}, reviewTitle: '{{ user_review.title|escapejs }}', reviewComment: '{{ user_review.comment|escapejs }}' }"
+    @close-review-modal.window="showReviewModal = false">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
 
         <!-- Main Product Section -->
@@ -388,164 +390,109 @@
             </div>
 
             <!-- Overview Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center pb-8 border-b border-gray-100">
+            <div id="rating-summary-block" class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center pb-8 border-b border-gray-100">
 
                 <!-- Average Rating Card -->
                 <div class="md:col-span-4 text-center space-y-2 md:border-r md:border-gray-100 md:pr-8">
-                    <div class="text-5xl font-black text-gray-900 font-outfit">{{ product.rating }}</div>
+                    <div class="text-5xl font-black text-gray-900 font-outfit">{{ product.rating|default:"0.0" }}</div>
                     <div class="flex items-center justify-center gap-1 text-amber-500">
-                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
-                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
-                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
-                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
-                        <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+                        {% for i in "12345" %}
+                            <i data-lucide="star" class="w-5 h-5 {% if forloop.counter <= product.rating %}fill-current{% else %}text-gray-300{% endif %}"></i>
+                        {% endfor %}
                     </div>
                     <p class="text-xs text-gray-500 font-semibold">Based on {{ product.reviews_count }} verified reviews</p>
                 </div>
 
                 <!-- Rating Progress Bars -->
                 <div class="md:col-span-5 space-y-2.5">
-                    <!-- 5 Star -->
+                    {% for star in "54321" %}
                     <div class="flex items-center gap-3 text-xs">
-                        <span class="w-12 text-gray-500 font-bold">5 Stars</span>
+                        <span class="w-12 text-gray-500 font-bold">{{ star }} Star{{ star|pluralize }}</span>
                         <div class="flex-1 h-2.5 bg-gray-100 rounded-full overflow-hidden">
-                            <div class="h-full bg-amber-500 rounded-full" style="width: 88%"></div>
+                            <div class="h-full bg-amber-500 rounded-full" style="width: {{ rating_breakdown|get_item:star }}%"></div>
                         </div>
-                        <span class="w-8 text-right text-gray-900 font-bold">88%</span>
+                        <span class="w-8 text-right text-gray-900 font-bold">{{ rating_breakdown|get_item:star }}%</span>
                     </div>
-                    <!-- 4 Star -->
-                    <div class="flex items-center gap-3 text-xs">
-                        <span class="w-12 text-gray-500 font-bold">4 Stars</span>
-                        <div class="flex-1 h-2.5 bg-gray-100 rounded-full overflow-hidden">
-                            <div class="h-full bg-amber-500 rounded-full" style="width: 9%"></div>
-                        </div>
-                        <span class="w-8 text-right text-gray-900 font-bold">9%</span>
-                    </div>
-                    <!-- 3 Star -->
-                    <div class="flex items-center gap-3 text-xs">
-                        <span class="w-12 text-gray-500 font-bold">3 Stars</span>
-                        <div class="flex-1 h-2.5 bg-gray-100 rounded-full overflow-hidden">
-                            <div class="h-full bg-amber-500 rounded-full" style="width: 2%"></div>
-                        </div>
-                        <span class="w-8 text-right text-gray-900 font-bold">2%</span>
-                    </div>
-                    <!-- 2 Star -->
-                    <div class="flex items-center gap-3 text-xs">
-                        <span class="w-12 text-gray-500 font-bold">2 Stars</span>
-                        <div class="flex-1 h-2.5 bg-gray-100 rounded-full overflow-hidden">
-                            <div class="h-full bg-amber-500 rounded-full" style="width: 1%"></div>
-                        </div>
-                        <span class="w-8 text-right text-gray-900 font-bold">1%</span>
-                    </div>
-                    <!-- 1 Star -->
-                    <div class="flex items-center gap-3 text-xs">
-                        <span class="w-12 text-gray-500 font-bold">1 Star</span>
-                        <div class="flex-1 h-2.5 bg-gray-100 rounded-full overflow-hidden">
-                            <div class="h-full bg-amber-500 rounded-full" style="width: 0%"></div>
-                        </div>
-                        <span class="w-8 text-right text-gray-900 font-bold">0%</span>
-                    </div>
+                    {% endfor %}
                 </div>
 
                 <!-- Write Review CTA -->
-                <div
-                    class="md:col-span-3 flex flex-col items-center justify-center md:pl-8 md:border-l md:border-gray-100/60">
+                <div class="md:col-span-3 flex flex-col items-center justify-center md:pl-8 md:border-l md:border-gray-100/60">
                     <p class="text-xs text-gray-500 text-center mb-3">Share your thoughts with other customers</p>
-                    <button
-                        class="w-full py-3 px-4 rounded-xl border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-blue-50 font-bold text-xs text-center transition flex items-center justify-center gap-2">
-                        <i data-lucide="edit-3" class="w-4 h-4"></i> Write a Review
-                    </button>
+                    {% if not request.user.is_authenticated %}
+                        <a href="{% url 'login' %}?next={{ request.path }}"
+                           class="w-full py-3 px-4 rounded-xl border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-blue-50 font-bold text-xs text-center transition flex items-center justify-center gap-2">
+                            <i data-lucide="edit-3" class="w-4 h-4"></i> Login to Write a Review
+                        </a>
+                    {% elif not can_review %}
+                        <button type="button" disabled
+                                class="w-full py-3 px-4 rounded-xl border border-gray-200 bg-gray-100 text-gray-400 font-bold text-xs text-center opacity-70 cursor-not-allowed flex items-center justify-center gap-2"
+                                title="Only verified buyers who have received this product can post a review">
+                            <i data-lucide="lock" class="w-4 h-4 text-gray-400"></i> Purchase this product to write a review
+                        </button>
+                    {% else %}
+                        <button @click="selectedRating = {% if user_review %}{{ user_review.rating }}{% else %}0{% endif %}; reviewTitle = '{{ user_review.title|escapejs }}'; reviewComment = '{{ user_review.comment|escapejs }}'; showReviewModal = true;"
+                                class="w-full py-3 px-4 rounded-xl border border-[var(--color-primary)] text-[var(--color-primary)] hover:bg-blue-50 font-bold text-xs text-center transition flex items-center justify-center gap-2">
+                            <i data-lucide="edit-3" class="w-4 h-4"></i>
+                            {% if user_has_reviewed %}Edit Your Review{% else %}Write a Review{% endif %}
+                        </button>
+                    {% endif %}
                 </div>
 
             </div>
 
-            <!-- Review Cards List (Static mock data — no Review model yet) -->
-            <div class="space-y-6">
-
-                <!-- Review 1 -->
-                <div class="bg-[var(--color-background)] p-5 sm:p-6 rounded-2xl border border-gray-200/80 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center gap-3">
-                            <div
-                                class="w-9 h-9 rounded-full bg-blue-100 text-[var(--color-primary)] font-bold text-xs flex items-center justify-center">
-                                AK</div>
-                            <div>
-                                <div class="text-xs font-bold text-gray-900 flex items-center gap-1.5 font-outfit">
-                                    <span>Amit Kumar</span>
-                                    <span
-                                        class="inline-flex items-center gap-0.5 text-[9px] text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded-full font-bold">
-                                        <i data-lucide="shield-check" class="w-2.5 h-2.5"></i> Verified Buyer
-                                    </span>
-                                </div>
-                                <span class="text-[10px] text-gray-400">Reviewed 3 days ago</span>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center gap-0.5 text-amber-500">
-                            <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-                            <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-                            <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-                            <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-                            <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-                        </div>
+            <!-- Review Cards List (Dynamic from Review model) -->
+            <div id="reviews-list" class="space-y-6">
+                {% for review in reviews %}
+                    {% include 'partials/review_card.html' %}
+                {% empty %}
+                    <div class="p-8 text-center bg-gray-50 rounded-2xl border border-gray-200">
+                        <p class="text-xs text-gray-500 font-semibold">No reviews yet for this product. Be the first to share your experience!</p>
                     </div>
-
-                    <h4 class="text-xs sm:text-sm font-bold text-gray-900 font-outfit">Excellent performance and value!
-                    </h4>
-                    <p class="text-xs text-gray-600 leading-relaxed">
-                        Great product quality and fast delivery by Bishwas IT Solution. Highly recommended for anyone looking for reliable products in Purnea, Bihar.
-                    </p>
-                </div>
-
-                <!-- Review 2 -->
-                <div class="bg-[var(--color-background)] p-5 sm:p-6 rounded-2xl border border-gray-200/80 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center gap-3">
-                            <div
-                                class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center">
-                                RS</div>
-                            <div>
-                                <div class="text-xs font-bold text-gray-900 flex items-center gap-1.5 font-outfit">
-                                    <span>Rajesh Singh</span>
-                                    <span
-                                        class="inline-flex items-center gap-0.5 text-[9px] text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded-full font-bold">
-                                        <i data-lucide="shield-check" class="w-2.5 h-2.5"></i> Verified Buyer
-                                    </span>
-                                </div>
-                                <span class="text-[10px] text-gray-400">Reviewed 2 weeks ago</span>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center gap-0.5 text-amber-500">
-                            <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-                            <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-                            <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-                            <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-                            <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
-                        </div>
-                    </div>
-
-                    <h4 class="text-xs sm:text-sm font-bold text-gray-900 font-outfit">Like brand new condition!</h4>
-                    <p class="text-xs text-gray-600 leading-relaxed">
-                        Very satisfied with the product quality. All features working perfectly. Great warranty support too.
-                        Will buy again!
-                    </p>
-                </div>
-
-            </div>
-
-            <!-- Show All Reviews Button -->
-            <div class="pt-4 text-center">
-                <button
-                    class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border border-gray-300 bg-white text-gray-800 font-bold text-xs hover:bg-[var(--color-primary)] hover:text-white hover:border-[var(--color-primary)] transition shadow-sm">
-                    Show All {{ product.reviews_count }} Reviews <i data-lucide="chevron-down" class="w-4 h-4"></i>
-                </button>
+                {% endfor %}
+                {% if reviews.has_next %}
+                <div hx-get="{% url 'load_more_reviews' product.id %}?page={{ reviews.next_page_number }}"
+                     hx-trigger="revealed" hx-swap="outerHTML"></div>
+                {% endif %}
             </div>
 
         </div>
 
-        
+    </div>
 
+    <!-- Review Modal -->
+    <div x-show="showReviewModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm" x-transition>
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="font-bold text-gray-900 font-outfit">{% if user_has_reviewed %}Edit Your Review{% else %}Write a Review{% endif %}</h3>
+                <button type="button" @click="showReviewModal = false" class="text-gray-400 hover:text-gray-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="review-form-error"></div>
+            <form hx-post="{% url 'submit_review' product.id %}"
+                  hx-target="#reviews-list"
+                  hx-swap="afterbegin"
+                  hx-target-403="#review-form-error"
+                  hx-target-error="#review-form-error"
+                  hx-on:htmx:response-error="document.getElementById('review-form-error').innerHTML = event.detail.xhr.responseText"
+                  @htmx:after-request="if (event.detail.successful) showReviewModal = false;"
+                  class="space-y-4">
+                {% csrf_token %}
+                <div class="flex gap-1 justify-center py-2">
+                    <template x-for="i in [1,2,3,4,5]" :key="i">
+                        <button type="button" @click="selectedRating = i">
+                            <i data-lucide="star" class="w-7 h-7" 
+                               :class="i <= selectedRating ? 'fill-amber-500 text-amber-500' : 'text-gray-300'"></i>
+                        </button>
+                    </template>
+                </div>
+                <input type="hidden" name="rating" x-bind:value="selectedRating">
+                <input type="text" name="title" x-model="reviewTitle" required placeholder="Review title" 
+                       class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl text-xs">
+                <textarea name="comment" x-model="reviewComment" required placeholder="Share your experience..." rows="4"
+                       class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl text-xs"></textarea>
+                <button type="submit" class="w-full bg-[var(--color-primary)] text-white font-bold py-3 rounded-xl text-xs shadow-sm hover:bg-blue-700 transition">Submit Review</button>
+            </form>
+        </div>
     </div>
 </div>
 

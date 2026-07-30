@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'apps.coupons.apps.CouponsConfig',
     'apps.admin.apps.AdminConfig',
     'apps.services.apps.ServicesConfig',
+    'apps.reviews.apps.ReviewsConfig',
     # Third party apps
     'django_htmx',
 ]
@@ -159,4 +160,4 @@ DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default=EMAIL_HOST_USER)
 # Authentication URLs Configuration
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'dashboard'
-LOGOUT_REDIRECT_URL = 'login'
+LOGOUT_REDIRECT_URL = 'login'

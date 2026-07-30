@@ -203,9 +203,39 @@ def product_detail(request, slug):
 
     highlights = [item for item in highlights if item["value"]]
     
+    from django.db.models import Count
+    from django.core.paginator import Paginator
+    from apps.reviews.models import Review
+
+    rating_breakdown = {5: 0, 4: 0, 3: 0, 2: 0, 1: 0}
+    total_reviews = product.reviews.count()
+    if total_reviews > 0:
+        counts = product.reviews.values('rating').annotate(count=Count('id'))
+        counts_map = {c['rating']: c['count'] for c in counts}
+        for star in range(1, 6):
+            rating_breakdown[star] = round((counts_map.get(star, 0) / total_reviews) * 100)
+
+    paginator = Paginator(product.reviews.all(), 10)
+    reviews_page = paginator.get_page(1)
+
+    from apps.reviews.views import check_verified_purchase
+
+    user_review = None
+    user_has_reviewed = False
+    can_review = False
+    if request.user.is_authenticated:
+        user_review = product.reviews.filter(user=request.user).first()
+        user_has_reviewed = user_review is not None
+        can_review = check_verified_purchase(request.user, product)
+
     context = {
         'product': product,
         'related_products': related_products,
         'highlights': highlights,
+        'reviews': reviews_page,
+        'user_has_reviewed': user_has_reviewed,
+        'user_review': user_review,
+        'can_review': can_review,
+        'rating_breakdown': rating_breakdown,
     }
     return render(request, 'product_detail.html', context)
