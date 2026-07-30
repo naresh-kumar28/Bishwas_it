@@ -142,7 +142,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
 
 class AccountOrdersView(LoginRequiredMixin, TemplateView):
     """
-    Order History View listing all orders placed by the user.
+    Order History View listing all orders placed by the user with HTMX Infinite Scroll support.
     """
     login_url = 'login'
     template_name = 'orders.html'
@@ -150,8 +150,13 @@ class AccountOrdersView(LoginRequiredMixin, TemplateView):
     def get(self, request, *args, **kwargs):
         orders_qs = Order.objects.filter(user=request.user).prefetch_related('items__product').order_by('-created_at')
 
+        from django.core.paginator import Paginator
+        paginator = Paginator(orders_qs, 4)  # 4 orders per page for infinite scroll
+        page_number = request.GET.get('page', 1)
+        orders_page = paginator.get_page(page_number)
+
         orders_data = []
-        for order in orders_qs:
+        for order in orders_page:
             if order.order_status == 'delivered':
                 status_class = 'bg-emerald-50 text-emerald-700 border-emerald-200'
             elif order.order_status in ['processing', 'shipped']:
@@ -191,8 +196,13 @@ class AccountOrdersView(LoginRequiredMixin, TemplateView):
 
         context = {
             'orders': orders_data,
-            'orders_count': len(orders_data),
+            'orders_page': orders_page,
+            'orders_count': paginator.count,
         }
+
+        if request.headers.get('HX-Request') and request.GET.get('page'):
+            return render(request, 'partials/order_cards.html', context)
+
         return render_account_page(request, self.template_name, context)
 
 

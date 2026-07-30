@@ -1,6 +1,7 @@
 from decimal import Decimal
 import json
 from django.conf import settings
+from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -17,6 +18,53 @@ def _cart_id(request):
     return cart
 
 
+def _get_user_cart(request, create=False):
+    session_key = _cart_id(request)
+    cart = None
+
+    if request.user.is_authenticated:
+        cart = Cart.objects.filter(Q(user=request.user) | Q(session_key=session_key)).order_by('-updated_at').first()
+        if cart:
+            updated = False
+            if cart.user is None:
+                cart.user = request.user
+                updated = True
+            if cart.session_key != session_key:
+                cart.session_key = session_key
+                updated = True
+            if updated:
+                cart.save()
+        elif create:
+            cart = Cart.objects.create(user=request.user, session_key=session_key)
+    else:
+        cart = Cart.objects.filter(session_key=session_key).order_by('-updated_at').first()
+        if not cart and create:
+            cart = Cart.objects.create(session_key=session_key)
+
+    return cart
+
+
+def _clear_cart(request, is_buy_now=False, bought_product_ids=None):
+    session_key = _cart_id(request)
+    user = request.user if request.user.is_authenticated else None
+
+    if user:
+        carts = Cart.objects.filter(Q(user=user) | Q(session_key=session_key))
+    else:
+        carts = Cart.objects.filter(session_key=session_key)
+
+    if is_buy_now and bought_product_ids:
+        CartItem.objects.filter(cart__in=carts, product_id__in=bought_product_ids).delete()
+    else:
+        CartItem.objects.filter(cart__in=carts).delete()
+
+    if 'coupon_code' in request.session:
+        del request.session['coupon_code']
+    if 'buy_now_item' in request.session:
+        del request.session['buy_now_item']
+    request.session.modified = True
+
+
 def _get_cart_context(request):
     total = Decimal('0.00')
     quantity = 0
@@ -26,8 +74,8 @@ def _get_cart_context(request):
     coupon_error = ''
     coupon_obj = None
 
-    try:
-        cart = Cart.objects.get(session_key=_cart_id(request))
+    cart = _get_user_cart(request, create=False)
+    if cart:
         cart_items = CartItem.objects.filter(cart=cart, is_active=True)
         for cart_item in cart_items:
             line_price = cart_item.unit_price if cart_item.unit_price is not None else cart_item.product.selling_price
@@ -59,7 +107,7 @@ def _get_cart_context(request):
         free_shipping_threshold = shipping_config.free_shipping_threshold
 
         grand_total = total + tax - coupon_discount + shipping_cost
-    except Cart.DoesNotExist:
+    else:
         tax = Decimal('0.00')
         shipping_cost = Decimal('0.00')
         free_shipping_threshold = Decimal('0.00')
@@ -101,7 +149,6 @@ def _get_buy_now_context(request):
     total = unit_price * quantity
     tax = (Decimal('0.18') * total)
 
-    # Mock item object so template renders item.product, item.quantity, item.total_price seamlessly
     class MockCartItem:
         def __init__(self, product, quantity, unit_price):
             self.product = product
@@ -180,10 +227,7 @@ def buy_now(request, product_id):
 
 def add_cart(request, product_id):
     product = get_object_or_404(Product, id=product_id, is_active=True)
-    cart, created = Cart.objects.get_or_create(session_key=_cart_id(request))
-    if request.user.is_authenticated and cart.user is None:
-        cart.user = request.user
-        cart.save()
+    cart = _get_user_cart(request, create=True)
 
     cart_item, created = CartItem.objects.get_or_create(
         cart=cart,
@@ -205,15 +249,17 @@ def add_cart(request, product_id):
 
 
 def remove_cart(request, product_id):
-    cart = get_object_or_404(Cart, session_key=_cart_id(request))
+    cart = _get_user_cart(request, create=False)
     product = get_object_or_404(Product, id=product_id)
 
-    cart_item = get_object_or_404(CartItem, product=product, cart=cart)
-    if cart_item.quantity > 1:
-        cart_item.quantity -= 1
-        cart_item.save()
-    else:
-        cart_item.delete()
+    if cart:
+        cart_item = CartItem.objects.filter(cart=cart, product=product).first()
+        if cart_item:
+            if cart_item.quantity > 1:
+                cart_item.quantity -= 1
+                cart_item.save()
+            else:
+                cart_item.delete()
 
     if request.headers.get('HX-Request'):
         context = _get_cart_context(request)
@@ -222,11 +268,11 @@ def remove_cart(request, product_id):
 
 
 def remove_cart_item(request, product_id):
-    cart = get_object_or_404(Cart, session_key=_cart_id(request))
+    cart = _get_user_cart(request, create=False)
     product = get_object_or_404(Product, id=product_id)
 
-    cart_item = get_object_or_404(CartItem, product=product, cart=cart)
-    cart_item.delete()
+    if cart:
+        CartItem.objects.filter(cart=cart, product=product).delete()
 
     if request.headers.get('HX-Request'):
         context = _get_cart_context(request)
@@ -241,10 +287,7 @@ def cart(request):
 
 def add_cart_ajax(request, product_id):
     product = get_object_or_404(Product, id=product_id, is_active=True)
-    cart, created = Cart.objects.get_or_create(session_key=_cart_id(request))
-    if request.user.is_authenticated and cart.user is None:
-        cart.user = request.user
-        cart.save()
+    cart = _get_user_cart(request, create=True)
 
     try:
         qty = int(request.GET.get('quantity', 1))
@@ -528,6 +571,12 @@ def place_order(request):
         order_status='pending',
     )
 
+    # Increment Coupon used_count if a coupon was applied to this order
+    if cart_context.get('coupon_code'):
+        from apps.coupons.models import Coupon
+        from django.db.models import F
+        Coupon.objects.filter(code=cart_context['coupon_code']).update(used_count=F('used_count') + 1)
+
     # Create Order Items
     for item in cart_items:
         unit_price = item.unit_price if item.unit_price is not None else item.product.selling_price
@@ -581,14 +630,8 @@ def place_order(request):
             order.save()
 
     # Clear buy_now_item session or clear Cart if normal checkout
-    if is_buy_now:
-        request.session.pop('buy_now_item', None)
-        request.session.modified = True
-    else:
-        CartItem.objects.filter(cart__session_key=session_key).delete()
-        if 'coupon_code' in request.session:
-            del request.session['coupon_code']
-            request.session.modified = True
+    bought_product_ids = [item.product.id for item in cart_items]
+    _clear_cart(request, is_buy_now=is_buy_now, bought_product_ids=bought_product_ids)
 
     return JsonResponse({
         'status': 'success',
@@ -638,16 +681,8 @@ def verify_payment(request):
         order.save()
 
         is_buy_now = request.session.pop('order_is_buy_now_' + order_number, False)
-        if is_buy_now:
-            request.session.pop('buy_now_item', None)
-            request.session.modified = True
-        else:
-            # Clear cart & coupon for normal checkout
-            session_key = _cart_id(request)
-            CartItem.objects.filter(cart__session_key=session_key).delete()
-            if 'coupon_code' in request.session:
-                del request.session['coupon_code']
-                request.session.modified = True
+        order_items_product_ids = list(order.items.values_list('product_id', flat=True))
+        _clear_cart(request, is_buy_now=is_buy_now, bought_product_ids=order_items_product_ids)
 
         return JsonResponse({
             'status': 'success',

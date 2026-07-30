@@ -29,9 +29,20 @@ urlpatterns = [
     path('inventory/', views.admin_inventory, name='admin_inventory'),
     path('inventory/metrics/', views.admin_inventory_metrics, name='admin_inventory_metrics'),
     path('inventory/update-stock/<int:product_id>/', views.admin_inventory_update_stock, name='admin_inventory_update_stock'),
+    # Customers Module Routes & HTMX Endpoints
     path('customers/', views.admin_customers, name='admin_customers'),
+    path('customers/detail/<int:user_id>/', views.admin_customer_detail, name='admin_customer_detail'),
     path('returns/', views.admin_returns, name='admin_returns'),
+    # Coupons Module Routes & HTMX Endpoints
     path('coupons/', views.admin_coupons, name='admin_coupons'),
+    path('coupons/form/', views.admin_coupon_get_form, name='admin_coupon_get_form'),
+    path('coupons/form/<int:coupon_id>/', views.admin_coupon_get_form, name='admin_coupon_edit_form'),
+    path('coupons/save/', views.admin_coupon_save, name='admin_coupon_save'),
+    path('coupons/delete/<int:coupon_id>/', views.admin_coupon_delete, name='admin_coupon_delete'),
+    path('coupons/toggle/<int:coupon_id>/', views.admin_coupon_toggle_active, name='admin_coupon_toggle_active'),
+    # Services Module Routes & HTMX Endpoints
     path('services/', views.admin_services, name='admin_services'),
+    path('services/update-status/<int:lead_id>/', views.admin_service_update_status, name='admin_service_update_status'),
+    path('services/delete/<int:lead_id>/', views.admin_service_delete, name='admin_service_delete'),
     path('reports/', views.admin_reports, name='admin_reports'),
 ]

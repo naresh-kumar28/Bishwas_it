@@ -626,22 +626,297 @@ def admin_inventory_update_stock(request, product_id):
 # ==============================================================================
 # OTHER ADMIN MODULE PLACEHOLDERS (Protected)
 # ==============================================================================
+# CUSTOMERS CRM MODULE
+# ==============================================================================
 
 @staff_member_required(login_url='login')
 def admin_customers(request):
-    return render(request, 'admin_customers.html')
+    """
+    Admin Customers CRM View with live search, total orders & lifetime value aggregation.
+    """
+    from apps.accounts.models import CustomUser
+
+    customers_qs = CustomUser.objects.annotate(
+        order_count=Count('orders'),
+        lifetime_value=Sum('orders__grand_total')
+    ).order_by('-date_joined')
+
+    # Live Search Query (name, email, phone)
+    q = request.GET.get('q', '').strip()
+    if q:
+        customers_qs = customers_qs.filter(
+            Q(first_name__icontains=q) |
+            Q(last_name__icontains=q) |
+            Q(email__icontains=q) |
+            Q(phone_number__icontains=q)
+        )
+
+    total_customers_count = CustomUser.objects.count()
+
+    # Pagination (20 per page)
+    paginator = Paginator(customers_qs, 20)
+    page_number = request.GET.get('page', 1)
+    customers_page = paginator.get_page(page_number)
+
+    context = {
+        'customers': customers_page,
+        'total_customers_count': total_customers_count,
+        'q': q,
+    }
+
+    if request.headers.get('HX-Request') and request.headers.get('HX-Target') == 'customers-table-body':
+        return render(request, 'partials/admin_customer_table_body.html', context)
+
+    return render(request, 'admin_customers.html', context)
+
+
+@staff_member_required(login_url='login')
+def admin_customer_detail(request, user_id):
+    """
+    GET HTMX endpoint returning detailed customer profile modal.
+    """
+    from apps.accounts.models import CustomUser
+    customer = get_object_or_404(
+        CustomUser.objects.annotate(
+            order_count=Count('orders'),
+            lifetime_value=Sum('orders__grand_total')
+        ),
+        pk=user_id
+    )
+    customer_orders = customer.orders.order_by('-created_at')[:10]
+    
+    # Also fetch any service requests associated with customer email or phone
+    service_requests = ServiceRequest.objects.filter(
+        Q(phone=customer.phone_number) | Q(user=customer)
+    ).order_by('-created_at')[:5] if customer.phone_number else []
+
+    context = {
+        'customer': customer,
+        'customer_orders': customer_orders,
+        'service_requests': service_requests,
+    }
+    return render(request, 'partials/admin_customer_detail_modal.html', context)
 
 @staff_member_required(login_url='login')
 def admin_returns(request):
     return render(request, 'admin_returns.html')
 
+# ==============================================================================
+# COUPONS & PROMOTIONS MODULE
+# ==============================================================================
+
 @staff_member_required(login_url='login')
 def admin_coupons(request):
-    return render(request, 'admin_coupons.html')
+    """
+    Admin Coupons List View with live search & pagination.
+    """
+    from apps.coupons.models import Coupon
+
+    coupons_qs = Coupon.objects.all().order_by('-created_at')
+
+    # Live Search Query (code, description)
+    q = request.GET.get('q', '').strip()
+    if q:
+        coupons_qs = coupons_qs.filter(
+            Q(code__icontains=q) | Q(description__icontains=q)
+        )
+
+    # Pagination (20 per page)
+    paginator = Paginator(coupons_qs, 20)
+    page_number = request.GET.get('page', 1)
+    coupons_page = paginator.get_page(page_number)
+
+    context = {
+        'coupons': coupons_page,
+        'q': q,
+    }
+
+    if request.headers.get('HX-Request') and request.headers.get('HX-Target') == 'coupons-table-body':
+        return render(request, 'partials/admin_coupon_table_body.html', context)
+
+    return render(request, 'admin_coupons.html', context)
+
+
+@staff_member_required(login_url='login')
+def admin_coupon_get_form(request, coupon_id=None):
+    """
+    GET HTMX endpoint returning coupon create/edit modal form.
+    """
+    from apps.coupons.models import Coupon
+
+    coupon = None
+    if coupon_id:
+        coupon = get_object_or_404(Coupon, pk=coupon_id)
+
+    return render(request, 'partials/admin_coupon_form_modal.html', {'coupon': coupon})
+
+
+@staff_member_required(login_url='login')
+def admin_coupon_save(request):
+    """
+    POST HTMX endpoint to create or update coupon.
+    """
+    from apps.coupons.models import Coupon
+
+    if request.method == 'POST':
+        coupon_id = request.POST.get('coupon_id')
+        code = request.POST.get('code', '').strip().upper()
+        description = request.POST.get('description', '').strip()
+        discount_type = request.POST.get('discount_type', 'fixed')
+        discount_value = request.POST.get('discount_value', '0').strip()
+        min_order_amount = request.POST.get('min_order_amount', '0').strip() or '0'
+        max_discount_amount = request.POST.get('max_discount_amount', '').strip()
+        usage_limit = request.POST.get('usage_limit', '').strip()
+        valid_to = request.POST.get('valid_to', '').strip()
+        is_active = request.POST.get('is_active') == 'true'
+
+        if coupon_id:
+            coupon = get_object_or_404(Coupon, pk=coupon_id)
+        else:
+            coupon = Coupon()
+
+        coupon.code = code
+        coupon.description = description
+        coupon.discount_type = discount_type
+        if discount_value:
+            coupon.discount_value = Decimal(discount_value)
+        if min_order_amount:
+            coupon.min_order_amount = Decimal(min_order_amount)
+        if max_discount_amount:
+            coupon.max_discount_amount = Decimal(max_discount_amount)
+        else:
+            coupon.max_discount_amount = None
+
+        if usage_limit and usage_limit.isdigit():
+            coupon.usage_limit = int(usage_limit)
+        else:
+            coupon.usage_limit = None
+
+        if valid_to:
+            coupon.valid_to = valid_to
+        else:
+            coupon.valid_to = None
+
+        coupon.is_active = is_active
+        coupon.save()
+
+        # Trigger page reload to refresh coupons list table
+        response = HttpResponse("")
+        response['HX-Redirect'] = request.META.get('HTTP_REFERER', '/admin-panel/coupons/')
+        return response
+
+    return HttpResponse("Invalid request method", status=400)
+
+
+@staff_member_required(login_url='login')
+def admin_coupon_delete(request, coupon_id):
+    """
+    POST HTMX endpoint to delete coupon.
+    """
+    from apps.coupons.models import Coupon
+
+    if request.method == 'POST':
+        coupon = get_object_or_404(Coupon, pk=coupon_id)
+        coupon.delete()
+        return HttpResponse("")
+    return HttpResponse("Invalid request method", status=400)
+
+
+@staff_member_required(login_url='login')
+def admin_coupon_toggle_active(request, coupon_id):
+    """
+    POST HTMX endpoint to toggle coupon active status.
+    """
+    from apps.coupons.models import Coupon
+
+    if request.method == 'POST':
+        coupon = get_object_or_404(Coupon, pk=coupon_id)
+        coupon.is_active = not coupon.is_active
+        coupon.save()
+        return render(request, 'partials/admin_coupon_row.html', {'coupon': coupon})
+    return HttpResponse("Invalid request method", status=400)
+
+# ==============================================================================
+# SERVICES / REPAIR LEADS MODULE
+# ==============================================================================
 
 @staff_member_required(login_url='login')
 def admin_services(request):
-    return render(request, 'admin_services.html')
+    """
+    Admin Services & Repair Lead Capture Inbox View.
+    """
+    services_qs = ServiceRequest.objects.all().order_by('-created_at')
+
+    # Live Search Query (full_name, phone, service_category, issue_description)
+    q = request.GET.get('q', '').strip()
+    if q:
+        services_qs = services_qs.filter(
+            Q(full_name__icontains=q) |
+            Q(phone__icontains=q) |
+            Q(service_category__icontains=q) |
+            Q(issue_description__icontains=q)
+        )
+
+    # Status Filter
+    status_filter = request.GET.get('filter', 'all')
+    if status_filter in ['pending', 'in_progress', 'completed', 'cancelled']:
+        services_qs = services_qs.filter(status=status_filter)
+
+    # Status Counts for Filter Pills
+    total_count = ServiceRequest.objects.count()
+    pending_count = ServiceRequest.objects.filter(status='pending').count()
+    in_progress_count = ServiceRequest.objects.filter(status='in_progress').count()
+    completed_count = ServiceRequest.objects.filter(status='completed').count()
+    cancelled_count = ServiceRequest.objects.filter(status='cancelled').count()
+
+    # Pagination (20 per page)
+    paginator = Paginator(services_qs, 20)
+    page_number = request.GET.get('page', 1)
+    services_page = paginator.get_page(page_number)
+
+    context = {
+        'services': services_page,
+        'total_count': total_count,
+        'pending_count': pending_count,
+        'in_progress_count': in_progress_count,
+        'completed_count': completed_count,
+        'cancelled_count': cancelled_count,
+        'q': q,
+        'current_filter': status_filter,
+    }
+
+    if request.headers.get('HX-Request') and request.headers.get('HX-Target') == 'services-table-body':
+        return render(request, 'partials/admin_service_table_body.html', context)
+
+    return render(request, 'admin_services.html', context)
+
+
+@staff_member_required(login_url='login')
+def admin_service_update_status(request, lead_id):
+    """
+    POST HTMX endpoint to update service lead status and return re-rendered lead row partial.
+    """
+    if request.method == 'POST':
+        lead = get_object_or_404(ServiceRequest, pk=lead_id)
+        new_status = request.POST.get('status', '').strip()
+        valid_statuses = [choice[0] for choice in ServiceRequest.STATUS_CHOICES]
+        if new_status in valid_statuses:
+            lead.status = new_status
+            lead.save()
+        return render(request, 'partials/admin_service_row.html', {'lead': lead})
+    return HttpResponse("Invalid request method", status=400)
+
+
+@staff_member_required(login_url='login')
+def admin_service_delete(request, lead_id):
+    """
+    POST HTMX endpoint to delete a service lead request.
+    """
+    if request.method == 'POST':
+        lead = get_object_or_404(ServiceRequest, pk=lead_id)
+        lead.delete()
+        return HttpResponse("")
+    return HttpResponse("Invalid request method", status=400)
 
 @staff_member_required(login_url='login')
 def admin_reports(request):
