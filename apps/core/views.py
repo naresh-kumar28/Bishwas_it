@@ -42,12 +42,21 @@ def home(request):
             products_map = {p.id: p for p in Product.objects.filter(id__in=product_ids, is_active=True)}
             recently_viewed = [products_map[pid] for pid in product_ids if pid in products_map][:8]
 
+    from apps.reviews.models import Review
+
+    client_reviews = (
+        Review.objects
+        .select_related('user', 'product')
+        .order_by('-created_at')[:6]
+    )
+
     context = {
         'categories': categories,
         'featured_products': featured_products,
         'new_arrivals': new_arrivals,
         'best_sellers': best_sellers,
         'recently_viewed': recently_viewed,
+        'client_reviews': client_reviews,
     }
     return render(request, 'home.html', context)
 

@@ -424,82 +424,77 @@
 <section class="py-16 bg-white border-t border-gray-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-2xl mx-auto mb-12">
-            <span class="text-[var(--color-primary)] text-xs font-bold uppercase tracking-wider">Customer Trust</span>
+            <span class="text-[var(--color-primary)] text-xs font-bold uppercase tracking-wider font-poppins">Customer Trust</span>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 font-outfit mt-1">What Our Clients Say</h2>
-            <p class="text-xs text-gray-500 mt-2">Serving customers in Purnea, Bihar with 10+ years of dedicated service
-            </p>
+            <p class="text-xs text-gray-500 mt-2">Serving customers in Purnea, Bihar with 10+ years of dedicated service</p>
         </div>
 
+        {% if client_reviews %}
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div class="bg-[var(--color-background)] p-6 rounded-2xl border border-gray-200 space-y-4">
-                <div class="flex items-center gap-1 text-amber-500">
-                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-                </div>
-                <p class="text-xs text-gray-700 leading-relaxed italic">
-                    "Got my HP laptop screen replaced within 3 hours at Bishwas IT Solution. Best repair service shop
-                    near Zila School Road, Purnea!"
-                </p>
-                <div class="flex items-center gap-3 pt-2 border-t border-gray-200/60">
-                    <div
-                        class="w-8 h-8 rounded-full bg-blue-100 text-[var(--color-primary)] font-bold text-xs flex items-center justify-center">
-                        AK</div>
-                    <div>
-                        <div class="text-xs font-bold text-gray-900">Amit Kumar</div>
-                        <div class="text-[10px] text-gray-500">Purnea Resident</div>
-                    </div>
-                </div>
-            </div>
+            {% for review in client_reviews %}
+            <div class="bg-[var(--color-background)] p-6 rounded-2xl border border-gray-200/80 space-y-4 flex flex-col justify-between hover:shadow-md transition">
+                <!-- Main Content Area -->
+                <div class="space-y-4">
+                    <!-- Top Section: User Info -->
+                    <div class="flex items-center gap-3">
+                        <!-- Avatar (Profile Picture or Fallback to Initials) -->
+                        {% if review.user.profile_picture %}
+                            <img src="{{ review.user.profile_picture.url }}" alt="{{ review.user.first_name }}" class="w-12 h-12 rounded-full object-cover border border-gray-200 shrink-0" />
+                        {% else %}
+                            <div class="w-12 h-12 rounded-full bg-blue-100 text-[var(--color-primary)] font-bold text-lg flex items-center justify-center font-outfit shrink-0">
+                                {{ review.user.first_name|slice:":1"|upper }}{{ review.user.last_name|slice:":1"|upper|default:review.user.phone_number|slice:":2" }}
+                            </div>
+                        {% endif %}
 
-            <div class="bg-[var(--color-background)] p-6 rounded-2xl border border-gray-200 space-y-4">
-                <div class="flex items-center gap-1 text-amber-500">
-                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-                </div>
-                <p class="text-xs text-gray-700 leading-relaxed italic">
-                    "Bought a refurbished Dell Latitude laptop for my office work. Battery backup and condition is like
-                    brand new. Very reasonable prices."
-                </p>
-                <div class="flex items-center gap-3 pt-2 border-t border-gray-200/60">
-                    <div
-                        class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center">
-                        RS</div>
-                    <div>
-                        <div class="text-xs font-bold text-gray-900">Rajesh Singh</div>
-                        <div class="text-[10px] text-gray-500">Verified Buyer</div>
+                        <div class="flex-1 space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="text-xs font-bold text-gray-900 font-outfit">
+                                    {{ review.user.first_name }} {{ review.user.last_name|default:"" }}
+                                </div>
+                                <!-- Green Verified Buyer Badge -->
+                                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-green-100 text-green-700 font-semibold text-[10px]">
+                                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                                    Verified Buyer
+                                </div>
+                            </div>
+                            <!-- Verified Buyer Text and Product Link (if exists) -->
+                            <div class="text-[10px] text-gray-500">
+                                {% if review.product %}
+                                    <a href="{% url 'product_detail' review.product.slug %}" class="hover:text-[var(--color-primary)] hover:underline truncate max-w-[180px] text-[9px]">
+                                        Verified Buyer for {{ review.product.title|truncatewords:3 }}
+                                    </a>
+                                {% else %}
+                                    <span class="text-[9px]">Verified Buyer</span>
+                                {% endif %}
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </div>
 
-            <div class="bg-[var(--color-background)] p-6 rounded-2xl border border-gray-200 space-y-4">
-                <div class="flex items-center gap-1 text-amber-500">
-                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
-                </div>
-                <p class="text-xs text-gray-700 leading-relaxed italic">
-                    "Installed 8 CCTV cameras for our showroom in Purnea. Clean wiring, remote mobile view setup, and
-                    excellent post-sales support."
-                </p>
-                <div class="flex items-center gap-3 pt-2 border-t border-gray-200/60">
-                    <div
-                        class="w-8 h-8 rounded-full bg-purple-100 text-purple-700 font-bold text-xs flex items-center justify-center">
-                        MD</div>
-                    <div>
-                        <div class="text-xs font-bold text-gray-900">Md. Farhan</div>
-                        <div class="text-[10px] text-gray-500">Business Client</div>
+                    <!-- Stars Block -->
+                    <div class="flex items-center gap-0.5 text-amber-500 pt-2 border-t border-gray-100/50">
+                        {% for i in "12345" %}
+                            <i data-lucide="star" class="w-4 h-4 {% if forloop.counter <= review.rating %}fill-current{% else %}text-gray-300{% endif %}"></i>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Bottom Section: Review Text -->
+                    <div class="space-y-2">
+                        {% if review.title %}
+                            <h4 class="text-sm font-bold text-gray-900 font-outfit">{{ review.title }}</h4>
+                        {% endif %}
+                        <p class="text-xs text-gray-700 leading-relaxed italic">
+                            "{{ review.comment }}"
+                        </p>
                     </div>
                 </div>
             </div>
+            {% endfor %}
         </div>
+        {% else %}
+        <div class="text-center p-8 bg-gray-50 rounded-2xl border border-gray-200">
+            <p class="text-xs text-gray-500 font-semibold">No client reviews available yet.</p>
+        </div>
+        {% endif %}
     </div>
 </section>
 {% endblock %}
