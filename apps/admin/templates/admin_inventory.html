@@ -6,48 +6,7 @@
 {% block content %}
 <div class="space-y-6">
     
-    <!-- Stock Metrics Bar -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-1">
-            <span class="text-xs font-bold text-gray-400 uppercase">Total Stock Quantity</span>
-            <div class="text-2xl font-extrabold text-gray-900 font-outfit">480 Units</div>
-        </div>
-        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-1">
-            <span class="text-xs font-bold text-blue-500 uppercase">Reserved Stock (Pending Orders)</span>
-            <div class="text-2xl font-extrabold text-[var(--color-primary)] font-outfit">18 Units</div>
-        </div>
-        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-1">
-            <span class="text-xs font-bold text-emerald-600 uppercase">Available Stock For Sale</span>
-            <div class="text-2xl font-extrabold text-emerald-600 font-outfit">462 Units</div>
-        </div>
-    </div>
-
-    <!-- Filters Bar (Reference Image Style) -->
-    <div class="bg-white p-4 rounded-3xl border border-gray-200 shadow-sm flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4" x-data="{ currentFilter: 'all' }">
-        <!-- Status Pill Filters -->
-        <div class="flex flex-wrap gap-2">
-            <button @click="currentFilter = 'all'" 
-                    class="px-4 py-2 text-xs font-bold rounded-xl transition duration-200"
-                    :class="currentFilter === 'all' ? 'bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'">
-                All Stock (50)
-            </button>
-            <button @click="currentFilter = 'instock'" 
-                    class="px-4 py-2 text-xs font-bold rounded-xl transition duration-200"
-                    :class="currentFilter === 'instock' ? 'bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'">
-                In Stock (42)
-            </button>
-            <button @click="currentFilter = 'lowstock'" 
-                    class="px-4 py-2 text-xs font-bold rounded-xl transition duration-200"
-                    :class="currentFilter === 'lowstock' ? 'bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'">
-                Low Stock (5)
-            </button>
-            <button @click="currentFilter = 'outofstock'" 
-                    class="px-4 py-2 text-xs font-bold rounded-xl transition duration-200"
-                    :class="currentFilter === 'outofstock' ? 'bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'">
-                Out of Stock (3)
-            </button>
-        </div>
-    </div>
+    {% include 'partials/admin_inventory_metrics.html' %}
 
     <!-- Inventory Stock Table -->
     <div class="bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden p-6 space-y-4">
@@ -55,44 +14,82 @@
 
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-                <thead class="bg-gray-50 text-gray-500 font-bold uppercase border-b">
+                <thead class="bg-gray-50 text-gray-500 font-bold uppercase tracking-wider border-b">
                     <tr>
                         <th class="p-3">Product Name & SKU</th>
                         <th class="p-3">Total Qty</th>
-                        <th class="p-3">Reserved</th>
-                        <th class="p-3">Available</th>
-                        <th class="p-3">Status</th>
+                        <th class="p-3">Stock Status</th>
+                        <th class="p-3">Selling Price</th>
                         <th class="p-3 text-right">Quick Stock Update</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100 text-gray-700">
-                    <tr>
-                        <td class="p-3 font-bold text-gray-900">Dell Latitude 5400 i5 8th Gen</td>
-                        <td class="p-3 font-semibold">10</td>
-                        <td class="p-3 text-blue-600 font-semibold">2</td>
-                        <td class="p-3 text-emerald-600 font-bold">8</td>
-                        <td class="p-3"><span class="bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold text-[10px]">In Stock</span></td>
-                        <td class="p-3 text-right">
-                            <input type="number" value="10" class="w-16 p-1 border rounded text-center font-bold">
-                            <button class="bg-[var(--color-primary)] text-white px-3 py-1 rounded-lg font-bold ml-1">Update</button>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td class="p-3 font-bold text-gray-900">HP LaserJet 12A Toner Cartridge</td>
-                        <td class="p-3 font-semibold">0</td>
-                        <td class="p-3 text-blue-600 font-semibold">0</td>
-                        <td class="p-3 text-red-600 font-bold">0</td>
-                        <td class="p-3"><span class="bg-red-50 text-red-600 px-2 py-0.5 rounded-full font-bold text-[10px]">Out of Stock</span></td>
-                        <td class="p-3 text-right">
-                            <input type="number" value="0" class="w-16 p-1 border rounded text-center font-bold">
-                            <button class="bg-[var(--color-primary)] text-white px-3 py-1 rounded-lg font-bold ml-1">Update</button>
-                        </td>
-                    </tr>
+                <tbody id="inventory-table-body" class="divide-y divide-gray-100 text-gray-700">
+                    {% include 'partials/admin_inventory_table_body.html' %}
                 </tbody>
             </table>
         </div>
+
+        <!-- Pagination Controls -->
+        {% if products.has_other_pages %}
+        <div class="p-4 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+            <div>
+                Showing Page <span class="font-bold text-gray-900">{{ products.number }}</span> of <span class="font-bold text-gray-900">{{ products.paginator.num_pages }}</span>
+            </div>
+            <div class="flex items-center gap-2 font-bold">
+                {% if products.has_previous %}
+                    <button hx-get="?page={{ products.previous_page_number }}{% if q %}&q={{ q }}{% endif %}{% if current_filter %}&filter={{ current_filter }}{% endif %}"
+                            hx-target="#inventory-table-body"
+                            hx-push-url="true"
+                            class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 transition">
+                        &laquo; Previous
+                    </button>
+                {% endif %}
+                
+                {% if products.has_next %}
+                    <button hx-get="?page={{ products.next_page_number }}{% if q %}&q={{ q }}{% endif %}{% if current_filter %}&filter={{ current_filter }}{% endif %}"
+                            hx-target="#inventory-table-body"
+                            hx-push-url="true"
+                            class="px-3 py-1.5 rounded-xl bg-[var(--color-primary)] text-white hover:bg-blue-700 transition">
+                        Next &raquo;
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
     </div>
 
 </div>
+
+<script>
+document.body.addEventListener('updateInventoryMetrics', function(evt) {
+    const data = evt.detail;
+    if (!data) return;
+    
+    // Update Top Metric Cards
+    const totalEl = document.getElementById('inv-total-products');
+    if (totalEl) totalEl.innerText = data.total_products + ' Products';
+    
+    const unitsEl = document.getElementById('inv-total-units');
+    if (unitsEl) unitsEl.innerText = data.total_units + ' Units';
+    
+    const lowEl = document.getElementById('inv-low-stock');
+    if (lowEl) lowEl.innerText = data.lowstock + ' Products';
+    
+    const outEl = document.getElementById('inv-out-of-stock');
+    if (outEl) outEl.innerText = data.outofstock + ' Products';
+
+    // Update Filter Pill Counts
+    const pillAll = document.getElementById('inv-pill-all');
+    if (pillAll) pillAll.innerText = '(' + data.total_products + ')';
+    
+    const pillIn = document.getElementById('inv-pill-instock');
+    if (pillIn) pillIn.innerText = '(' + data.instock + ')';
+    
+    const pillLow = document.getElementById('inv-pill-lowstock');
+    if (pillLow) pillLow.innerText = '(' + data.lowstock + ')';
+    
+    const pillOut = document.getElementById('inv-pill-outofstock');
+    if (pillOut) pillOut.innerText = '(' + data.outofstock + ')';
+});
+</script>
 {% endblock %}

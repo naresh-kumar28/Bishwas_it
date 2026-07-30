@@ -53,7 +53,7 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     {% block extra_head %}{% endblock %}
 </head>
-<body class="bg-gray-100 font-sans antialiased min-h-screen" x-data="{ adminMobileSidebar: false, showProductModal: false, showCatModal: false }" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+<body class="bg-gray-100 font-sans antialiased min-h-screen" x-data="{ adminMobileSidebar: false, showProductModal: false, showCatModal: false, showOrderModal: false }" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
     <div class="min-h-screen flex">
         <!-- Admin Sidebar -->
         {% include 'admin_sidebar.html' %}

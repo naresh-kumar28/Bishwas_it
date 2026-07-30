@@ -33,15 +33,15 @@
     <!-- Stock Levels -->
     <td class="p-4">
         {% if product.stock_qty > 5 %}
-            <div class="font-bold text-emerald-600 text-xs flex items-center gap-1">
+            <div class="font-bold text-emerald-600 text-xs flex items-center gap-1 whitespace-nowrap">
                 <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> {{ product.stock_qty }} Units
             </div>
         {% elif product.stock_qty > 0 %}
-            <div class="font-bold text-amber-600 text-xs flex items-center gap-1">
+            <div class="font-bold text-amber-600 text-xs flex items-center gap-1 whitespace-nowrap">
                 <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> Low: {{ product.stock_qty }} Left
             </div>
         {% else %}
-            <div class="font-bold text-red-600 text-xs flex items-center gap-1">
+            <div class="font-bold text-red-600 text-xs flex items-center gap-1 whitespace-nowrap">
                 <i data-lucide="x-circle" class="w-3.5 h-3.5"></i> Out of Stock
             </div>
         {% endif %}

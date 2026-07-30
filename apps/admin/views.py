@@ -1,12 +1,14 @@
+import json
 from decimal import Decimal
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.paginator import Paginator
-from django.db.models import Q, Count
+from django.db.models import Q, Count, Sum
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils.text import slugify
 
+from apps.cart.models import Order, OrderItem
 from apps.categories.models import Category
 from apps.store.models import Product, ProductGalleryImage
 
@@ -21,12 +23,85 @@ def admin_dashboard(request):
     return render(request, 'admin_dashboard.html')
 
 
+# ==============================================================================
+# ORDERS MODULE
+# ==============================================================================
+
 @staff_member_required(login_url='login')
 def admin_orders(request):
     """
-    Admin Orders & Shipments View.
+    Admin Orders View listing orders with HTMX search, status filtering & pagination.
     """
-    return render(request, 'admin_orders.html')
+    orders_qs = Order.objects.prefetch_related('items').order_by('-created_at')
+
+    # Live Search Query (Order Number, Full Name, Phone)
+    q = request.GET.get('q', '').strip()
+    if q:
+        orders_qs = orders_qs.filter(
+            Q(order_number__icontains=q) | Q(full_name__icontains=q) | Q(phone__icontains=q)
+        )
+
+    # Status Filter
+    status_filter = request.GET.get('filter', 'all')
+    if status_filter in ['pending', 'processing', 'shipped', 'delivered', 'cancelled']:
+        orders_qs = orders_qs.filter(order_status=status_filter)
+
+    # Counts for Filter Pills
+    total_orders_count = Order.objects.count()
+    pending_count = Order.objects.filter(order_status='pending').count()
+    processing_count = Order.objects.filter(order_status='processing').count()
+    shipped_count = Order.objects.filter(order_status='shipped').count()
+    delivered_count = Order.objects.filter(order_status='delivered').count()
+    cancelled_count = Order.objects.filter(order_status='cancelled').count()
+
+    # Pagination (20 per page)
+    paginator = Paginator(orders_qs, 20)
+    page_number = request.GET.get('page', 1)
+    orders_page = paginator.get_page(page_number)
+
+    context = {
+        'orders': orders_page,
+        'total_orders_count': total_orders_count,
+        'pending_count': pending_count,
+        'processing_count': processing_count,
+        'shipped_count': shipped_count,
+        'delivered_count': delivered_count,
+        'cancelled_count': cancelled_count,
+        'q': q,
+        'current_filter': status_filter,
+    }
+
+    if request.headers.get('HX-Request') and request.headers.get('HX-Target') == 'orders-table-body':
+        return render(request, 'partials/admin_order_table_body.html', context)
+
+    return render(request, 'admin_orders.html', context)
+
+
+@staff_member_required(login_url='login')
+def admin_order_detail(request, order_id):
+    """
+    GET endpoint returning the Order Detail modal HTML partial.
+    """
+    order = get_object_or_404(Order.objects.prefetch_related('items'), pk=order_id)
+    return render(request, 'partials/admin_order_detail.html', {'order': order})
+
+
+@staff_member_required(login_url='login')
+def admin_order_update_status(request, order_id):
+    """
+    POST HTMX endpoint to update order_status and return re-rendered order row partial.
+    """
+    if request.method == 'POST':
+        order = get_object_or_404(Order.objects.prefetch_related('items'), pk=order_id)
+        new_status = request.POST.get('order_status', '').strip()
+        valid_statuses = [choice[0] for choice in Order.ORDER_STATUS_CHOICES]
+        if new_status in valid_statuses:
+            order.order_status = new_status
+            order.save()
+        response = render(request, 'partials/admin_order_row.html', {'order': order})
+        response['HX-Trigger'] = 'refreshOrderMetrics'
+        return response
+    return HttpResponse("Invalid request method", status=400)
 
 
 # ==============================================================================
@@ -355,12 +430,122 @@ def admin_category_delete(request, category_id):
 
 
 # ==============================================================================
-# OTHER ADMIN MODULE PLACEHOLDERS (Protected)
+# INVENTORY MODULE
 # ==============================================================================
 
 @staff_member_required(login_url='login')
 def admin_inventory(request):
-    return render(request, 'admin_inventory.html')
+    """
+    Admin Inventory Control View with stock metrics and quick stock update.
+    """
+    products_qs = Product.objects.select_related('category').order_by('title')
+
+    # Live Search Query (title, SKU, brand)
+    q = request.GET.get('q', '').strip()
+    if q:
+        products_qs = products_qs.filter(
+            Q(title__icontains=q) | Q(sku__icontains=q) | Q(brand__icontains=q)
+        )
+
+    # Status Filter
+    stock_filter = request.GET.get('filter', 'all')
+    if stock_filter == 'instock':
+        products_qs = products_qs.filter(stock_qty__gt=5)
+    elif stock_filter == 'lowstock':
+        products_qs = products_qs.filter(stock_qty__gt=0, stock_qty__lte=5)
+    elif stock_filter == 'outofstock':
+        products_qs = products_qs.filter(stock_qty__lte=0)
+
+    # Metrics Bar Aggregations
+    total_products_count = Product.objects.count()
+    total_stock_units = Product.objects.aggregate(total=Sum('stock_qty'))['total'] or 0
+    instock_count = Product.objects.filter(stock_qty__gt=5).count()
+    lowstock_count = Product.objects.filter(stock_qty__gt=0, stock_qty__lte=5).count()
+    outofstock_count = Product.objects.filter(stock_qty__lte=0).count()
+
+    # Pagination (20 per page)
+    paginator = Paginator(products_qs, 20)
+    page_number = request.GET.get('page', 1)
+    products_page = paginator.get_page(page_number)
+
+    context = {
+        'products': products_page,
+        'total_products_count': total_products_count,
+        'total_stock_units': total_stock_units,
+        'instock_count': instock_count,
+        'lowstock_count': lowstock_count,
+        'outofstock_count': outofstock_count,
+        'q': q,
+        'current_filter': stock_filter,
+    }
+
+    if request.headers.get('HX-Request') and request.headers.get('HX-Target') == 'inventory-table-body':
+        return render(request, 'partials/admin_inventory_table_body.html', context)
+
+    return render(request, 'admin_inventory.html', context)
+
+
+@staff_member_required(login_url='login')
+def admin_inventory_metrics(request):
+    """
+    GET endpoint returning stock metrics bar & filter pill counts.
+    """
+    total_products_count = Product.objects.count()
+    total_stock_units = Product.objects.aggregate(total=Sum('stock_qty'))['total'] or 0
+    instock_count = Product.objects.filter(stock_qty__gt=5).count()
+    lowstock_count = Product.objects.filter(stock_qty__gt=0, stock_qty__lte=5).count()
+    outofstock_count = Product.objects.filter(stock_qty__lte=0).count()
+    current_filter = request.GET.get('filter', 'all')
+
+    context = {
+        'total_products_count': total_products_count,
+        'total_stock_units': total_stock_units,
+        'instock_count': instock_count,
+        'lowstock_count': lowstock_count,
+        'outofstock_count': outofstock_count,
+        'current_filter': current_filter,
+    }
+    return render(request, 'partials/admin_inventory_metrics.html', context)
+
+
+@staff_member_required(login_url='login')
+def admin_inventory_update_stock(request, product_id):
+    """
+    POST HTMX endpoint to quickly update product stock_qty and trigger real-time JS metric updates.
+    """
+    if request.method == 'POST':
+        product = get_object_or_404(Product.objects.select_related('category'), pk=product_id)
+        new_qty = request.POST.get('stock_qty', '').strip()
+        if new_qty.isdigit():
+            product.stock_qty = int(new_qty)
+            product.save()
+
+        # Recalculate metrics for real-time JSON trigger event
+        total_products_count = Product.objects.count()
+        total_stock_units = Product.objects.aggregate(total=Sum('stock_qty'))['total'] or 0
+        instock_count = Product.objects.filter(stock_qty__gt=5).count()
+        lowstock_count = Product.objects.filter(stock_qty__gt=0, stock_qty__lte=5).count()
+        outofstock_count = Product.objects.filter(stock_qty__lte=0).count()
+
+        trigger_data = json.dumps({
+            "updateInventoryMetrics": {
+                "total_products": total_products_count,
+                "total_units": total_stock_units,
+                "instock": instock_count,
+                "lowstock": lowstock_count,
+                "outofstock": outofstock_count,
+            }
+        })
+
+        response = render(request, 'partials/admin_inventory_row.html', {'product': product})
+        response['HX-Trigger'] = trigger_data
+        return response
+    return HttpResponse("Invalid request method", status=400)
+
+
+# ==============================================================================
+# OTHER ADMIN MODULE PLACEHOLDERS (Protected)
+# ==============================================================================
 
 @staff_member_required(login_url='login')
 def admin_customers(request):

@@ -36,7 +36,7 @@
                     hx-target="#products-table-body"
                     hx-push-url="true"
                     @click="currentFilter = 'all'"
-                    class="px-4 py-2 rounded-xl transition duration-200"
+                    class="px-4 py-2 rounded-xl transition duration-200 whitespace-nowrap"
                     :class="currentFilter === 'all' || !currentFilter ? 'bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'">
                 All Products ({{ total_products_count }})
             </button>
@@ -45,7 +45,7 @@
                     hx-target="#products-table-body"
                     hx-push-url="true"
                     @click="currentFilter = 'featured'"
-                    class="px-4 py-2 rounded-xl transition duration-200"
+                    class="px-4 py-2 rounded-xl transition duration-200 whitespace-nowrap"
                     :class="currentFilter === 'featured' ? 'bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'">
                 Featured ({{ featured_count }})
             </button>
@@ -54,7 +54,7 @@
                     hx-target="#products-table-body"
                     hx-push-url="true"
                     @click="currentFilter = 'bestseller'"
-                    class="px-4 py-2 rounded-xl transition duration-200"
+                    class="px-4 py-2 rounded-xl transition duration-200 whitespace-nowrap"
                     :class="currentFilter === 'bestseller' ? 'bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'">
                 Best Seller ({{ bestseller_count }})
             </button>
@@ -63,7 +63,7 @@
                     hx-target="#products-table-body"
                     hx-push-url="true"
                     @click="currentFilter = 'newarrival'"
-                    class="px-4 py-2 rounded-xl transition duration-200"
+                    class="px-4 py-2 rounded-xl transition duration-200 whitespace-nowrap"
                     :class="currentFilter === 'newarrival' ? 'bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'">
                 New Arrival ({{ newarrival_count }})
             </button>
@@ -72,7 +72,7 @@
                     hx-target="#products-table-body"
                     hx-push-url="true"
                     @click="currentFilter = 'active'"
-                    class="px-4 py-2 rounded-xl transition duration-200"
+                    class="px-4 py-2 rounded-xl transition duration-200 whitespace-nowrap"
                     :class="currentFilter === 'active' ? 'bg-[var(--color-primary)] text-white shadow-md shadow-blue-500/10' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'">
                 Active Only ({{ active_count }})
             </button>
