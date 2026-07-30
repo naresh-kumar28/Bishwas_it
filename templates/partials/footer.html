@@ -1,18 +1,15 @@
+{% load static %}
+
 <footer class="bg-gray-900 text-gray-300 pt-16 pb-8 border-t border-gray-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-gray-800">
             
             <!-- Column 1: Brand Info -->
             <div class="lg:col-span-2 space-y-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-[var(--color-primary)] flex items-center justify-center text-white font-bold">
-                        <i data-lucide="cpu" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <span class="text-xl font-bold tracking-tight text-white font-outfit">BISHWAS IT</span>
-                        <span class="text-xs text-blue-400 font-semibold block -mt-1">SOLUTION & REPAIR SERVICES</span>
-                    </div>
-                </div>
+                <!-- Brand Logo -->
+                <a href="{% url 'home' %}" class="flex items-center gap-2 group shrink-0">
+                    <img src="{% static 'images/home/white_logo.png' %}" class="h-16 md:h-18 w-auto object-contain" alt="Bishwas IT Solution">
+                </a>
                 <p class="text-xs text-gray-400 leading-relaxed pr-4">
                     Trusted IT Partner in Purnea with over 10+ years of experience in laptop sales, repair, printer servicing, and CCTV security installations across Bihar.
                 </p>

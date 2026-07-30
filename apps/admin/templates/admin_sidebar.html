@@ -1,4 +1,4 @@
-<!-- Custom Admin Sidebar (Desktop & Mobile Drawer) -->
+<!-- Custom Admin Sidebar (Desktop Docked & Mobile Slide-Over Drawer) -->
 <div>
     <!-- Mobile Sidebar Backdrop (Only visible on mobile when sidebar is open) -->
     <div x-show="adminMobileSidebar" 
@@ -9,17 +9,15 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
          class="fixed inset-0 z-40 bg-gray-900/80 backdrop-blur-sm md:hidden"
-         @click="adminMobileSidebar = false" x-cloak>
+         @click="adminMobileSidebar = false" 
+         x-cloak>
     </div>
 
     <!-- Sidebar Container -->
-    <!-- On desktop: standard flex panel (hidden on mobile) -->
-    <!-- On mobile: fixed slide-over drawer (x-show controlled) -->
-    <aside class="bg-gray-900 text-gray-300 flex flex-col justify-between shrink-0 border-gray-800 transition-all duration-300 z-50
-                  md:flex md:w-64 md:h-screen md:sticky md:top-0 md:border-r
-                  fixed top-0 bottom-0 left-0 w-64 h-full border-r md:translate-x-0"
-           :class="adminMobileSidebar ? 'translate-x-0' : '-translate-x-full md:translate-x-0'"
-           x-cloak>
+    <aside class="bg-gray-900 text-gray-300 flex flex-col justify-between shrink-0 border-r border-gray-800 transition-transform duration-300 z-50
+                  fixed top-0 bottom-0 left-0 w-64 h-full
+                  md:sticky md:top-0 md:h-screen md:translate-x-0"
+           :class="adminMobileSidebar ? 'translate-x-0' : '-translate-x-full md:translate-x-0'">
         
         <div>
             <!-- Admin Brand Header -->
@@ -34,7 +32,7 @@
                     </div>
                 </div>
                 <!-- Close Button (Mobile Only) -->
-                <button @click="adminMobileSidebar = false" class="md:hidden p-1.5 rounded-lg text-gray-400 hover:bg-gray-850 hover:text-white transition">
+                <button @click="adminMobileSidebar = false" class="md:hidden p-1.5 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -53,7 +51,6 @@
                     <div class="flex items-center gap-3">
                         <i data-lucide="shopping-bag" class="w-4 h-4 {% if request.resolver_match.url_name == 'admin_orders' %}text-white{% else %}text-emerald-400{% endif %}"></i> Orders & Shipments
                     </div>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {% if request.resolver_match.url_name == 'admin_orders' %}bg-white/20 text-white{% else %}bg-emerald-500/20 text-emerald-300{% endif %}">12 New</span>
                 </a>
 
                 <!-- Products Catalog -->
@@ -71,7 +68,6 @@
                     <div class="flex items-center gap-3">
                         <i data-lucide="boxes" class="w-4 h-4 {% if request.resolver_match.url_name == 'admin_inventory' %}text-white{% else %}text-amber-400{% endif %}"></i> Inventory Control
                     </div>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {% if request.resolver_match.url_name == 'admin_inventory' %}bg-white/20 text-white{% else %}bg-amber-500/20 text-amber-300{% endif %}">3 Low</span>
                 </a>
 
                 <div class="px-3 pt-4 pb-1.5 text-[10px] font-bold text-gray-500 uppercase tracking-wider">Operations</div>
@@ -81,7 +77,6 @@
                     <div class="flex items-center gap-3">
                         <i data-lucide="wrench" class="w-4 h-4 {% if request.resolver_match.url_name == 'admin_services' %}text-white{% else %}text-cyan-400{% endif %}"></i> Service Leads
                     </div>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {% if request.resolver_match.url_name == 'admin_services' %}bg-white/20 text-white{% else %}bg-cyan-500/20 text-cyan-300{% endif %}">5 Leads</span>
                 </a>
 
                 <!-- Returns & Exchanges -->

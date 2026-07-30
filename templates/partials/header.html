@@ -51,9 +51,14 @@
         <div class="max-w-7xl mx-auto px-4 md:px-6 py-4 md:py-5">
             <div class="flex items-center justify-between gap-4 lg:gap-8">
 
-                <!-- Brand Logo -->
-                <a href="{% url 'home' %}" class="flex items-center gap-2 group shrink-0">
+                <!-- Light Mode Logo -->
+                <a href="{% url 'home' %}" x-show="!darkMode" class="flex items-center gap-2 group shrink-0 dark:hidden">
                     <img src="{% static 'images/home/brand_logos.png' %}" class="h-12 md:h-16 w-auto object-contain" alt="Bishwas IT Solution">
+                </a>
+
+                <!-- Dark Mode Logo -->
+                <a href="{% url 'home' %}" x-show="darkMode" x-cloak class="flex items-center gap-2 group shrink-0 hidden dark:flex">
+                    <img src="{% static 'images/home/white_logo.png' %}" class="h-12 md:h-16 w-auto object-contain" alt="Bishwas IT Solution">
                 </a>
 
                 <!-- Combined Search Bar -->

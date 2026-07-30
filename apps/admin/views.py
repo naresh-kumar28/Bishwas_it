@@ -1,33 +1,383 @@
-from django.shortcuts import render
+from decimal import Decimal
+from django.contrib import messages
+from django.contrib.admin.views.decorators import staff_member_required
+from django.core.paginator import Paginator
+from django.db.models import Q, Count
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, render
+from django.utils.text import slugify
 
-# --- Custom Backend / Admin Panel Views ---
+from apps.categories.models import Category
+from apps.store.models import Product, ProductGalleryImage
 
+
+# --- Security: Staff Member Required Decorator Applied to All Admin Views ---
+
+@staff_member_required(login_url='login')
 def admin_dashboard(request):
+    """
+    Admin Dashboard Overview View.
+    """
     return render(request, 'admin_dashboard.html')
 
+
+@staff_member_required(login_url='login')
 def admin_orders(request):
+    """
+    Admin Orders & Shipments View.
+    """
     return render(request, 'admin_orders.html')
 
+
+# ==============================================================================
+# PRODUCTS MODULE
+# ==============================================================================
+
+@staff_member_required(login_url='login')
 def admin_products(request):
-    return render(request, 'admin_products.html')
+    """
+    Admin Products Catalog View with live search, category/flag filtering, and pagination.
+    """
+    products_qs = Product.objects.select_related('category').order_by('-created_at')
 
+    # Live Search Query (title or SKU)
+    q = request.GET.get('q', '').strip()
+    if q:
+        products_qs = products_qs.filter(
+            Q(title__icontains=q) | Q(sku__icontains=q) | Q(brand__icontains=q)
+        )
+
+    # Category Filter
+    category_id = request.GET.get('category')
+    if category_id:
+        products_qs = products_qs.filter(category_id=category_id)
+
+    # Flag Filter
+    flag_filter = request.GET.get('filter', 'all')
+    if flag_filter == 'featured':
+        products_qs = products_qs.filter(is_featured=True)
+    elif flag_filter == 'bestseller':
+        products_qs = products_qs.filter(is_best_seller=True)
+    elif flag_filter == 'newarrival':
+        products_qs = products_qs.filter(is_new_arrival=True)
+    elif flag_filter == 'active':
+        products_qs = products_qs.filter(is_active=True)
+    elif flag_filter == 'inactive':
+        products_qs = products_qs.filter(is_active=False)
+
+    # Pagination (20 items per page)
+    paginator = Paginator(products_qs, 20)
+    page_number = request.GET.get('page', 1)
+    products_page = paginator.get_page(page_number)
+
+    categories = Category.objects.filter(is_active=True).order_by('name')
+
+    context = {
+        'products': products_page,
+        'total_products_count': Product.objects.count(),
+        'featured_count': Product.objects.filter(is_featured=True).count(),
+        'bestseller_count': Product.objects.filter(is_best_seller=True).count(),
+        'newarrival_count': Product.objects.filter(is_new_arrival=True).count(),
+        'active_count': Product.objects.filter(is_active=True).count(),
+        'categories': categories,
+        'q': q,
+        'category_id': category_id,
+        'current_filter': flag_filter,
+    }
+
+    # If HTMX request targeting table body or list partial
+    if request.headers.get('HX-Request') and request.headers.get('HX-Target') == 'products-table-body':
+        return render(request, 'partials/admin_product_table_body.html', context)
+
+    return render(request, 'admin_products.html', context)
+
+
+@staff_member_required(login_url='login')
+def admin_product_get_form(request, product_id=None):
+    """
+    GET endpoint returning the Add / Edit Product modal form HTML.
+    """
+    product = get_object_or_404(Product, pk=product_id) if product_id else None
+    categories = Category.objects.all().order_by('name')
+    context = {
+        'product': product,
+        'categories': categories,
+    }
+    return render(request, 'partials/admin_product_form.html', context)
+
+
+@staff_member_required(login_url='login')
+def admin_product_save(request):
+    """
+    POST endpoint to Create or Update a Product instance. Returns HTMX HTML partial.
+    """
+    if request.method == 'POST':
+        product_id = request.POST.get('product_id')
+        if product_id:
+            product = get_object_or_404(Product, pk=product_id)
+            is_new = False
+        else:
+            product = Product()
+            is_new = True
+
+        title = request.POST.get('title', '').strip()
+        sku = request.POST.get('sku', '').strip()
+        brand = request.POST.get('brand', '').strip()
+        category_id = request.POST.get('category')
+        
+        category = get_object_or_404(Category, pk=category_id) if category_id else None
+        if not category:
+            return HttpResponse('<div class="p-3 bg-red-50 text-red-700 text-xs font-bold rounded-xl mb-3">Please select a valid Category.</div>')
+
+        selling_price = Decimal(request.POST.get('selling_price', '0') or '0')
+        original_price_val = request.POST.get('original_price', '').strip()
+        original_price = Decimal(original_price_val) if original_price_val else None
+
+        stock_qty = int(request.POST.get('stock_qty', '0') or '0')
+        short_description = request.POST.get('short_description', '').strip()
+        description = request.POST.get('description', '').strip()
+
+        # Update product fields
+        product.title = title
+        product.sku = sku
+        product.brand = brand
+        product.category = category
+        product.selling_price = selling_price
+        product.original_price = original_price
+        product.stock_qty = stock_qty
+        product.short_description = short_description
+        product.description = description
+
+        # Boolean Flags
+        product.is_sale = bool(request.POST.get('is_sale'))
+        product.is_active = bool(request.POST.get('is_active'))
+        product.is_featured = bool(request.POST.get('is_featured'))
+        product.is_new_arrival = bool(request.POST.get('is_new_arrival'))
+        product.is_best_seller = bool(request.POST.get('is_best_seller'))
+
+        discount_val = request.POST.get('discount_percent', '').strip()
+        if discount_val:
+            product.discount_percent = int(discount_val)
+
+        # Specifications (Full & Short)
+        product.processor = request.POST.get('processor', '').strip()
+        product.processor_short = request.POST.get('processor_short', '').strip()
+
+        product.ram = request.POST.get('ram', '').strip()
+        product.ram_short = request.POST.get('ram_short', '').strip()
+
+        product.storage = request.POST.get('storage', '').strip()
+        product.storage_short = request.POST.get('storage_short', '').strip()
+
+        product.graphics = request.POST.get('graphics', '').strip()
+        product.graphics_short = request.POST.get('graphics_short', '').strip()
+
+        product.display = request.POST.get('display', '').strip()
+        product.display_short = request.POST.get('display_short', '').strip()
+
+        product.battery = request.POST.get('battery', '').strip()
+        product.battery_short = request.POST.get('battery_short', '').strip()
+
+        product.warranty = request.POST.get('warranty', '').strip()
+        product.warranty_short = request.POST.get('warranty_short', '').strip()
+
+        # Auto generate slug if blank
+        if not product.slug or (is_new and title):
+            base_slug = slugify(title)
+            unique_slug = base_slug
+            counter = 1
+            qs = Product.objects.filter(slug=unique_slug)
+            if not is_new:
+                qs = qs.exclude(pk=product.pk)
+            while qs.exists():
+                unique_slug = f"{base_slug}-{counter}"
+                counter += 1
+                qs = Product.objects.filter(slug=unique_slug)
+                if not is_new:
+                    qs = qs.exclude(pk=product.pk)
+            product.slug = unique_slug
+
+        # Main Cover Image Upload
+        if 'image' in request.FILES:
+            product.image = request.FILES['image']
+
+        product.save()
+
+        # Multiple Gallery Images Upload
+        if 'gallery_images' in request.FILES:
+            for gallery_file in request.FILES.getlist('gallery_images'):
+                ProductGalleryImage.objects.create(
+                    product=product,
+                    image=gallery_file,
+                    alt_text=product.title
+                )
+
+        context = {
+            'product': product,
+            'is_new': is_new,
+            'success_message': f"Product '{product.title}' saved successfully!",
+        }
+
+        return render(request, 'partials/admin_product_row.html', context)
+
+    return HttpResponse("Invalid request method", status=400)
+
+
+@staff_member_required(login_url='login')
+def admin_product_gallery_image_delete(request, image_id):
+    """
+    POST endpoint to Delete a single ProductGalleryImage.
+    """
+    if request.method == 'POST':
+        img = get_object_or_404(ProductGalleryImage, pk=image_id)
+        img.delete()
+        return HttpResponse("")
+    return HttpResponse("Invalid request method", status=400)
+
+
+@staff_member_required(login_url='login')
+def admin_product_delete(request, product_id):
+    """
+    POST endpoint to Delete a Product. Returns empty response for HTMX outerHTML swap.
+    """
+    if request.method == 'POST':
+        product = get_object_or_404(Product, pk=product_id)
+        product.delete()
+        return HttpResponse("")
+    return HttpResponse("Invalid request method", status=400)
+
+
+@staff_member_required(login_url='login')
+def admin_product_toggle_flag(request, product_id, flag):
+    """
+    POST endpoint to toggle boolean flags (is_active, is_featured, is_new_arrival, is_best_seller).
+    """
+    if request.method == 'POST':
+        product = get_object_or_404(Product, pk=product_id)
+        if flag == 'active':
+            product.is_active = not product.is_active
+        elif flag == 'featured':
+            product.is_featured = not product.is_featured
+        elif flag == 'new_arrival':
+            product.is_new_arrival = not product.is_new_arrival
+        elif flag == 'best_seller':
+            product.is_best_seller = not product.is_best_seller
+
+        product.save()
+        return render(request, 'partials/admin_product_row.html', {'product': product})
+    return HttpResponse("Invalid request method", status=400)
+
+
+# ==============================================================================
+# CATEGORIES MODULE
+# ==============================================================================
+
+@staff_member_required(login_url='login')
 def admin_categories(request):
-    return render(request, 'admin_categories.html')
+    """
+    Admin Categories View listing all categories with annotated product counts.
+    """
+    categories = Category.objects.annotate(products_count=Count('products')).order_by('id')
+    context = {
+        'categories': categories,
+        'categories_count': categories.count(),
+    }
+    return render(request, 'admin_categories.html', context)
 
+
+@staff_member_required(login_url='login')
+def admin_category_get_form(request, category_id=None):
+    """
+    GET endpoint returning the Add / Edit Category modal form HTML.
+    """
+    category = get_object_or_404(Category, pk=category_id) if category_id else None
+    return render(request, 'partials/admin_category_form.html', {'category': category})
+
+
+@staff_member_required(login_url='login')
+def admin_category_save(request):
+    """
+    POST endpoint to Create or Update a Category instance. Returns HTMX HTML partial.
+    """
+    if request.method == 'POST':
+        category_id = request.POST.get('category_id')
+        if category_id:
+            category = get_object_or_404(Category, pk=category_id)
+            is_new = False
+        else:
+            category = Category()
+            is_new = True
+
+        name = request.POST.get('name', '').strip()
+        slug_val = request.POST.get('slug', '').strip()
+        description = request.POST.get('description', '').strip()
+        is_active = request.POST.get('is_active') == 'on' or bool(request.POST.get('is_active'))
+
+        category.name = name
+        category.description = description
+        category.is_active = is_active
+
+        # Auto-generate or sanitize slug
+        if not slug_val:
+            slug_val = slugify(name)
+        category.slug = slug_val
+
+        if 'image' in request.FILES:
+            category.image = request.FILES['image']
+
+        category.save()
+
+        # Re-annotate products count for partial card rendering
+        category.products_count = category.products.count()
+
+        context = {
+            'category': category,
+            'is_new': is_new,
+            'success_message': f"Category '{category.name}' saved successfully!",
+        }
+        return render(request, 'partials/admin_category_card.html', context)
+
+    return HttpResponse("Invalid request method", status=400)
+
+
+@staff_member_required(login_url='login')
+def admin_category_delete(request, category_id):
+    """
+    POST endpoint to Delete a Category and remove its card from the UI.
+    """
+    if request.method == 'POST':
+        category = get_object_or_404(Category, pk=category_id)
+        # Delete attached products to prevent ProtectedError
+        category.products.all().delete()
+        category.delete()
+        return HttpResponse("")
+    return HttpResponse("Invalid request method", status=400)
+
+
+# ==============================================================================
+# OTHER ADMIN MODULE PLACEHOLDERS (Protected)
+# ==============================================================================
+
+@staff_member_required(login_url='login')
 def admin_inventory(request):
     return render(request, 'admin_inventory.html')
 
+@staff_member_required(login_url='login')
 def admin_customers(request):
     return render(request, 'admin_customers.html')
 
+@staff_member_required(login_url='login')
 def admin_returns(request):
     return render(request, 'admin_returns.html')
 
+@staff_member_required(login_url='login')
 def admin_coupons(request):
     return render(request, 'admin_coupons.html')
 
+@staff_member_required(login_url='login')
 def admin_services(request):
     return render(request, 'admin_services.html')
 
+@staff_member_required(login_url='login')
 def admin_reports(request):
     return render(request, 'admin_reports.html')
