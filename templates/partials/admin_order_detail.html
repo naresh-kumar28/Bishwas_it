@@ -106,9 +106,9 @@
     </div>
 
     <div class="flex gap-3 pt-2">
-        <button type="button" onclick="window.print()" class="flex-1 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white font-bold py-3 rounded-xl text-xs shadow-md transition flex items-center justify-center gap-1.5">
+        <a href="{% url 'order_invoice' order.id %}" target="_blank" class="flex-1 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white font-bold py-3 rounded-xl text-xs shadow-md transition flex items-center justify-center gap-1.5">
             <i data-lucide="printer" class="w-4 h-4"></i> Print Official Invoice
-        </button>
+        </a>
         <button type="button" @click="showOrderModal = false" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 rounded-xl text-xs transition">
             Close Preview
         </button>

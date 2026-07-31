@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Product, ProductGalleryImage
+from .models import Product, ProductGalleryImage, FailedSearchLog
 
 
 class ProductGalleryImageInline(admin.TabularInline):
@@ -13,6 +13,7 @@ class ProductAdmin(admin.ModelAdmin):
     list_display = (
         'title',
         'sku',
+        'hsn_code',
         'brand',
         'category',
         'selling_price',
@@ -106,4 +107,43 @@ class ProductAdmin(admin.ModelAdmin):
         'is_sale',
         'created_at',
         'updated_at',
+    )
+
+
+@admin.register(FailedSearchLog)
+class FailedSearchLogAdmin(admin.ModelAdmin):
+    list_display = (
+        'search_query',
+        'city',
+        'region',
+        'country',
+        'ip_address',
+        'user',
+        'searched_at',
+    )
+
+    list_filter = (
+        'searched_at',
+        'city',
+        'country',
+    )
+
+    search_fields = (
+        'search_query',
+        'city',
+        'region',
+        'country',
+        'ip_address',
+    )
+
+    ordering = ('-searched_at',)
+
+    readonly_fields = (
+        'search_query',
+        'city',
+        'region',
+        'country',
+        'ip_address',
+        'user',
+        'searched_at',
     )

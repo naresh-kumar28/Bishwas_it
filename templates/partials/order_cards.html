@@ -33,9 +33,11 @@
             </button>
             {% endif %}
 
-            <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-200 text-xs font-bold transition">
-                Tax Invoice
-            </button>
+            {% if order.order_status == 'delivered' or order.can_return %}
+            <a href="{% url 'order_invoice' order.id %}" target="_blank" class="px-3.5 py-2 rounded-xl bg-gray-100 text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)] text-xs font-bold transition inline-flex items-center gap-1.5">
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Tax Invoice
+            </a>
+            {% endif %}
         </div>
     </div>
 

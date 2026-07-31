@@ -1,4 +1,5 @@
 import time
+from decimal import Decimal
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
@@ -216,7 +217,12 @@ class CancelOrderView(LoginRequiredMixin, View):
         target_id = order_id or request.POST.get('order_id')
         if target_id:
             try:
-                order = Order.objects.get(id=target_id, user=request.user)
+                target_str = str(target_id).strip()
+                if target_str.isdigit():
+                    order = Order.objects.get(id=int(target_str), user=request.user)
+                else:
+                    order = Order.objects.get(order_number=target_str, user=request.user)
+
                 if order.order_status in ['pending', 'processing']:
                     order.order_status = 'cancelled'
                     order.save()
@@ -225,7 +231,135 @@ class CancelOrderView(LoginRequiredMixin, View):
                     messages.error(request, f"Order #{order.order_number} cannot be cancelled as it is already {order.get_order_status_display()}.")
             except Order.DoesNotExist:
                 messages.error(request, "Order not found or access denied.")
+            except Exception as e:
+                messages.error(request, f"Could not cancel order: {str(e)}")
         return redirect('account_orders')
+
+
+# Standard Configurable GST Settings
+DEFAULT_GST_RATE = Decimal('18.0')
+SELLER_STATE = "BIHAR"
+SELLER_STATE_CODE = "10"
+
+INDIAN_STATE_CODES = {
+    'JAMMU & KASHMIR': '01', 'JAMMU AND KASHMIR': '01', 'JK': '01',
+    'HIMACHAL PRADESH': '02', 'HP': '02',
+    'PUNJAB': '03', 'PB': '03',
+    'CHANDIGARH': '04', 'CH': '04',
+    'UTTARAKHAND': '05', 'UTTARANCHAL': '05', 'UK': '05',
+    'HARYANA': '06', 'HR': '06',
+    'DELHI': '07', 'DL': '07',
+    'RAJASTHAN': '08', 'RJ': '08',
+    'UTTAR PRADESH': '09', 'UP': '09',
+    'BIHAR': '10', 'BR': '10',
+    'SIKKIM': '11', 'SK': '11',
+    'ARUNACHAL PRADESH': '12', 'AR': '12',
+    'NAGALAND': '13', 'NL': '13',
+    'MANIPUR': '14', 'MN': '14',
+    'MIZORAM': '15', 'MZ': '15',
+    'TRIPURA': '16', 'TR': '16',
+    'MEGHALAYA': '17', 'ML': '17',
+    'ASSAM': '18', 'AS': '18',
+    'WEST BENGAL': '19', 'WB': '19',
+    'JHARKHAND': '20', 'JH': '20',
+    'ODISHA': '21', 'ORISSA': '21', 'OR': '21', 'OD': '21',
+    'CHHATTISGARH': '22', 'CG': '22',
+    'MADHYA PRADESH': '23', 'MP': '23',
+    'GUJARAT': '24', 'GJ': '24',
+    'DAMAN AND DIU': '25',
+    'DADRA AND NAGAR HAVELI': '26',
+    'MAHARASHTRA': '27', 'MH': '27',
+    'ANDHRA PRADESH': '28', 'AP': '28',
+    'KARNATAKA': '29', 'KA': '29',
+    'GOA': '30', 'GA': '30',
+    'LAKSHADWEEP': '31',
+    'KERALA': '32', 'KL': '32',
+    'TAMIL NADU': '33', 'TN': '33',
+    'PUDUCHERRY': '34', 'PONDICHERRY': '34', 'PY': '34',
+    'ANDAMAN AND NICOBAR ISLANDS': '35',
+    'TELANGANA': '36', 'TS': '36',
+    'LADAKH': '38'
+}
+
+
+class OrderInvoiceView(LoginRequiredMixin, View):
+    """
+    Tax Invoice View to generate and print GST-compliant tax invoice for delivered orders.
+    """
+    login_url = 'login'
+
+    def get(self, request, order_id):
+        target_str = str(order_id).strip()
+        try:
+            if target_str.isdigit():
+                order = Order.objects.get(id=int(target_str))
+            else:
+                order = Order.objects.get(order_number=target_str)
+        except Order.DoesNotExist:
+            messages.error(request, "Order not found.")
+            return redirect('account_orders')
+
+        # Access permission: Order must belong to logged in user (or user is staff)
+        if order.user != request.user and not (request.user.is_staff or request.user.is_superuser):
+            messages.error(request, "Access denied to this order invoice.")
+            return redirect('account_orders')
+
+        # Security check: Tax invoice is only accessible if order status is 'delivered'
+        if order.order_status != 'delivered' and not (request.user.is_staff or request.user.is_superuser):
+            messages.error(request, "Tax Invoice is only available for delivered orders.")
+            return redirect('account_orders')
+
+        # Determine Buyer State & State Code for Place of Supply
+        buyer_state_raw = (order.state or '').strip()
+        buyer_state_upper = buyer_state_raw.upper()
+        buyer_state_code = INDIAN_STATE_CODES.get(buyer_state_upper, SELLER_STATE_CODE)
+        place_of_supply = f"{buyer_state_code} - {buyer_state_raw if buyer_state_raw else 'Bihar'}"
+
+        # Tax Calculations
+        gst_rate = getattr(settings, 'INVOICE_GST_RATE', DEFAULT_GST_RATE)
+        total_tax = order.tax if (order.tax and order.tax > Decimal('0')) else round((order.grand_total - order.shipping_cost) * (gst_rate / (Decimal('100') + gst_rate)), 2)
+        
+        # Calculate Taxable Value
+        effective_items_total = order.subtotal - order.coupon_discount + order.shipping_cost
+        taxable_value = max(Decimal('0.00'), effective_items_total - total_tax)
+
+        # Tax Breakup (Intra-state CGST+SGST vs Inter-state IGST)
+        is_intra_state = (buyer_state_code == SELLER_STATE_CODE or 'BIHAR' in buyer_state_upper)
+        if is_intra_state:
+            cgst_rate = gst_rate / Decimal('2')
+            sgst_rate = gst_rate / Decimal('2')
+            cgst_amount = round(total_tax / Decimal('2'), 2)
+            sgst_amount = round(total_tax - cgst_amount, 2)
+            igst_rate = Decimal('0')
+            igst_amount = Decimal('0.00')
+        else:
+            cgst_rate = Decimal('0')
+            sgst_rate = Decimal('0')
+            cgst_amount = Decimal('0.00')
+            sgst_amount = Decimal('0.00')
+            igst_rate = gst_rate
+            igst_amount = total_tax
+
+        items = order.items.select_related('product').all()
+
+        context = {
+            'order': order,
+            'items': items,
+            'invoice_number': f"INV-{order.id:06d}",
+            'invoice_date': order.updated_at if order.updated_at else order.created_at,
+            'place_of_supply': place_of_supply,
+            'taxable_value': taxable_value,
+            'total_tax': total_tax,
+            'gst_rate': gst_rate,
+            'is_intra_state': is_intra_state,
+            'cgst_rate': cgst_rate,
+            'sgst_rate': sgst_rate,
+            'cgst_amount': cgst_amount,
+            'sgst_amount': sgst_amount,
+            'igst_rate': igst_rate,
+            'igst_amount': igst_amount,
+        }
+        return render(request, 'invoice.html', context)
 
 
 class WishlistView(TemplateView):

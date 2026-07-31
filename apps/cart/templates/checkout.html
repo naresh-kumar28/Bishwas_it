@@ -262,6 +262,60 @@
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
 <script>
+    let _lastNominatimReqTime = 0;
+
+    function fetchNominatimReverseAddress(onSuccess) {
+        if (!("geolocation" in navigator)) return;
+
+        const now = Date.now();
+        if (now - _lastNominatimReqTime < 1000) return; // 1-second throttle guard
+
+        navigator.geolocation.getCurrentPosition(
+            position => {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+                _lastNominatimReqTime = Date.now();
+
+                // OpenStreetMap Nominatim reverse geocoding API with User-Agent email identification
+                fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&email=support@bishwasit.com`, {
+                    headers: {
+                        'Accept-Language': 'en'
+                    }
+                })
+                .then(res => res.ok ? res.json() : null)
+                .then(data => {
+                    if (!data || !data.address) return;
+                    const a = data.address;
+
+                    const roadArr = [
+                        a.house_number,
+                        a.road,
+                        a.suburb || a.neighbourhood || a.residential
+                    ].filter(Boolean);
+
+                    const streetAddress = roadArr.length > 0
+                        ? roadArr.join(', ')
+                        : (data.display_name ? data.display_name.split(',').slice(0, 2).join(',').trim() : '');
+
+                    const city = a.city || a.town || a.village || a.municipality || a.county || '';
+                    const state = a.state || '';
+                    const pincode = a.postcode || '';
+
+                    if (typeof onSuccess === 'function') {
+                        onSuccess({ streetAddress, city, state, pincode });
+                    }
+                })
+                .catch(() => {
+                    // Silently fallback to manual entry on network or CORS errors
+                });
+            },
+            () => {
+                // Silently fallback to manual entry on permission denied or geolocation error
+            },
+            { timeout: 8000, maximumAge: 60000 }
+        );
+    }
+
     function checkoutApp() {
         return {
             selectedAddress: "{% if addresses.0 %}{{ addresses.0.id }}{% else %}{% endif %}",
@@ -292,6 +346,20 @@
                 this.selectedAddress = "{{ addr.id }}";
                 {% endif %}
                 {% endfor %}
+
+                // Request location permission & pre-fill address on page load
+                this.fetchLocationAddress();
+            },
+
+            fetchLocationAddress() {
+                fetchNominatimReverseAddress((geoData) => {
+                    if (geoData.streetAddress && !this.formAddress1) {
+                        this.formAddress1 = geoData.streetAddress;
+                    }
+                    if (geoData.city) this.formCity = geoData.city;
+                    if (geoData.state) this.formState = geoData.state;
+                    if (geoData.pincode) this.formPincode = geoData.pincode;
+                });
             },
 
             openAddAddressModal() {

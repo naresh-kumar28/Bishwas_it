@@ -134,13 +134,18 @@ def shop(request):
         'sort': sort,
     }
 
+    total_products = queryset.count()
+    if q and total_products == 0:
+        from .utils import log_failed_search_async
+        log_failed_search_async(request, q)
+
     context = {
         'page_obj': page_obj,
         'categories': categories,
         'brands': brands,
         'current_filters': current_filters,
         'url_params': url_params,
-        'total_products': queryset.count(),
+        'total_products': total_products,
     }
 
     if request.headers.get('HX-Request'):

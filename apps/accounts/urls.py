@@ -6,6 +6,7 @@ from apps.accounts.views import (
     AddressesView,
     CancelOrderView,
     DashboardView,
+    OrderInvoiceView,
     ProfileView,
     RemoveFromWishlistView,
     ToggleWishlistView,
@@ -77,6 +78,7 @@ urlpatterns = [
     path('orders/', AccountOrdersView.as_view(), name='account_orders'),
     path('orders/cancel/', CancelOrderView.as_view(), name='cancel_order'),
     path('orders/cancel/<int:order_id>/', CancelOrderView.as_view(), name='cancel_order_direct'),
+    path('orders/<int:order_id>/invoice/', OrderInvoiceView.as_view(), name='order_invoice'),
     
     path('wishlist/', WishlistView.as_view(), name='wishlist'),
     path('wishlist/remove/<int:product_id>/', RemoveFromWishlistView.as_view(), name='remove_from_wishlist'),

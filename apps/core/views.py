@@ -73,6 +73,9 @@ def search(request):
             Q(sku__icontains=q),
             is_active=True
         )[:5]
+        if not products:
+            from apps.store.utils import log_failed_search_async
+            log_failed_search_async(request, q)
     return render(request, 'partials/search_preview_fragment.html', {'products': products, 'query': q})
 
 

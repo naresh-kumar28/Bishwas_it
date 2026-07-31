@@ -8,6 +8,7 @@ class Product(models.Model):
     title = models.CharField(max_length=255)
     slug = models.SlugField(max_length=350, unique=True, blank=True)
     sku = models.CharField(max_length=100, unique=True)
+    hsn_code = models.CharField(max_length=20, default='8471', blank=True, verbose_name='HSN/SAC Code')
     barcode = models.CharField(max_length=100, blank=True, null=True)
     brand = models.CharField(max_length=120)
     short_description = models.CharField(max_length=255, blank=True)
@@ -159,4 +160,25 @@ class Wishlist(models.Model):
         return f"{self.user or self.session_key} - {self.product.title}"
 
 
+class FailedSearchLog(models.Model):
+    search_query = models.CharField(max_length=255)
+    city = models.CharField(max_length=100, blank=True, null=True)
+    region = models.CharField(max_length=100, blank=True, null=True)
+    country = models.CharField(max_length=100, blank=True, null=True)
+    ip_address = models.GenericIPAddressField(blank=True, null=True)
+    searched_at = models.DateTimeField(auto_now_add=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        blank=True,
+        null=True,
+        related_name='failed_searches'
+    )
 
+    class Meta:
+        ordering = ['-searched_at']
+        verbose_name = 'Failed Search Log'
+        verbose_name_plural = 'Failed Search Logs'
+
+    def __str__(self):
+        return f"{self.search_query} ({self.ip_address or 'Unknown IP'})"
