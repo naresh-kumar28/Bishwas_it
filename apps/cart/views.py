@@ -2,6 +2,8 @@ from decimal import Decimal
 import json
 from django.conf import settings
 from django.db.models import Q
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -369,6 +371,9 @@ def save_address(request):
 
     session_key = _cart_id(request)
     user = request.user if request.user.is_authenticated else None
+
+    if not email and user and user.email:
+        email = user.email
 
     if is_default:
         if user:

@@ -107,6 +107,58 @@
         document.addEventListener('alpine:init', refreshIcons);
         document.addEventListener('alpine:initialized', refreshIcons);
         document.addEventListener('htmx:afterSettle', refreshIcons);
+
+        // Global Reverse Geocoding Helper (OpenStreetMap Nominatim)
+        if (typeof window._lastNominatimReqTime === 'undefined') {
+            window._lastNominatimReqTime = 0;
+        }
+        function fetchNominatimReverseAddress(onSuccess) {
+            if (!("geolocation" in navigator)) return;
+
+            const now = Date.now();
+            if (now - window._lastNominatimReqTime < 1000) return; // 1-second throttle guard
+
+            navigator.geolocation.getCurrentPosition(
+                position => {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    window._lastNominatimReqTime = Date.now();
+
+                    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&email=support@bishwasit.com`, {
+                        headers: {
+                            'Accept-Language': 'en'
+                        }
+                    })
+                    .then(res => res.ok ? res.json() : null)
+                    .then(data => {
+                        if (!data || !data.address) return;
+                        const a = data.address;
+
+                        const roadArr = [
+                            a.house_number,
+                            a.road,
+                            a.suburb || a.neighbourhood || a.residential
+                        ].filter(Boolean);
+
+                        const streetAddress = roadArr.length > 0
+                            ? roadArr.join(', ')
+                            : (data.display_name ? data.display_name.split(',').slice(0, 2).join(',').trim() : '');
+
+                        const city = a.city || a.town || a.village || a.municipality || a.county || '';
+                        const state = a.state || '';
+                        const pincode = a.postcode || '';
+
+                        if (typeof onSuccess === 'function') {
+                            onSuccess({ streetAddress, city, state, pincode });
+                        }
+                    })
+                    .catch(() => {});
+                },
+                () => {},
+                { timeout: 8000, maximumAge: 60000 }
+            );
+        }
+        window.fetchNominatimReverseAddress = fetchNominatimReverseAddress;
     </script>
     {% block extra_js %}{% endblock %}
 </body>

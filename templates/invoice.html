@@ -123,9 +123,23 @@
                     {{ order.address_line1 }}{% if order.address_line2 %}, {{ order.address_line2 }}{% endif %}<br>
                     {{ order.city }}, {{ order.state }} - {{ order.pincode }}<br>
                     <strong>Phone:</strong> {{ order.phone }}<br>
+                    {% if order.order_status == 'delivered' %}
                     <span class="inline-block mt-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                        Delivered
+                        {{ order.get_order_status_display }}
                     </span>
+                    {% elif order.order_status == 'cancelled' %}
+                    <span class="inline-block mt-1 text-[11px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+                        {{ order.get_order_status_display }}
+                    </span>
+                    {% elif order.order_status == 'pending' %}
+                    <span class="inline-block mt-1 text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                        {{ order.get_order_status_display }}
+                    </span>
+                    {% else %}
+                    <span class="inline-block mt-1 text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                        {{ order.get_order_status_display }}
+                    </span>
+                    {% endif %}
                 </p>
             </div>
         </div>

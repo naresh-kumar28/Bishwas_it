@@ -59,9 +59,15 @@
         <!-- Action CTAs Stacked -->
         <div class="w-full space-y-4">
             <!-- Download Invoice -->
+            {% if order and order.invoice_access_token %}
+            <a href="{% url 'secure_order_invoice' order.order_number order.invoice_access_token %}" target="_blank" class="w-full border border-emerald-500 hover:bg-emerald-50 text-emerald-600 font-extrabold py-3.5 px-6 rounded-xl text-xs flex items-center justify-center gap-2 transition">
+                <i data-lucide="download" class="w-4 h-4"></i> Download Invoice / Print
+            </a>
+            {% else %}
             <button onclick="window.print()" class="w-full border border-emerald-500 hover:bg-emerald-50 text-emerald-600 font-extrabold py-3.5 px-6 rounded-xl text-xs flex items-center justify-center gap-2 transition">
                 <i data-lucide="download" class="w-4 h-4"></i> Download Invoice / Print
             </button>
+            {% endif %}
             
             <!-- Continue Shopping -->
             <a href="{% url 'shop' %}" class="w-full bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white py-3.5 px-6 rounded-xl font-extrabold text-xs text-center block shadow-md shadow-blue-500/20 transition">

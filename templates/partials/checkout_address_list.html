@@ -38,7 +38,7 @@
                     </div>
                 </div>
                 <p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">{{ addr.address_line1 }}{% if addr.address_line2 %}, {{ addr.address_line2 }}{% endif %}, {{ addr.city }}, {{ addr.state }} - {{ addr.pincode }}</p>
-                <p class="text-xs font-semibold text-gray-800 dark:text-gray-200 pt-1">+91 {{ addr.phone }}</p>
+                <p class="text-xs font-semibold text-gray-800 dark:text-gray-200 pt-1">+91 {{ addr.phone }}{% if addr.email %} &bull; {{ addr.email }}{% endif %}</p>
             </div>
         </div>
     </label>

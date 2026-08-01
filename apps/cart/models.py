@@ -1,3 +1,4 @@
+import uuid
 from decimal import Decimal
 
 from django.conf import settings
@@ -204,6 +205,7 @@ class Order(models.Model):
     )
 
     order_number = models.CharField(max_length=50, unique=True)
+    invoice_access_token = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -256,6 +258,15 @@ class Order(models.Model):
         import random
         num = random.randint(10000, 99999)
         return f"BIT-ORD-{num}"
+
+    def is_invoice_token_valid(self, token):
+        """
+        Validates if the provided token matches this order's invoice_access_token.
+        Can be extended in the future for expiration or rotation logic.
+        """
+        if not token or not self.invoice_access_token:
+            return False
+        return str(self.invoice_access_token).lower() == str(token).lower()
 
 
 class OrderItem(models.Model):

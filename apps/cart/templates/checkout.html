@@ -178,143 +178,96 @@
     </div>
 
     <!-- Modal: Add / Edit Address (Alpine.js Toggled) -->
-    <div x-show="showAddressModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 dark:bg-gray-950/80 backdrop-blur-sm">
-        <div class="bg-white dark:bg-gray-800 w-full max-w-lg rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl relative border border-gray-100 dark:border-gray-700">
-            <div class="flex justify-between items-center border-b border-gray-100 dark:border-gray-700/60 pb-3">
-                <h3 class="font-bold text-gray-900 dark:text-white text-base font-outfit" x-text="modalMode === 'edit' ? 'Edit Shipping Address' : 'Add New Shipping Address'"></h3>
-                <button type="button" @click="showAddressModal = false" class="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300"><i data-lucide="x" class="w-5 h-5"></i></button>
+    <template x-teleport="body">
+        <div x-show="showAddressModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 dark:bg-gray-950/80 backdrop-blur-sm">
+            <div class="bg-white dark:bg-gray-800 w-full max-w-lg rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl relative border border-gray-100 dark:border-gray-700">
+                <div class="flex justify-between items-center border-b border-gray-100 dark:border-gray-700/60 pb-3">
+                    <h3 class="font-bold text-gray-900 dark:text-white text-base font-outfit" x-text="modalMode === 'edit' ? 'Edit Shipping Address' : 'Add New Shipping Address'"></h3>
+                    <button type="button" @click="showAddressModal = false" class="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                
+                <form 
+                    hx-post="{% url 'save_address' %}"
+                    hx-target="#checkout-address-list"
+                    hx-swap="innerHTML"
+                    @htmx:after-request="showAddressModal = false; if ($event.detail.successful) { const newId = $event.detail.xhr.getResponseHeader('X-New-Address-Id'); if (newId) selectedAddress = newId; }"
+                    class="space-y-4 text-xs">
+                    {% csrf_token %}
+                    <input type="hidden" name="view_type" value="checkout">
+                    <input type="hidden" name="address_id" :value="editingAddressId">
+
+                    <div>
+                        <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">Full Name</label>
+                        <input type="text" name="full_name" x-model="formFullName" required placeholder="e.g. Navratan Kumar" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">Mobile Number *</label>
+                            <input type="tel" name="phone" x-model="formPhone" required placeholder="7992368659" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">Email Address *</label>
+                            <input type="email" name="email" x-model="formEmail" required placeholder="name@example.com" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">Address (House No, Street, Landmark)</label>
+                        <input type="text" name="address_line1" x-model="formAddress1" required placeholder="Near Zila School, Line Bazar" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">Landmark / Address Line 2</label>
+                        <input type="text" name="address_line2" x-model="formAddress2" placeholder="Landmark, Sector (Optional)" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
+                    </div>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div>
+                            <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">Pincode *</label>
+                            <input type="text" name="pincode" x-model="formPincode" required placeholder="854301" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">City / Town *</label>
+                            <input type="text" name="city" x-model="formCity" required placeholder="Purnea" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">State *</label>
+                            <input type="text" name="state" x-model="formState" required placeholder="Bihar" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-4 pt-2">
+                        <div class="flex items-center gap-4">
+                            <label class="flex items-center gap-1.5 cursor-pointer">
+                                <input type="radio" name="address_type" value="home" x-model="formAddressType">
+                                <span class="font-semibold text-gray-700 dark:text-gray-300">Home</span>
+                            </label>
+                            <label class="flex items-center gap-1.5 cursor-pointer">
+                                <input type="radio" name="address_type" value="work" x-model="formAddressType">
+                                <span class="font-semibold text-gray-700 dark:text-gray-300">Work</span>
+                            </label>
+                            <label class="flex items-center gap-1.5 cursor-pointer">
+                                <input type="radio" name="address_type" value="other" x-model="formAddressType">
+                                <span class="font-semibold text-gray-700 dark:text-gray-300">Other</span>
+                            </label>
+                        </div>
+
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" name="is_default" value="true" x-model="formIsDefault" class="rounded border-gray-300 dark:border-gray-700 text-[var(--color-primary)]">
+                            <span class="font-semibold text-gray-700 dark:text-gray-300">Default Address</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="w-full bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white font-bold py-3.5 rounded-xl shadow-md transition text-xs">
+                        Save & Select Address
+                    </button>
+                </form>
             </div>
-            
-            <form 
-                hx-post="{% url 'save_address' %}"
-                hx-target="#checkout-address-list"
-                hx-swap="innerHTML"
-                @htmx:after-request="showAddressModal = false; if ($event.detail.successful) { const newId = $event.detail.xhr.getResponseHeader('X-New-Address-Id'); if (newId) selectedAddress = newId; }"
-                class="space-y-4 text-xs">
-                {% csrf_token %}
-                <input type="hidden" name="view_type" value="checkout">
-                <input type="hidden" name="address_id" :value="editingAddressId">
-
-                <div>
-                    <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">Full Name</label>
-                    <input type="text" name="full_name" x-model="formFullName" required placeholder="e.g. Navratan Kumar" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">Mobile Number</label>
-                        <input type="tel" name="phone" x-model="formPhone" required placeholder="7992368659" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">Pincode</label>
-                        <input type="text" name="pincode" x-model="formPincode" required placeholder="854301" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
-                    </div>
-                </div>
-                <div>
-                    <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">Address (House No, Street, Landmark)</label>
-                    <input type="text" name="address_line1" x-model="formAddress1" required placeholder="Near Zila School, Line Bazar" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
-                </div>
-                <div>
-                    <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">Landmark / Address Line 2</label>
-                    <input type="text" name="address_line2" x-model="formAddress2" placeholder="Landmark, Sector (Optional)" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">City / Town</label>
-                        <input type="text" name="city" x-model="formCity" required placeholder="Purnea" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">State</label>
-                        <input type="text" name="state" x-model="formState" required placeholder="Bihar" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-between gap-4 pt-2">
-                    <div class="flex items-center gap-4">
-                        <label class="flex items-center gap-1.5 cursor-pointer">
-                            <input type="radio" name="address_type" value="home" x-model="formAddressType">
-                            <span class="font-semibold text-gray-700 dark:text-gray-300">Home</span>
-                        </label>
-                        <label class="flex items-center gap-1.5 cursor-pointer">
-                            <input type="radio" name="address_type" value="work" x-model="formAddressType">
-                            <span class="font-semibold text-gray-700 dark:text-gray-300">Work</span>
-                        </label>
-                        <label class="flex items-center gap-1.5 cursor-pointer">
-                            <input type="radio" name="address_type" value="other" x-model="formAddressType">
-                            <span class="font-semibold text-gray-700 dark:text-gray-300">Other</span>
-                        </label>
-                    </div>
-
-                    <label class="flex items-center gap-1.5 cursor-pointer">
-                        <input type="checkbox" name="is_default" value="true" x-model="formIsDefault" class="rounded border-gray-300 dark:border-gray-700 text-[var(--color-primary)]">
-                        <span class="font-semibold text-gray-700 dark:text-gray-300">Default Address</span>
-                    </label>
-                </div>
-
-                <button type="submit" class="w-full bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white font-bold py-3.5 rounded-xl shadow-md transition text-xs">
-                    Save & Select Address
-                </button>
-            </form>
         </div>
-    </div>
+    </template>
 </div>
 
 <!-- Razorpay Checkout SDK Script -->
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
 <script>
-    let _lastNominatimReqTime = 0;
-
-    function fetchNominatimReverseAddress(onSuccess) {
-        if (!("geolocation" in navigator)) return;
-
-        const now = Date.now();
-        if (now - _lastNominatimReqTime < 1000) return; // 1-second throttle guard
-
-        navigator.geolocation.getCurrentPosition(
-            position => {
-                const lat = position.coords.latitude;
-                const lon = position.coords.longitude;
-                _lastNominatimReqTime = Date.now();
-
-                // OpenStreetMap Nominatim reverse geocoding API with User-Agent email identification
-                fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&email=support@bishwasit.com`, {
-                    headers: {
-                        'Accept-Language': 'en'
-                    }
-                })
-                .then(res => res.ok ? res.json() : null)
-                .then(data => {
-                    if (!data || !data.address) return;
-                    const a = data.address;
-
-                    const roadArr = [
-                        a.house_number,
-                        a.road,
-                        a.suburb || a.neighbourhood || a.residential
-                    ].filter(Boolean);
-
-                    const streetAddress = roadArr.length > 0
-                        ? roadArr.join(', ')
-                        : (data.display_name ? data.display_name.split(',').slice(0, 2).join(',').trim() : '');
-
-                    const city = a.city || a.town || a.village || a.municipality || a.county || '';
-                    const state = a.state || '';
-                    const pincode = a.postcode || '';
-
-                    if (typeof onSuccess === 'function') {
-                        onSuccess({ streetAddress, city, state, pincode });
-                    }
-                })
-                .catch(() => {
-                    // Silently fallback to manual entry on network or CORS errors
-                });
-            },
-            () => {
-                // Silently fallback to manual entry on permission denied or geolocation error
-            },
-            { timeout: 8000, maximumAge: 60000 }
-        );
-    }
 
     function checkoutApp() {
         return {

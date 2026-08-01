@@ -21,8 +21,11 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 
+from apps.accounts.views import SecureOrderInvoiceView
+
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('invoice/<str:order_number>/<uuid:token>/', SecureOrderInvoiceView.as_view(), name='secure_order_invoice'),
     
     path('', include('apps.core.urls')),
     path('account/', include('apps.accounts.urls')),

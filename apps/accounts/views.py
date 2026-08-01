@@ -6,7 +6,7 @@ from django.contrib.auth import authenticate, login as auth_login, logout as aut
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import Q
-from django.http import JsonResponse
+from django.http import JsonResponse, Http404, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.views import View
@@ -282,9 +282,79 @@ INDIAN_STATE_CODES = {
 }
 
 
+def build_invoice_context(order):
+    """
+    Constructs GST-compliant tax calculations and context dictionary for rendering invoice.html.
+    """
+    buyer_state_raw = (order.state or '').strip()
+    buyer_state_upper = buyer_state_raw.upper()
+    buyer_state_code = INDIAN_STATE_CODES.get(buyer_state_upper, SELLER_STATE_CODE)
+    place_of_supply = f"{buyer_state_code} - {buyer_state_raw if buyer_state_raw else 'Bihar'}"
+
+    gst_rate = getattr(settings, 'INVOICE_GST_RATE', DEFAULT_GST_RATE)
+    total_tax = order.tax if (order.tax and order.tax > Decimal('0')) else round((order.grand_total - order.shipping_cost) * (gst_rate / (Decimal('100') + gst_rate)), 2)
+    
+    effective_items_total = order.subtotal - order.coupon_discount + order.shipping_cost
+    taxable_value = max(Decimal('0.00'), effective_items_total - total_tax)
+
+    is_intra_state = (buyer_state_code == SELLER_STATE_CODE or 'BIHAR' in buyer_state_upper)
+    if is_intra_state:
+        cgst_rate = gst_rate / Decimal('2')
+        sgst_rate = gst_rate / Decimal('2')
+        cgst_amount = round(total_tax / Decimal('2'), 2)
+        sgst_amount = round(total_tax - cgst_amount, 2)
+        igst_rate = Decimal('0')
+        igst_amount = Decimal('0.00')
+    else:
+        cgst_rate = Decimal('0')
+        sgst_rate = Decimal('0')
+        cgst_amount = Decimal('0.00')
+        sgst_amount = Decimal('0.00')
+        igst_rate = gst_rate
+        igst_amount = total_tax
+
+    items = order.items.select_related('product').all()
+
+    return {
+        'order': order,
+        'items': items,
+        'invoice_number': f"INV-{order.id:06d}",
+        'invoice_date': order.updated_at if order.updated_at else order.created_at,
+        'place_of_supply': place_of_supply,
+        'taxable_value': taxable_value,
+        'total_tax': total_tax,
+        'gst_rate': gst_rate,
+        'is_intra_state': is_intra_state,
+        'cgst_rate': cgst_rate,
+        'sgst_rate': sgst_rate,
+        'cgst_amount': cgst_amount,
+        'sgst_amount': sgst_amount,
+        'igst_rate': igst_rate,
+        'igst_amount': igst_amount,
+    }
+
+
+class SecureOrderInvoiceView(View):
+    """
+    Token-based secure invoice view for guest checkout and order success page.
+    Validates token matching order's invoice_access_token without enforcing login or 'delivered' status.
+    """
+    def get(self, request, order_number, token):
+        try:
+            order = Order.objects.get(order_number=order_number)
+        except Order.DoesNotExist:
+            raise Http404("Order not found.")
+
+        if not order.is_invoice_token_valid(token):
+            return HttpResponseForbidden("Invalid or unauthorized invoice access token.")
+
+        context = build_invoice_context(order)
+        return render(request, 'invoice.html', context)
+
+
 class OrderInvoiceView(LoginRequiredMixin, View):
     """
-    Tax Invoice View to generate and print GST-compliant tax invoice for delivered orders.
+    Tax Invoice View to generate and print GST-compliant tax invoice for delivered orders via account dashboard.
     """
     login_url = 'login'
 
@@ -309,57 +379,9 @@ class OrderInvoiceView(LoginRequiredMixin, View):
             messages.error(request, "Tax Invoice is only available for delivered orders.")
             return redirect('account_orders')
 
-        # Determine Buyer State & State Code for Place of Supply
-        buyer_state_raw = (order.state or '').strip()
-        buyer_state_upper = buyer_state_raw.upper()
-        buyer_state_code = INDIAN_STATE_CODES.get(buyer_state_upper, SELLER_STATE_CODE)
-        place_of_supply = f"{buyer_state_code} - {buyer_state_raw if buyer_state_raw else 'Bihar'}"
-
-        # Tax Calculations
-        gst_rate = getattr(settings, 'INVOICE_GST_RATE', DEFAULT_GST_RATE)
-        total_tax = order.tax if (order.tax and order.tax > Decimal('0')) else round((order.grand_total - order.shipping_cost) * (gst_rate / (Decimal('100') + gst_rate)), 2)
-        
-        # Calculate Taxable Value
-        effective_items_total = order.subtotal - order.coupon_discount + order.shipping_cost
-        taxable_value = max(Decimal('0.00'), effective_items_total - total_tax)
-
-        # Tax Breakup (Intra-state CGST+SGST vs Inter-state IGST)
-        is_intra_state = (buyer_state_code == SELLER_STATE_CODE or 'BIHAR' in buyer_state_upper)
-        if is_intra_state:
-            cgst_rate = gst_rate / Decimal('2')
-            sgst_rate = gst_rate / Decimal('2')
-            cgst_amount = round(total_tax / Decimal('2'), 2)
-            sgst_amount = round(total_tax - cgst_amount, 2)
-            igst_rate = Decimal('0')
-            igst_amount = Decimal('0.00')
-        else:
-            cgst_rate = Decimal('0')
-            sgst_rate = Decimal('0')
-            cgst_amount = Decimal('0.00')
-            sgst_amount = Decimal('0.00')
-            igst_rate = gst_rate
-            igst_amount = total_tax
-
-        items = order.items.select_related('product').all()
-
-        context = {
-            'order': order,
-            'items': items,
-            'invoice_number': f"INV-{order.id:06d}",
-            'invoice_date': order.updated_at if order.updated_at else order.created_at,
-            'place_of_supply': place_of_supply,
-            'taxable_value': taxable_value,
-            'total_tax': total_tax,
-            'gst_rate': gst_rate,
-            'is_intra_state': is_intra_state,
-            'cgst_rate': cgst_rate,
-            'sgst_rate': sgst_rate,
-            'cgst_amount': cgst_amount,
-            'sgst_amount': sgst_amount,
-            'igst_rate': igst_rate,
-            'igst_amount': igst_amount,
-        }
+        context = build_invoice_context(order)
         return render(request, 'invoice.html', context)
+
 
 
 class WishlistView(TemplateView):
