@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 
 {% block title %}Shopping Cart — Bishwas IT Solution{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
 
 {% block header %}
     {% include 'base_cart_header.html' with active_step=1 page_title="Your Shopping Cart" back_url="/store/" %}

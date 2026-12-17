@@ -15,6 +15,7 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
+from django.contrib.sitemaps.views import sitemap
 from django.urls import path, include
 
 #image work
@@ -22,9 +23,19 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 from apps.accounts.views import SecureOrderInvoiceView
+from apps.core.sitemaps import StaticViewSitemap, CategorySitemap, ProductSitemap
+from apps.core.views import robots_txt
+
+sitemaps = {
+    'static': StaticViewSitemap,
+    'categories': CategorySitemap,
+    'products': ProductSitemap,
+}
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('robots.txt', robots_txt, name='robots_txt'),
+    path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='django.contrib.sitemaps.views.sitemap'),
     path('invoice/<str:order_number>/<uuid:token>/', SecureOrderInvoiceView.as_view(), name='secure_order_invoice'),
     
     path('', include('apps.core.urls')),

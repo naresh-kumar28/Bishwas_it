@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 
 {% block title %}Checkout — Bishwas IT Solution{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
 
 {% block header %}
     {% include 'base_cart_header.html' with active_step=2 page_title="Shipping & Payment Details" back_url="/cart/" %}
@@ -203,7 +204,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">Mobile Number *</label>
-                            <input type="tel" name="phone" x-model="formPhone" required placeholder="7992368659" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
+                            <input type="tel" name="phone" x-model="formPhone" required placeholder="7070509185" class="w-full p-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-[var(--color-primary)]">
                         </div>
                         <div>
                             <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">Email Address *</label>

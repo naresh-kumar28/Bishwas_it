@@ -1,6 +1,38 @@
 {% extends 'base.html' %}
 
 {% block title %}Repair & Installation Services — Bishwas IT Solution{% endblock %}
+{% block meta_description %}Expert laptop repair, motherboard chip-level servicing, printer repair, and CCTV camera installation in Purnea, Bihar by Bishwas IT Solution. Book a technician today.{% endblock %}
+{% block og_title %}Repair & Installation Services — Bishwas IT Solution{% endblock %}
+{% block og_description %}Expert laptop repair, motherboard chip-level servicing, printer repair, and CCTV camera installation in Purnea, Bihar by Bishwas IT Solution.{% endblock %}
+{% block twitter_title %}Repair & Installation Services — Bishwas IT Solution{% endblock %}
+{% block twitter_description %}Expert laptop repair, motherboard chip-level servicing, printer repair, and CCTV camera installation in Purnea, Bihar by Bishwas IT Solution.{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "serviceType": "Laptop, Printer Repair & CCTV Installation",
+  "provider": {
+    "@type": "ComputerStore",
+    "name": "Bishwas IT Solution",
+    "telephone": "+917070509185",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Zila School Road",
+      "addressLocality": "Purnea",
+      "addressRegion": "Bihar",
+      "postalCode": "854301",
+      "addressCountry": "IN"
+    }
+  },
+  "areaServed": {
+    "@type": "City",
+    "name": "Purnea"
+  }
+}
+</script>
+{% endblock %}
 
 {% block content %}
 <!-- Page Banner -->
@@ -81,7 +113,7 @@
                  }
 
                  const encodedMsg = encodeURIComponent(msg);
-                 window.open(`https://wa.me/917992368659?text=${encodedMsg}`, '_blank');
+                 window.open(`https://wa.me/917070509185?text=${encodedMsg}`, '_blank');
              })
              .catch(err => {
                  this.isSubmitting = false;
@@ -95,7 +127,7 @@
                  msg += `*Preferred Time:* ${formData.get('preferred_time')}\n`;
                  msg += `*Issue Details:* ${formData.get('issue_description')}\n`;
                  const encodedMsg = encodeURIComponent(msg);
-                 window.open(`https://wa.me/917992368659?text=${encodedMsg}`, '_blank');
+                 window.open(`https://wa.me/917070509185?text=${encodedMsg}`, '_blank');
              });
          }
      }">
@@ -199,7 +231,7 @@
 
                     <div>
                         <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-2">Mobile / WhatsApp Number *</label>
-                        <input type="tel" name="phone" required placeholder="e.g. 7992368659" class="w-full px-4 py-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl text-sm focus:outline-none focus:border-[var(--color-primary)] transition">
+                        <input type="tel" name="phone" required placeholder="e.g. 7070509185" class="w-full px-4 py-3 bg-[var(--color-background)] dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-xl text-sm focus:outline-none focus:border-[var(--color-primary)] transition">
                     </div>
                 </div>
 

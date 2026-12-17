@@ -115,4 +115,23 @@ def server_error_view(request):
     return render(request, '500.html', status=500)
 
 
+def robots_txt(request):
+    from django.http import HttpResponse
+    sitemap_url = request.build_absolute_uri('/sitemap.xml')
+    lines = [
+        "User-agent: *",
+        "Allow: /",
+        "Disallow: /admin/",
+        "Disallow: /admin-panel/",
+        "Disallow: /account/",
+        "Disallow: /cart/",
+        "Disallow: /coupons/",
+        "Disallow: /reviews/",
+        "Disallow: /invoice/",
+        "Disallow: /search/",
+        f"Sitemap: {sitemap_url}",
+    ]
+    return HttpResponse("\n".join(lines), content_type="text/plain")
+
+
 

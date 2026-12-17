@@ -1,6 +1,12 @@
 {% extends 'base.html' %}
 
 {% block title %}Shop Catalog — Bishwas IT Solution | Laptops, Printers, CCTV{% endblock %}
+{% block meta_description %}Browse laptops, refurbished computers, printers, CCTV cameras, and computer accessories at best prices from Bishwas IT Solution, Purnea, Bihar.{% endblock %}
+{% block og_title %}Shop Catalog — Bishwas IT Solution | Laptops, Printers, CCTV{% endblock %}
+{% block og_description %}Browse laptops, refurbished computers, printers, CCTV cameras, and computer accessories at best prices from Bishwas IT Solution, Purnea, Bihar.{% endblock %}
+{% block twitter_title %}Shop Catalog — Bishwas IT Solution | Laptops, Printers, CCTV{% endblock %}
+{% block twitter_description %}Browse laptops, refurbished computers, printers, CCTV cameras, and computer accessories at best prices from Bishwas IT Solution, Purnea, Bihar.{% endblock %}
+{% block canonical_url %}{{ request.scheme }}://{{ request.get_host }}{% url 'shop' %}{% if current_filters.selected_cats|length == 1 %}?cat={{ current_filters.selected_cats.0 }}{% endif %}{% endblock %}
 
 {% block content %}
 <!-- Shop Header Banner -->

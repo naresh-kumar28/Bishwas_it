@@ -222,3 +222,6 @@ __marimo__/
 #database
 datadump.json
 db_export_clean.json
+
+# Collected static files (generated at build time by collectstatic)
+static/

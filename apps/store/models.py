@@ -1,6 +1,9 @@
 from decimal import Decimal
 from django.db import models
 from django.conf import settings
+from django.urls import reverse
+
+from django.urls import reverse
 from apps.categories.models import Category
 
 class Product(models.Model):
@@ -67,6 +70,9 @@ class Product(models.Model):
 
     def __str__(self):
         return self.title
+
+    def get_absolute_url(self):
+        return reverse('product_detail', kwargs={'slug': self.slug})
 
     def save(self, *args, **kwargs):
         if self.original_price and self.original_price > Decimal('0'):

@@ -6,6 +6,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Bishwas IT Solution — E-Commerce & Repair Services | Purnea, Bihar{% endblock %}</title>
     <meta name="description" content="{% block meta_description %}Bishwas IT Solution offers laptop sales & repair, printer servicing, CCTV security installation, and high-quality accessories in Purnea, Bihar. 10+ years of trusted service.{% endblock %}">
+    <meta name="robots" content="{% block meta_robots %}index, follow{% endblock %}">
+    <link rel="canonical" href="{% block canonical_url %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endblock %}">
+
+    <!-- Open Graph / Social Media -->
+    <meta property="og:site_name" content="Bishwas IT Solution">
+    <meta property="og:locale" content="en_IN">
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}Bishwas IT Solution — E-Commerce & Repair Services | Purnea, Bihar{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Bishwas IT Solution offers laptop sales & repair, printer servicing, CCTV security installation, and high-quality accessories in Purnea, Bihar.{% endblock %}">
+    <meta property="og:url" content="{% block og_url %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endblock %}">
+    <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/home/home-1-banner.png' %}{% endblock %}">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{% block twitter_title %}Bishwas IT Solution — E-Commerce & Repair Services | Purnea, Bihar{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}Bishwas IT Solution offers laptop sales & repair, printer servicing, CCTV security installation, and high-quality accessories in Purnea, Bihar.{% endblock %}">
+    <meta name="twitter:image" content="{% block twitter_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/home/home-1-banner.png' %}{% endblock %}">
+
+    {% block structured_data %}{% endblock %}
     <!-- favicon -->
     <link rel="icon" type="image/x-icon" href="{% static 'images/favicon/favicon.png' %}">
     <!-- Theme Toggle Initialization Script (prevents flashing) -->
